@@ -213,8 +213,10 @@ describe('gia-do deck shell', () => {
 
     const s17 = (html.match(/<section class="slide" id="s17-guardrails"[\s\S]*?<aside/) ?? [''])[0]
     const foreign = /[Ѐ-ӿ　-鿿]/
-    expect(s17.replace(/<span class="now">[^<]*<\/span>/g, '')).not.toMatch(foreign)
-    const before = plainText(s17.replace(/<span class="s17-x"><span class="was"[^>]*>([^<]*)<\/span><span class="now">[^<]*<\/span><\/span>/g, '$1'))
+    expect(s17.replace(/<span class="now">[^<]*<\/span>/g, '').replace(/<span lang="(ru|zh)">[^<]*<\/span>/g, '')).not.toMatch(foreign)
+    const bubble = (s17.match(/<div class="s17-bad">[\s\S]*?<\/div>/) ?? [''])[0]
+    expect(bubble).toContain('s17-x')
+    const before = plainText(bubble.replace(/<span class="s17-x"><span class="was"[^>]*>([^<]*)<\/span><span class="now">[^<]*<\/span><\/span>/g, '$1'))
     expect(before).not.toMatch(foreign)
     expect(before).not.toMatch(/\dgiờ/)
   })
@@ -338,6 +340,17 @@ describe('gia-do deck makes a general point', () => {
   })
 })
 
+describe('gia-do deck explains its guardrails', () => {
+  it('calls them "rào chắn" and says what the foreign words mean', () => {
+    expect(html).not.toMatch(/[Ll]an can/)
+    expect(text('s17-guardrails')).toContain('Guardrails')
+    expect(text('s17-guardrails')).toContain('Chặn chữ Nga, chữ Trung lọt vào câu trả lời')
+    expect(text('s17-guardrails')).toContain('đều nghĩa là "giờ"')
+    expect(text('s19-demo')).toContain('rào chắn')
+    expect(text('s21-recap')).toContain('Rào chắn')
+  })
+})
+
 describe('gia-do deck reads on a projector', () => {
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'))
   const section = (id: string): string => {
@@ -357,7 +370,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s02-question', 's03-local', 's07-ingest', 's09-embed', 's17-guardrails', 's19-demo', 's21-recap']
+    const dropped = ['s02-question', 's03-local', 's07-ingest', 's09-embed', 's19-demo', 's21-recap']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 

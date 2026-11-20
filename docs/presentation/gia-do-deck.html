@@ -480,6 +480,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s17-bad { position: absolute; left: 72px; top: 160px; width: 700px; }
 .s17-tag { margin: 0 0 6px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
 #s17-guardrails .s17-bad .bubble, #s17-guardrails .s17-good .bubble { max-width: none; font-size: 19px; line-height: 1.5; }
+.s17-gloss { margin: 10px 0 0; font-size: 17px; color: var(--ink-soft); }
+.s17-gloss span { font-weight: 700; color: var(--stop); }
 .s17-x { position: relative; display: inline-block; color: var(--stop); font-weight: 700; }
 .s17-x .was { position: absolute; left: 0; top: 0; color: var(--bean); white-space: nowrap; }
 .s17-x::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 3px; background: var(--stop); transform: scaleX(var(--x, 0)); transform-origin: left; }
@@ -1015,10 +1017,12 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s17-guardrails" data-part="cu-xu" data-steps="2">
-  <h2 class="slide-title">Lan can cho model nhỏ</h2>
+  <p class="eyebrow">Guardrails</p>
+  <h2 class="slide-title">Chặn chữ Nga, chữ Trung lọt vào câu trả lời</h2>
   <div class="s17-bad">
     <p class="s17-tag">Vòng đo đầu, 16/11 · câu hỏi ngâm hạt</p>
     <div class="bubble ai">Để ngâm hạt đỗ xanh làm giá đỗ, bạn nên ngâm trong nước với nhiệt độ 35°C trong khoảng 4 <span class="s17-x"><span class="was" aria-hidden="true">giờ</span><span class="now">часов</span></span>. Về nước tưới cho giá đỗ, theo kỹ thuật trồng, nhiệt độ lý tưởng là từ 28-30°C, và chu kỳ tưới mỗi lần khoảng 1 phút, tổng thời gian tưới 48<span class="s17-x"><span class="was" aria-hidden="true">&nbsp;giờ.</span><span class="now">小时。</span></span></div>
+    <p class="s17-gloss"><span lang="ru">часов</span> (tiếng Nga) và <span lang="zh">小时</span> (tiếng Trung) đều nghĩa là "giờ".</p>
   </div>
   <div class="s17-fixes">
     <div class="s17-fix f1"><b>Vì sao</b>Tài liệu viết "4 h", "48 h". Gặp chữ "h", model 3B trượt sang chữ Nga, chữ Trung.</div>
@@ -1083,7 +1087,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div class="s19-body" aria-live="polite"><p class="s19-empty">Chọn một câu soạn sẵn hoặc gõ câu hỏi.</p></div>
     </div>
     <div class="s19-panel full" id="s19-right">
-      <div class="s19-head"><h3>Bộ não đầy đủ</h3><span class="sub">RAG + hồ sơ cây + ví dụ mẫu + lan can</span><span class="s19-light" data-state="idle"><i></i><span class="txt">AI server</span></span></div>
+      <div class="s19-head"><h3>Bộ não đầy đủ</h3><span class="sub">RAG + hồ sơ cây + ví dụ mẫu + rào chắn</span><span class="s19-light" data-state="idle"><i></i><span class="txt">AI server</span></span></div>
       <div class="s19-body" aria-live="polite"><p class="s19-empty">Chọn một câu soạn sẵn hoặc gõ câu hỏi.</p></div>
     </div>
   </div>
@@ -1158,12 +1162,12 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <span class="s21-st">7 ví dụ mẫu</span><span class="s21-arrow">→</span>
     <span class="s21-st">Khuôn trả lời</span><span class="s21-arrow">→</span>
     <span class="s21-st">Model 3B</span><span class="s21-arrow">→</span>
-    <span class="s21-st">Lan can</span><span class="s21-arrow">→</span>
+    <span class="s21-st">Rào chắn</span><span class="s21-arrow">→</span>
     <span class="s21-st">Ghi nguồn</span><span class="s21-arrow">→</span>
     <span class="s21-st">Có/Không</span>
   </div>
   <ul class="s21-takes">
-    <li><b>Không cần model mạnh.</b> Model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng, miễn có <b>sách đúng</b> và <b>lan can chặt</b>.</li>
+    <li><b>Không cần model mạnh.</b> Model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng, miễn có <b>sách đúng</b> và <b>rào chắn chặt</b>.</li>
     <li>"Dạy" một AI local phần lớn là <b>quản lý dữ liệu</b>: chọn nguồn, duyệt, cắt, ghi nguồn. Hai nguồn nói khác nhau thì người phải chọn.</li>
     <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
   </ul>
@@ -1171,7 +1175,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s21-thanks">Cảm ơn mọi người · Hỏi đáp</p>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Gom lại, một câu hỏi đi qua cả hệ thống như thế này."</p>
-    <p><b>Ý chính:</b> Chuẩn bị một lần: người duyệt tài liệu, cắt đoạn, đặt lên bản đồ ý nghĩa, xếp vào thư viện. Mỗi câu hỏi: tìm hai cách, chọn 4 đoạn, thêm hồ sơ cây và 7 ví dụ mẫu, model 3B điền khuôn trả lời, lan can chặn chữ lạ, server ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về: không cần model mạnh, model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng nếu có sách đúng và lan can chặt; "dạy" AI local phần lớn là quản lý dữ liệu, và khi hai nguồn cãi nhau thì người phải chọn; đo, đừng đoán. Chốt lại: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các bước này, chỉ thay bộ sách, hồ sơ và ví dụ mẫu.</p>
+    <p><b>Ý chính:</b> Chuẩn bị một lần: người duyệt tài liệu, cắt đoạn, đặt lên bản đồ ý nghĩa, xếp vào thư viện. Mỗi câu hỏi: tìm hai cách, chọn 4 đoạn, thêm hồ sơ cây và 7 ví dụ mẫu, model 3B điền khuôn trả lời, rào chắn chặn chữ lạ, server ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về: không cần model mạnh, model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng nếu có sách đúng và rào chắn chặt; "dạy" AI local phần lớn là quản lý dữ liệu, và khi hai nguồn cãi nhau thì người phải chọn; đo, đừng đoán. Chốt lại: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các bước này, chỉ thay bộ sách, hồ sơ và ví dụ mẫu.</p>
     <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong 3 tài liệu thì đủ, như số đo ở slide 14. Hỏi ngoài phạm vi thì model không có sách để đọc và quay về đoán như slide 4; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
   </aside>
 </section>
@@ -1915,6 +1919,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.fromTo($$(el, '.s17-x .now'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: 0.45 }, 1)
     tl.fromTo($$(el, '.s17-x .was'), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.05, stagger: 0.45 }, 1)
     tl.to(xs, { keyframes: [{ x: -3, duration: 0.04 }, { x: 3, duration: 0.04 }, { x: -2, duration: 0.04 }, { x: 0, duration: 0.04 }], stagger: 0.45 }, 1)
+    tl.fromTo($(el, '.s17-gloss'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 1.7)
     tl.fromTo($$(el, '.s17-fix, .s17-good, .s17-score'), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.fromTo(xs, { '--x': 0 }, { '--x': 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
