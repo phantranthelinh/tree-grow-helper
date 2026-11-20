@@ -382,7 +382,39 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s07-strip.keep { background: var(--bean); opacity: 0.9; }
 .s07-bin { position: absolute; left: 470px; top: 300px; width: 380px; padding: 10px 14px; border: 2px dashed var(--stop); border-radius: 8px; color: var(--stop); font-size: 17px; line-height: 1.4; }
 .s07-bin b { display: block; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+#s07-ingest .s07-loaders { position: absolute; left: 72px; right: 72px; top: 200px; margin: 0; padding: 0; list-style: none; display: grid; gap: 34px; }
+#s07-ingest .s07-loaders li { display: grid; grid-template-columns: 420px 40px 1fr; align-items: baseline; font-size: 26px; }
+#s07-ingest .s07-loaders .arrow { color: var(--ink-soft); }
+#s07-ingest .s07-loaders .mono { font-family: var(--font-mono); font-size: 24px; color: var(--bean); }
+#s07-ingest .s07-loaders small { font-family: var(--font-body); font-size: 19px; color: var(--ink-soft); }
+#s07-ingest .s07-lead { position: absolute; left: 72px; right: 72px; top: 160px; margin: 0; font-size: 21px; }
+#s07-ingest .s07-record { position: absolute; left: 72px; right: 72px; top: 210px; margin: 0; padding: 22px 28px; border-radius: 8px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 19px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+#s07-ingest .s07-record b { color: var(--head); font-weight: 600; }
+#s07-ingest .s07-clean { position: absolute; left: 72px; right: 72px; bottom: 44px; margin: 0; font-size: 23px; font-weight: 600; }
+#s07-ingest .s07-clean code { font-family: var(--font-mono); color: var(--bean); }
 #s07-ingest .s07-rule { position: absolute; left: 72px; right: 72px; bottom: 44px; margin: 0; font-size: 23px; font-weight: 600; }
+
+/* 8 · chunking */
+#s08-chunk .lead { font-size: 22px; max-width: 1100px; }
+#s08-chunk .s08-page { position: absolute; left: 72px; right: 72px; top: 250px; }
+.s08-src { margin: 0 0 8px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
+.s08-text { margin: 0; font-size: 17px; line-height: 1.55; }
+#s08-chunk .s08-chunks { position: absolute; left: 72px; right: 72px; top: 250px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.s08-chunk { min-width: 0; }
+.s08-chunk h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.04em; color: var(--bean); }
+.s08-ov {
+  --hl-color: color-mix(in srgb, var(--head) 45%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(var(--hl-color), var(--hl-color)) no-repeat 0 0 / var(--hl, 0%) 100%;
+}
+.s08-key { font-weight: 700; color: var(--bean); }
+#s08-chunk .s08-why { position: absolute; left: 72px; right: 72px; bottom: 36px; margin: 0; font-size: 21px; line-height: 1.4; }
+#s08-chunk .s08-strat { position: absolute; left: 72px; right: 72px; top: 250px; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+#s08-chunk .s08-strat li { display: grid; grid-template-columns: 290px 1fr 250px; gap: 24px; align-items: baseline; font-size: 21px; line-height: 1.35; }
+#s08-chunk .s08-strat b { font-family: var(--font-display); font-size: 24px; }
+#s08-chunk .s08-strat .use { font-weight: 700; color: var(--bean); }
+#s08-chunk .s08-strat .no { color: var(--ink-soft); }
+#s08-chunk .s08-param { position: absolute; left: 72px; right: 72px; bottom: 36px; margin: 0; font-family: var(--font-mono); font-size: 21px; font-weight: 600; }
 
 /* 9 · embedding map */
 #s09-embed .s09-map { position: absolute; left: 72px; top: 160px; width: 720px; height: 480px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
@@ -849,8 +881,14 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s07-ingest" data-part="nap-cat" data-steps="2">
+<section class="slide" id="s07-ingest" data-part="nap-cat" data-steps="3">
+  <p class="eyebrow">Document loading</p>
   <h2 class="slide-title">Nhập sách có người duyệt</h2>
+  <ul class="s07-loaders">
+    <li><span>PDF</span><span class="arrow" aria-hidden="true">→</span><span class="mono">opendataloader-pdf</span></li>
+    <li><span>Trang web</span><span class="arrow" aria-hidden="true">→</span><span class="mono">Crawl4AI <small>dự phòng: cheerio</small></span></li>
+    <li><span>Hồ sơ cây, danh mục bệnh</span><span class="arrow" aria-hidden="true">→</span><span class="mono">JSON soạn tay</span></li>
+  </ul>
   <div class="s07-flow">
     <div class="s07-box s07-pdfs">
       <h3>3 tài liệu PDF</h3>
@@ -874,11 +912,53 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <div class="s07-bin"><b>Người duyệt cắt bỏ</b>danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo, số liệu thừa</div>
   </div>
   <p class="s07-rule">Không có gì từ khu chờ tự đi vào thư viện.</p>
-  <aside class="notes" data-min="1">
+  <p class="s07-lead">Một bản ghi trong thư viện: <code>data/docs/bean-sprout.jsonl</code>. Các trường này đi theo từng đoạn.</p>
+  <pre class="s07-record"><b>source_url</b>: ".../article/download/2390/1429"
+<b>plant</b>: "bean-sprout"
+<b>category</b>: "grow"
+<b>title</b>: "HỆ THỐNG ƯƠM RAU MẦM SẠCH TỰ ĐỘNG"
+<b>text</b>: "2.1.1 Môi trường sinh trưởng thích hợp với giá đậu xanh. Rau mầm đỗ xanh là …"</pre>
+  <p class="s07-clean">Làm sạch khi nạp: <code>30oC</code> → <code>30°C</code></p>
+  <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Sách vào thư viện phải qua tay người."</p>
-    <p><b>Ý chính:</b> 3 tài liệu PDF tiếng Việt: Tạp chí VAAS số 7/2019 về máy làm giá tự động, Tạp chí Khoa học ĐH Cần Thơ 2016 về hệ thống ươm rau mầm, và tài liệu tuyên truyền an toàn thực phẩm của UBND Ninh Bình. Máy đọc PDF ra chữ và để ở khu chờ. Người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo, số liệu thừa: 46.414 ký tự còn 9.952. Chỉ bản đã duyệt mới vào thư viện.</p>
-    <p><b>Nguồn:</b> đếm trường <code>text</code> của <code>data/staging/bean-sprout-docs.raw.jsonl</code> và <code>data/docs/bean-sprout.jsonl</code>. Commit <code>f23bf40</code> ghi lại lượt duyệt: chỉ xoá, không viết thêm; tính cả dâu tây thì 12 trên 14 bản được giữ.</p>
+    <p><b>Ý chính:</b> 3 tài liệu PDF tiếng Việt: Tạp chí VAAS số 7/2019 về máy làm giá tự động, Tạp chí Khoa học ĐH Cần Thơ 2016 về hệ thống ươm rau mầm, và tài liệu tuyên truyền an toàn thực phẩm của UBND Ninh Bình. Mỗi loại nguồn có bộ nạp riêng: PDF đọc bằng opendataloader-pdf; trang web qua Crawl4AI, dự phòng bằng cheerio; hồ sơ cây và danh mục bệnh là JSON soạn tay. Máy đọc PDF ra chữ và để ở khu chờ. Người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo, số liệu thừa: 46.414 ký tự còn 9.952. Chỉ bản đã duyệt mới vào thư viện. Bản ghi trên slide là dòng 2 của thư viện, tài liệu ĐH Cần Thơ: trường <code>text</code> được rút gọn, <code>source_url</code> được viết tắt. Trường <code>date</code> là tuỳ chọn và để trống với các PDF này, nên không hiện. Các trường này đi theo từng đoạn, và dòng "Nguồn tham khảo" lấy tên từ đó. Khi nạp, ký hiệu độ gõ nhầm <code>30oC</code> được sửa thành <code>30°C</code>.</p>
+    <p><b>Nguồn:</b> bộ nạp: <code>src/rag/scrape/pdf.ts</code>, <code>src/rag/scrape/run.ts</code>, <code>src/rag/ingest.ts</code>, <code>src/rag/ingestDiseases.ts</code>; làm sạch ký hiệu độ: <code>src/rag/scrape/markdown.ts</code>. Bản ghi: <code>data/docs/bean-sprout.jsonl</code>, dòng 2. Đếm trường <code>text</code> của <code>data/staging/bean-sprout-docs.raw.jsonl</code> và <code>data/docs/bean-sprout.jsonl</code>. Commit <code>f23bf40</code> ghi lại lượt duyệt: chỉ xoá, không viết thêm; tính cả dâu tây thì 12 trên 14 bản được giữ.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không để máy tự lọc?" Rác vào thì rác ra. Một tóm tắt tiếng Anh hay danh sách tài liệu tham khảo lọt vào kho sẽ được tìm ra và chép vào đề bài như thật.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s08-chunk" data-part="nap-cat" data-steps="3">
+  <p class="eyebrow">Chunking</p>
+  <h2 class="slide-title">Cắt sách thành đoạn</h2>
+  <p class="lead">Cắt theo câu, mỗi đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, tối đa 80 ký tự, được chép sang đầu đoạn sau.</p>
+  <div class="s08-page">
+    <p class="s08-src">Tạp chí Khoa học ĐH Cần Thơ 2016 · bản đã duyệt</p>
+    <p class="s08-text">Điều đáng chú ý là sau khi đậu nảy mầm, lượng nước quá nhiều hay thời gian ngâm trong nước quá lâu sẽ thiếu oxy, ảnh hưởng đến sự sinh trưởng của giá đậu, có thể làm giá đậu bị chết. Nhiệt độ: Sự sinh trưởng của mầm đậu xanh cần nhiệt độ ấm, nóng. Trong đó, nhiệt độ thấp nhất để giá đậu nảy mầm là 10°C, cao nhất là 28 – 30°C, không vượt quá 32°C. Nếu như nhiệt độ quá thấp, giá đậu sẽ sinh trưởng chậm, thời gian thu hoạch lâu, năng suất giảm. Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém. Do đó, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. Khi nhiệt độ cao, các mầm phát triển nhanh hơn nhưng mầm đậu xanh sẽ ốm hơn. Không khí: Khí oxy có tác dụng thúc đẩy quá trình hô hấp của mầm, giúp giải phóng nhiệt lượng, cung cấp cho hoạt động sinh trưởng của các loại mầm. Đồng thời, oxy lại có thể thúc đẩy hoạt tính của men tinh bột và các dưỡng chất khác.</p>
+  </div>
+  <div class="s08-chunks">
+    <div class="s08-chunk">
+      <h4>Đoạn 2 · 525 ký tự</h4>
+      <p class="s08-text">Điều đáng chú ý là sau khi đậu nảy mầm, lượng nước quá nhiều hay thời gian ngâm trong nước quá lâu sẽ thiếu oxy, ảnh hưởng đến sự sinh trưởng của giá đậu, có thể làm giá đậu bị chết. Nhiệt độ: Sự sinh trưởng của mầm đậu xanh cần nhiệt độ ấm, nóng. Trong đó, nhiệt độ thấp nhất để giá đậu nảy mầm là 10°C, cao nhất là 28 – 30°C, không vượt quá 32°C. Nếu như nhiệt độ quá thấp, giá đậu sẽ sinh trưởng chậm, thời gian thu hoạch lâu, năng suất giảm. <span class="s08-ov">Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém.</span></p>
+    </div>
+    <div class="s08-chunk">
+      <h4>Đoạn 3 · 472 ký tự</h4>
+      <p class="s08-text"><span class="s08-ov">Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém.</span> <span class="s08-key">Do đó</span>, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. Khi nhiệt độ cao, các mầm phát triển nhanh hơn nhưng mầm đậu xanh sẽ ốm hơn. Không khí: Khí oxy có tác dụng thúc đẩy quá trình hô hấp của mầm, giúp giải phóng nhiệt lượng, cung cấp cho hoạt động sinh trưởng của các loại mầm. Đồng thời, oxy lại có thể thúc đẩy hoạt tính của men tinh bột và các dưỡng chất khác.</p>
+    </div>
+  </div>
+  <ul class="s08-strat">
+    <li><b>Kích thước cố định</b><span>Cắt mỗi N ký tự, không xét ranh giới câu</span><span class="no">Không dùng</span></li>
+    <li><b>Đệ quy</b><span>Tài liệu: dòng → câu → từ</span><span class="use">Dự án dùng cho tài liệu</span></li>
+    <li><b>Theo nghĩa</b><span>Cắt ở chỗ chủ đề đổi</span><span class="no">Không dùng</span></li>
+    <li><b>Theo cấu trúc</b><span>Hồ sơ cây: mỗi mục một phần, nhãn ở đầu</span><span class="use">Dự án dùng cho hồ sơ cây</span></li>
+  </ul>
+  <p class="s08-param">600 ký tự · gối 80 · đo bằng ký tự, không phải token</p>
+  <p class="s08-why">Nhờ phần gối, đoạn 3 vẫn biết chữ <span class="s08-key">"Do đó"</span> nói về cái gì.</p>
+  <aside class="notes" data-min="2">
+    <p><b>Mở:</b> "Model không đọc nguyên cuốn sách, nó đọc từng mảnh."</p>
+    <p><b>Ý chính:</b> Tài liệu được cắt theo câu thành đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, nếu không dài quá 80 ký tự, được chép sang đầu đoạn sau. Ví dụ thật trên slide: đoạn 3 có câu "Do đó, … tốt nhất trong khoảng 27–30°C". Không có phần gối thì "Do đó" đứng trơ trọi, không biết "do" cái gì. Nhờ gối, đoạn 3 mang theo câu "nhiệt độ quá cao thì giá sợi nhiều, chất lượng kém".</p>
+    <p><b>Bốn cách cắt:</b> theo kích thước cố định, đệ quy, theo nghĩa, theo cấu trúc. Dự án dùng hai cách. Tài liệu cắt kiểu đệ quy: tách theo dòng, rồi theo câu (dấu . ! ? ;), và câu nào dài quá 600 ký tự thì tách theo từ. Hồ sơ cây cắt theo cấu trúc: mỗi mục (tưới nước, thu hoạch…) là một phần riêng, mang nhãn tiếng Việt ở đầu; mục dài thì cắt tiếp bằng cùng bộ cắt tài liệu. Dự án không dùng cắt theo nghĩa. Độ dài tính theo ký tự, không phải token. Đoạn cuối mà phần mới ngắn hơn 1/3 cỡ đoạn thì gộp vào đoạn trước, và đoạn quá ngắn bị bỏ.</p>
+    <p><b>Nguồn:</b> <code>src/rag/ingest.ts</code> (hồ sơ cây, nhãn mục), <code>src/config.ts</code> (<code>RAG_CHUNK_SIZE</code> 600, <code>RAG_CHUNK_OVERLAP</code> 80), bộ cắt <code>src/rag/textChunk.ts</code>. Hai đoạn trên slide là kết quả cắt thật tài liệu ĐH Cần Thơ trong <code>data/docs/bean-sprout.jsonl</code> (đoạn số 2 và 3, gối 79 ký tự). Gộp đoạn cuối (dưới 1/3) và bỏ đoạn ngắn: <code>chunkDocument</code> và <code>dropShortChunks</code> trong <code>src/rag/textChunk.ts</code>; ngưỡng bỏ mặc định của hàm là 40 ký tự, còn server chạy với <code>RAG_MIN_CHUNK_LEN</code> 60 trong <code>src/config.ts</code>.</p>
+    <p><b>Có thể bị hỏi:</b> "Sao lại 600?" Đủ dài để chứa trọn một ý, đủ ngắn để mỗi đoạn chỉ nói một chuyện và số đoạn đưa vào đề (<code>RAG_TOP_K</code> 4) vừa đề bài.</p>
   </aside>
 </section>
 
@@ -1825,14 +1905,17 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   Deck.register('s07-ingest', function (el, gsap) {
     var raw = $$(el, '.s07-staging .s07-strip')
     var kept = $$(el, '.s07-library .s07-strip')
+    var loaders = $$(el, '.s07-loaders li')
     var tl = gsap.timeline()
     reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
-    reveal(tl, $(el, '.s07-pdfs'), 0.25)
-    tl.fromTo($$(el, '.s07-staging, .s07-gate, .s07-library, .s07-bin, .s07-rule, .s07-strip, .s07-count'),
+    reveal(tl, loaders, 0.25, { stagger: 0.12 })
+    tl.fromTo($$(el, '.s07-pdfs, .s07-staging, .s07-gate, .s07-library, .s07-bin, .s07-rule, .s07-strip, .s07-count, .s07-lead, .s07-record, .s07-clean'),
       { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.to($(el, '.s07-staging'), { autoAlpha: 1, duration: 0.3 }, 'step0')
-    tl.fromTo(raw, { x: -260 }, { x: 0, autoAlpha: 0.35, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 'step0+=0.2')
+    tl.to(loaders, { autoAlpha: 0, duration: 0.3 }, 'step0')
+    tl.to($(el, '.s07-pdfs'), { autoAlpha: 1, duration: 0.3 }, 'step0+=0.2')
+    tl.to($(el, '.s07-staging'), { autoAlpha: 1, duration: 0.3 }, '>')
+    tl.fromTo(raw, { x: -260 }, { x: 0, autoAlpha: 0.35, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, '>-0.1')
     tl.to($(el, '.s07-staging .s07-count'), { autoAlpha: 1, duration: 0.3 }, '>-0.1')
     tl.addLabel('step1')
     tl.to($$(el, '.s07-gate, .s07-library'), { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 'step1')
@@ -1842,6 +1925,31 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.to($(el, '.s07-library .s07-count'), { autoAlpha: 1, duration: 0.3 }, '>')
     tl.to($(el, '.s07-rule'), { autoAlpha: 1, duration: 0.4 }, '>')
     tl.addLabel('step2')
+    tl.to($$(el, '.s07-flow, .s07-rule'), { autoAlpha: 0, duration: 0.3 }, 'step2')
+    tl.to($$(el, '.s07-lead, .s07-record, .s07-clean'), { autoAlpha: 1, duration: 0.4, stagger: 0.15 }, 'step2+=0.25')
+    tl.addLabel('step3')
+    return tl
+  })
+
+  Deck.register('s08-chunk', function (el, gsap) {
+    var chunks = $$(el, '.s08-chunk')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title, .lead'), 0, { stagger: 0.1 })
+    reveal(tl, $(el, '.s08-page'), 0.35)
+    tl.fromTo(chunks.concat($(el, '.s08-why'), $(el, '.s08-strat'), $(el, '.s08-param')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.to($(el, '.s08-page'), { autoAlpha: 0, duration: 0.3 }, 'step0')
+    tl.fromTo(chunks[0], { x: 140 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 'step0+=0.2')
+    tl.fromTo(chunks[1], { x: -140 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, '<')
+    tl.addLabel('step1')
+    tl.fromTo($$(el, '.s08-ov'), { '--hl': '0%' }, { '--hl': '100%', duration: 0.7, stagger: 0.35, ease: 'none' }, 'step1')
+    tl.to($(el, '.s08-why'), { autoAlpha: 1, duration: 0.4 }, '>')
+    tl.addLabel('step2')
+    tl.to(chunks.concat($(el, '.s08-why')), { autoAlpha: 0, duration: 0.3 }, 'step2')
+    tl.to($(el, '.s08-strat'), { autoAlpha: 1, duration: 0.4 }, 'step2+=0.25')
+    tl.fromTo($$(el, '.s08-strat li'), { y: 14 }, { y: 0, duration: 0.4, stagger: 0.12, ease: 'power2.out' }, '<')
+    tl.to($(el, '.s08-param'), { autoAlpha: 1, duration: 0.4 }, '>')
+    tl.addLabel('step3')
     return tl
   })
 
