@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Không cần model mạnh</title>
+<title>RAG với model nhỏ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 // Added from script so the request never blocks rendering: on a network that drops packets
@@ -254,6 +254,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+.s01-h .sub { display: block; margin-top: 12px; font-size: 42px; letter-spacing: -0.01em; color: var(--bean); }
 #s01-title .lead { font-size: 25px; }
 #s01-title .s01-meta { position: absolute; left: 72px; bottom: 56px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
 #s01-title .s01-art { position: absolute; right: 70px; top: 52px; width: 500px; height: 620px; }
@@ -583,9 +584,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s01-title" data-part="mo-dau" data-steps="1">
   <div class="s01-text">
-    <p class="eyebrow">AI chạy trên máy · RAG · ví dụ: cây giá đỗ</p>
-    <h1 class="s01-h">Không cần model mạnh</h1>
-    <p class="lead">Một model 3B chạy ngay trên laptop, được nạp kỹ tài liệu của một lĩnh vực, vẫn đáng dùng. Ví dụ trong bài: nghề ươm giá đỗ.</p>
+    <p class="eyebrow">AI chạy trên máy · RAG</p>
+    <h1 class="s01-h">Từ tài liệu đến câu trả lời<span class="sub">RAG với model nhỏ</span></h1>
+    <p class="lead">Nền tảng, cách làm, và khi nào một model nhỏ là đủ. Ví dụ: kỹ thuật ươm giá đỗ.</p>
   </div>
   <p class="s01-meta">Tháng 11/2026 · dự án ai-server</p>
   <svg class="s01-art" viewBox="0 0 500 620" aria-hidden="true">
@@ -603,8 +604,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     </g>
   </svg>
   <aside class="notes" data-min="0.5">
-    <p><b>Mở:</b> "Hôm nay mình muốn cho thấy một điều: không cần model mạnh. Một model nhỏ chạy trên laptop, được nạp kỹ tài liệu của một lĩnh vực, vẫn đáng dùng."</p>
-    <p><b>Ý chính:</b> Không cần model mạnh, cần nạp đúng và kỹ tài liệu của lĩnh vực mình làm. Cả bài là bằng chứng cho ý đó và các kỹ thuật làm được nó. Giá đỗ chỉ là ví dụ: đây là lĩnh vực dự án đã có tài liệu tiếng Việt và đã đo kết quả. Cách làm dùng được cho lĩnh vực khác. Bấm → cho hạt nảy mầm.</p>
+    <p><b>Mở:</b> "Hôm nay mình đi qua RAG từ đầu đến cuối: một tài liệu đi qua những bước nào để thành câu trả lời."</p>
+    <p><b>Ý chính:</b> Bài có hai lớp. Lớp kỹ thuật: RAG là gì, rồi từng bước nạp, cắt đoạn, embedding, tìm, ghép đề bài, ghi nguồn. Lớp lựa chọn: chọn model theo việc. Với một việc hẹp, một model nhỏ được RAG tốt có thể đã đủ, và khi đó dùng model lớn là lãng phí; đủ hay chưa thì phải đo. Giá đỗ chỉ là ví dụ chạy xuyên bài và trong demo. Bấm → cho hạt nảy mầm.</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
   </aside>
 </section>
@@ -627,7 +628,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s03-local" data-part="mo-dau" data-steps="2">
-  <h2 class="slide-title">Vì sao chạy AI ngay trên máy</h2>
+  <h2 class="slide-title">Chọn model theo việc</h2>
   <svg class="s03-art" viewBox="0 0 1136 500" aria-hidden="true">
     <path class="s03-route" d="M330 175 C 420 30, 560 20, 640 110"/>
     <g class="s03-laptop">
@@ -658,17 +659,17 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <li>Dữ liệu ở lại trên máy</li>
     <li>Không trả phí theo lượt hỏi</li>
     <li>Chạy được khi mất mạng</li>
-    <li class="trade">Đổi lại: model phải nhỏ. Nhỏ vậy có đáng dùng không?</li>
+    <li class="trade">Đổi lại: model nhỏ, biết ít. Với một việc cụ thể, model nhỏ cộng RAG có đủ không?</li>
   </ul>
   <aside class="notes" data-min="1.5">
-    <p><b>Mở:</b> "Trước khi vào kỹ thuật: sao không gọi một AI trên cloud cho nhanh?"</p>
-    <p><b>Ý chính:</b> Gửi lên cloud thì câu hỏi, số liệu cảm biến và tài liệu nội bộ rời khỏi máy; mỗi lượt gọi tốn tiền; mất mạng là dừng. Chạy local thì ngược lại. Cái giá: model phải đủ nhỏ để chạy trên laptop, nên nó biết ít và dễ sai. Phần còn lại của bài là cách bù cho chỗ yếu đó.</p>
+    <p><b>Mở:</b> "Trước khi vào kỹ thuật: chọn model nào là chọn theo việc."</p>
+    <p><b>Ý chính:</b> Model lớn trên cloud hiểu biết rộng, nhưng câu hỏi, số liệu cảm biến và tài liệu nội bộ rời khỏi máy, mỗi lượt gọi tốn tiền, mất mạng là dừng. Model nhỏ chạy local thì ngược lại, nhưng biết ít. Với một việc hẹp như tư vấn ươm giá, câu hỏi là: model nhỏ cộng RAG đã đủ chưa? Nếu đủ thì dùng model lớn là lãng phí. Phần còn lại của bài là cách làm RAG cho tốt và cách đo xem đã đủ hay chưa.</p>
     <p><b>Nguồn:</b> model chạy qua LM Studio, nói chuyện theo chuẩn OpenAI-compatible (CLAUDE.md, mục LLM provider).</p>
     <p><b>Có thể bị hỏi:</b> "Model lớn trên cloud có tốt hơn không?" Về hiểu biết chung thì có. Nhưng câu hỏi nghề vẫn cần đúng số liệu của tài liệu mình chọn, nên model lớn cũng cần cùng một thư viện. Server dùng một lớp giao tiếp chung, đổi nhà cung cấp chỉ là đổi cấu hình ở trang /setup.</p>
   </aside>
 </section>
 
-<section class="slide" id="s04-next-word" data-part="bo-nao" data-steps="3">
+<section class="slide" id="s04-next-word" data-part="rag" data-steps="3">
   <p class="eyebrow">Large Language Model</p>
   <h2 class="slide-title">LLM là máy đoán chữ tiếp theo</h2>
   <p class="s04-sentence">Ủ giá đỗ cần nhiệt độ khoảng <span class="s04-mark"><span class="s04-slot s04-w1">25</span><span class="s04-slot s04-w2">°C</span></span><span class="s04-caret"></span></p>
@@ -696,7 +697,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </ol>
   <div class="stamp s04-stamp">Nghe hợp lý ≠ đúng</div>
   <span class="illus-tag">minh hoạ</span>
-  <aside class="notes" data-min="2">
+  <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Bên trong, một LLM chỉ làm đúng một việc: đoán chữ tiếp theo."</p>
     <p><b>Ý chính:</b> Mỗi bước model chấm xác suất cho mọi chữ có thể đứng tiếp, chọn một chữ, nối vào câu rồi đoán tiếp. Câu ra rất trôi chảy. Nhưng con số 25°C ở đây là đoán, không phải đọc từ tài liệu nào. Nghe hợp lý không có nghĩa là đúng, và đó là lý do cả phần sau tồn tại.</p>
     <p><b>Nguồn:</b> hình minh hoạ, không phải số đo. Các xác suất chỉ để thấy cơ chế.</p>
@@ -704,7 +705,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s05-train-or-read" data-part="bo-nao" data-steps="2">
+<section class="slide" id="s05-train-or-read" data-part="rag" data-steps="2">
   <p class="eyebrow">Fine-tune hay RAG</p>
   <h2 class="slide-title">“Train” hay cho đọc sách?</h2>
   <p class="lead">qwen2.5 3B nói tiếng Việt trôi chảy, nhưng biết rất ít về nghề ươm giá. Muốn nó biết nghề thì có hai đường.</p>
@@ -744,7 +745,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s06-rag" data-part="thu-vien" data-steps="3">
+<section class="slide" id="s06-rag" data-part="rag" data-steps="3">
   <p class="eyebrow">Retrieval-Augmented Generation</p>
   <h2 class="slide-title">RAG là thi mở sách</h2>
   <div class="s06-cols">
@@ -785,7 +786,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s07-ingest" data-part="thu-vien" data-steps="2">
+<section class="slide" id="s07-ingest" data-part="nap-cat" data-steps="2">
   <h2 class="slide-title">Nhập sách có người duyệt</h2>
   <div class="s07-flow">
     <div class="s07-box s07-pdfs">
@@ -818,7 +819,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s09-embed" data-part="thu-vien" data-steps="3">
+<section class="slide" id="s09-embed" data-part="nap-cat" data-steps="3">
   <h2 class="slide-title">Embedding là bản đồ ý nghĩa</h2>
   <svg class="s09-map" viewBox="0 0 720 480" aria-hidden="true">
     <g class="s09-grid"></g>
@@ -851,7 +852,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s10-hybrid" data-part="thu-vien" data-steps="3">
+<section class="slide" id="s10-hybrid" data-part="tim-ghep" data-steps="3">
   <p class="eyebrow">Hybrid search</p>
   <h2 class="slide-title">Tìm theo nghĩa và theo từ khoá</h2>
   <div class="bubble user s10-q">Nước kẹo làm giá là gì, có nguy hiểm không?</div>
@@ -891,7 +892,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s12-profile" data-part="thu-vien" data-steps="3">
+<section class="slide" id="s12-profile" data-part="tim-ghep" data-steps="3">
   <p class="eyebrow">Hồ sơ cây</p>
   <h2 class="slide-title">Khi hai cuốn sách cãi nhau</h2>
   <div class="s12-books">
@@ -930,7 +931,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s14-fewshot" data-part="cu-xu" data-steps="3">
+<section class="slide" id="s14-fewshot" data-part="tim-ghep" data-steps="3">
   <p class="eyebrow">Few-shot</p>
   <h2 class="slide-title">Ví dụ mẫu: phần giống "dạy" nhất</h2>
   <div class="s14-deck">
@@ -983,7 +984,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s16-mcp" data-part="cu-xu" data-steps="2">
+<section class="slide" id="s16-mcp" data-part="tim-ghep" data-steps="2">
   <p class="eyebrow">MCP · Model Context Protocol</p>
   <h2 class="slide-title">Tay chân có phanh</h2>
   <div class="s16-lanes">
@@ -1016,7 +1017,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s17-guardrails" data-part="cu-xu" data-steps="2">
+<section class="slide" id="s17-guardrails" data-part="tim-ghep" data-steps="2">
   <p class="eyebrow">Guardrails</p>
   <h2 class="slide-title">Chặn chữ Nga, chữ Trung lọt vào câu trả lời</h2>
   <div class="s17-bad">
@@ -1042,7 +1043,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s18-eval" data-part="cham-bai" data-steps="2">
+<section class="slide" id="s18-eval" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Eval</p>
   <h2 class="slide-title">Chấm bài: 12 câu giá đỗ</h2>
   <div class="s18-table">
@@ -1077,7 +1078,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s19-demo" data-part="cham-bai" data-steps="0">
+<section class="slide" id="s19-demo" data-part="do-demo" data-steps="0">
   <h2 class="slide-title">Hỏi thật hai bộ não</h2>
   <p class="s19-online" id="s19-online" hidden>Bản online: phát câu trả lời đã ghi</p>
   <div class="s19-presets" id="s19-presets"><span class="lbl">Câu soạn sẵn</span></div>
@@ -1115,7 +1116,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s20-still-wrong" data-part="cham-bai" data-steps="2">
+<section class="slide" id="s20-still-wrong" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Vòng mới nhất · 19/11</p>
   <h2 class="slide-title">Chỗ vẫn sai</h2>
   <div class="s20-list">
@@ -1167,7 +1168,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <span class="s21-st">Có/Không</span>
   </div>
   <ul class="s21-takes">
-    <li><b>Không cần model mạnh.</b> Model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng, miễn có <b>sách đúng</b> và <b>rào chắn chặt</b>.</li>
+    <li><b>Chọn model theo việc.</b> Việc hẹp, có <b>sách đúng</b> và <b>rào chắn chặt</b> thì model nhỏ có thể đủ; dùng model lớn là lãng phí.</li>
     <li>"Dạy" một AI local phần lớn là <b>quản lý dữ liệu</b>: chọn nguồn, duyệt, cắt, ghi nguồn. Hai nguồn nói khác nhau thì người phải chọn.</li>
     <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
   </ul>
@@ -1175,7 +1176,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s21-thanks">Cảm ơn mọi người · Hỏi đáp</p>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Gom lại, một câu hỏi đi qua cả hệ thống như thế này."</p>
-    <p><b>Ý chính:</b> Chuẩn bị một lần: người duyệt tài liệu, cắt đoạn, đặt lên bản đồ ý nghĩa, xếp vào thư viện. Mỗi câu hỏi: tìm hai cách, chọn 4 đoạn, thêm hồ sơ cây và 7 ví dụ mẫu, model 3B điền khuôn trả lời, rào chắn chặn chữ lạ, server ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về: không cần model mạnh, model nhỏ được nạp kỹ tài liệu một lĩnh vực vẫn đáng dùng nếu có sách đúng và rào chắn chặt; "dạy" AI local phần lớn là quản lý dữ liệu, và khi hai nguồn cãi nhau thì người phải chọn; đo, đừng đoán. Chốt lại: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các bước này, chỉ thay bộ sách, hồ sơ và ví dụ mẫu.</p>
+    <p><b>Ý chính:</b> Chuẩn bị một lần: người duyệt tài liệu, cắt đoạn, đặt lên bản đồ ý nghĩa, xếp vào thư viện. Mỗi câu hỏi: tìm hai cách, chọn 4 đoạn, thêm hồ sơ cây và 7 ví dụ mẫu, model 3B điền khuôn trả lời, rào chắn chặn chữ lạ, server ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về: chọn model theo việc, việc hẹp có sách đúng và rào chắn chặt thì model nhỏ có thể đủ và dùng model lớn là lãng phí; "dạy" AI local phần lớn là quản lý dữ liệu, và khi hai nguồn cãi nhau thì người phải chọn; đo, đừng đoán. Chốt lại: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các bước này, chỉ thay bộ sách, hồ sơ và ví dụ mẫu.</p>
     <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong 3 tài liệu thì đủ, như số đo ở slide 14. Hỏi ngoài phạm vi thì model không có sách để đọc và quay về đoán như slide 4; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
   </aside>
 </section>
@@ -1187,10 +1188,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <button class="nav-btn" id="nav-prev" type="button" aria-label="Lùi một bước">‹</button>
   <ol class="parts" id="parts">
     <li data-part="mo-dau">Mở đầu</li>
-    <li data-part="bo-nao">Bộ não</li>
-    <li data-part="thu-vien">Thư viện</li>
-    <li data-part="cu-xu">Cư xử</li>
-    <li data-part="cham-bai">Chấm bài</li>
+    <li data-part="rag">RAG là gì</li>
+    <li data-part="nap-cat">Nạp &amp; cắt</li>
+    <li data-part="tim-ghep">Tìm &amp; ghép</li>
+    <li data-part="do-demo">Đo &amp; demo</li>
     <li data-part="ket">Kết</li>
   </ol>
   <span class="counter" id="counter">1 / 17</span>
@@ -1419,7 +1420,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   window.Deck = { register: function (id, build) { builders[id] = build } }
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  var PART_ORDER = ['mo-dau', 'bo-nao', 'thu-vien', 'cu-xu', 'cham-bai', 'ket']
+  var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
 
   function init() {
     var stage = document.getElementById('stage')

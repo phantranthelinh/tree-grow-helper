@@ -1,10 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { extractScriptBlock } from '../../scripts/deck-blocks'
-
-const DECK_PATH = fileURLToPath(new URL('../../docs/presentation/gia-do-deck.html', import.meta.url))
+import { builder, css, deckLogic, html, notes, plainText, rule, section, slides, text } from './deckHarness'
 
 type Move = { slide: number; step: number; kind: 'enter' | 'play' | 'seek' | 'enter-end' | 'none' }
 type KeyEventLike = {
@@ -49,81 +45,25 @@ interface DeckLogic {
   isOnlineCopy(loc: { protocol: string; hostname: string }): boolean
   completionReply(json: unknown): { text: string; pending: boolean } | null
 }
-interface SlideInfo {
-  id: string
-  part: string
-  steps: number
-  min: number
-  text: string
-  notes: string
-}
-
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }
-
-function plainText(fragment: string): string {
-  return fragment
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: string) => ENTITIES[e] ?? '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function attr(tag: string, name: string): string {
-  const m = tag.match(new RegExp(`\\b${name}="([^"]*)"`))
-  if (!m) throw new Error(`missing ${name} in ${tag}`)
-  return m[1] as string
-}
-
-function loadDeck(): { html: string; logic: DeckLogic; slides: SlideInfo[] } {
-  const html = readFileSync(DECK_PATH, 'utf8')
-  const ctx = vm.createContext({})
-  vm.runInContext(extractScriptBlock(html, 'deck-logic'), ctx)
-  const logic = (ctx as { DeckLogic?: DeckLogic }).DeckLogic
-  if (!logic) throw new Error('deck-logic did not define DeckLogic')
-  const slides = [...html.matchAll(/(<section class="slide"[^>]*>)([\s\S]*?)<\/section>/g)].map(([, open, body]) => {
-    const tag = open as string
-    const inner = body as string
-    const aside = inner.match(/(<aside class="notes"[^>]*>)([\s\S]*?)<\/aside>/)
-    return {
-      id: attr(tag, 'id'),
-      part: attr(tag, 'data-part'),
-      steps: Number(attr(tag, 'data-steps')),
-      min: aside ? Number(attr(aside[1] as string, 'data-min')) : NaN,
-      text: plainText(aside ? inner.replace(aside[0], ' ') : inner),
-      notes: aside ? plainText(aside[2] as string) : '',
-    }
-  })
-  return { html, logic, slides }
-}
-
-const { html, logic, slides } = loadDeck()
-
-function slideById(id: string): SlideInfo {
-  const s = slides.find((x) => x.id === id)
-  if (!s) throw new Error(`no slide ${id}`)
-  return s
-}
-const text = (id: string): string => slideById(id).text
-const notes = (id: string): string => slideById(id).notes
+const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5],
   ['s02-question', 'mo-dau', 2, 1],
   ['s03-local', 'mo-dau', 2, 1.5],
-  ['s04-next-word', 'bo-nao', 3, 2],
-  ['s05-train-or-read', 'bo-nao', 2, 2],
-  ['s06-rag', 'thu-vien', 3, 1.5],
-  ['s07-ingest', 'thu-vien', 2, 1],
-  ['s09-embed', 'thu-vien', 3, 1.5],
-  ['s10-hybrid', 'thu-vien', 3, 1.5],
-  ['s12-profile', 'thu-vien', 3, 1.5],
-  ['s14-fewshot', 'cu-xu', 3, 1.5],
-  ['s16-mcp', 'cu-xu', 2, 1.5],
-  ['s17-guardrails', 'cu-xu', 2, 1],
-  ['s18-eval', 'cham-bai', 2, 2],
-  ['s19-demo', 'cham-bai', 0, 6],
-  ['s20-still-wrong', 'cham-bai', 2, 1.5],
+  ['s04-next-word', 'rag', 3, 1],
+  ['s05-train-or-read', 'rag', 2, 2],
+  ['s06-rag', 'rag', 3, 1.5],
+  ['s07-ingest', 'nap-cat', 2, 1],
+  ['s09-embed', 'nap-cat', 3, 1.5],
+  ['s10-hybrid', 'tim-ghep', 3, 1.5],
+  ['s12-profile', 'tim-ghep', 3, 1.5],
+  ['s14-fewshot', 'tim-ghep', 3, 1.5],
+  ['s16-mcp', 'tim-ghep', 2, 1.5],
+  ['s17-guardrails', 'tim-ghep', 2, 1],
+  ['s18-eval', 'do-demo', 2, 2],
+  ['s19-demo', 'do-demo', 0, 6],
+  ['s20-still-wrong', 'do-demo', 2, 1.5],
   ['s21-recap', 'ket', 3, 2],
 ]
 
@@ -325,18 +265,31 @@ describe('gia-do deck shell', () => {
     expect(extractScriptBlock(html, 'gsap')).toContain('3.13.0')
     expect(html).toContain('prefers-reduced-motion')
     expect(html).toMatch(/<html lang="vi"/)
-    expect(html).toMatch(/<title>Không cần model mạnh<\/title>/)
+    expect(html).toMatch(/<title>RAG với model nhỏ<\/title>/)
   })
 })
 
 describe('gia-do deck makes a general point', () => {
-  it('argues that a small model with careful domain RAG is worth using, with bean sprouts only as the example', () => {
-    for (const id of ['s01-title', 's21-recap']) expect(text(id)).toMatch(/Không cần model mạnh/)
-    expect(text('s01-title')).toMatch(/ví dụ/i)
+  it('lists the parts in slide order and every slide names one of them', () => {
+    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
+    const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
+    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
+    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']")
+    const idx = slides.map((s) => order.indexOf(s.part))
+    expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
+  })
+
+  it('frames the talk as RAG with the model chosen for the task', () => {
+    expect(html).not.toContain('Không cần model mạnh')
+    expect(text('s01-title')).toContain('Từ tài liệu đến câu trả lời')
+    expect(text('s01-title')).toContain('RAG với model nhỏ')
+    expect(text('s01-title')).toContain('Nền tảng, cách làm, và khi nào một model nhỏ là đủ. Ví dụ: kỹ thuật ươm giá đỗ.')
     expect(text('s02-question')).toMatch(/cùng một model 3B/i)
-    expect(text('s03-local')).toMatch(/có đáng dùng/)
-    expect(text('s21-recap')).toMatch(/Giá đỗ chỉ là ví dụ/)
-    expect(notes('s01-title')).toMatch(/Không cần model mạnh/)
+    expect(text('s03-local')).toContain('Chọn model theo việc')
+    expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
+    expect(text('s03-local')).not.toMatch(/\d/)
+    expect(text('s21-recap')).toContain('Chọn model theo việc')
+    expect(text('s21-recap')).toContain('Giá đỗ chỉ là ví dụ')
   })
 })
 
@@ -352,21 +305,6 @@ describe('gia-do deck explains its guardrails', () => {
 })
 
 describe('gia-do deck reads on a projector', () => {
-  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'))
-  const section = (id: string): string => {
-    const start = html.indexOf(`<section class="slide" id="${id}"`)
-    if (start < 0) throw new Error(`no slide ${id}`)
-    return html.slice(start, html.indexOf('</section>', start))
-  }
-  const builder = (id: string): string => {
-    const at = html.indexOf(`Deck.register('${id}'`)
-    return html.slice(at, html.indexOf('Deck.register(', at + 10))
-  }
-  const rule = (selector: string): string => {
-    const at = css.indexOf(`\n${selector} {`)
-    if (at < 0) throw new Error(`no rule ${selector}`)
-    return css.slice(at, css.indexOf('}', at))
-  }
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
