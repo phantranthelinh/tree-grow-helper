@@ -346,6 +346,21 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s06-ask { padding-top: 8px; border-top: 1px solid var(--line); }
 #s06-rag .s06-answer { font-size: 19px; line-height: 1.45; max-width: none; }
 .s06-cap { font-size: 15px; color: var(--ink-soft); }
+#s06-rag .s06-cmp { position: absolute; left: 72px; right: 72px; top: 170px; display: grid; gap: 18px; }
+.s06-cmp-title { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 700; }
+.s06-cmp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.s06-cmp-col { display: grid; align-content: start; gap: 12px; min-width: 0; }
+#s06-rag .s06-cmp .bubble { font-size: 20px; line-height: 1.45; max-width: none; }
+
+/* 6b · pipeline map */
+#s22-pipeline .s22-map { position: absolute; left: 72px; right: 72px; top: 190px; display: grid; gap: 56px; }
+.s22-lane { display: grid; gap: 14px; }
+.s22-lane-label { font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.s22-row { display: flex; gap: 38px; align-items: baseline; }
+.s22-st { position: relative; padding-bottom: 6px; border-bottom: 3px solid var(--bean); font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.25; }
+.s22-st + .s22-st::before { content: "→"; position: absolute; left: -30px; top: 0; color: var(--ink-soft); font-weight: 400; }
+.s22-st b { margin-left: 4px; font-family: var(--font-mono); font-size: 15px; color: var(--bean); }
+.s22-cap { margin: 0; font-size: 16px; color: var(--ink-soft); }
 
 /* 7 · ingest */
 #s07-ingest .s07-flow { position: absolute; left: 72px; right: 72px; top: 190px; height: 360px; }
@@ -745,7 +760,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s06-rag" data-part="rag" data-steps="3">
+<section class="slide" id="s06-rag" data-part="rag" data-steps="4">
   <p class="eyebrow">Retrieval-Augmented Generation</p>
   <h2 class="slide-title">RAG là thi mở sách</h2>
   <div class="s06-cols">
@@ -778,11 +793,59 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div class="s06-cap">Câu trả lời thật của model, lượt đo ngày 17/11/2026. VAAS: Tạp chí KHCN Nông nghiệp VN; CT: Tạp chí Khoa học ĐH Cần Thơ.</div>
     </div>
   </div>
+  <div class="s06-cmp">
+    <h3 class="s06-cmp-title">Cùng model 3B, cùng câu hỏi</h3>
+    <div class="s06-cmp-cols">
+      <div class="s06-cmp-col">
+        <div class="s06-head">Không có RAG</div>
+        <div class="bubble ai">Ủ giá đỗ thường được thực hiện ở nhiệt độ phòng (khoảng 20-25°C). Nhiệt độ này giúp tạo ra một môi trường thuận lợi cho quá trình lên men mà không làm hỏng chất lượng của nguyên liệu.</div>
+      </div>
+      <div class="s06-cmp-col">
+        <div class="s06-head">Có RAG</div>
+        <div class="bubble ai">Để tối ưu phát triển cây giá đỗ, nhiệt độ ngâm và trồng nên nằm trong khoảng 27-30°C. Bạn hãy duy trì nhiệt độ này để đảm bảo cây giá đỗ khỏe mạnh và nảy mầm tốt.</div>
+      </div>
+    </div>
+    <div class="s06-cap">Hai câu trả lời thật của qwen2.5-3b-instruct, lượt ghi ngày 20/11/2026, cùng câu hỏi "Ủ giá đỗ cần nhiệt độ bao nhiêu?".</div>
+  </div>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "RAG nghe to tát nhưng giống y như thi mở sách."</p>
-    <p><b>Ý chính:</b> Ba bước: tìm vài đoạn tài liệu liên quan tới câu hỏi, chép chúng vào đề bài, rồi model trả lời dựa trên đề bài đó. Model không cần nhớ, nó đọc ngay lúc trả lời. Slide này là một lượt chạy thật: câu hỏi nhiệt độ lấy về 4 đoạn, 3 của Tạp chí VAAS và 1 của ĐH Cần Thơ, và câu trả lời chốt 27–30°C. Để ý đoạn VAAS·0 nói 22–24°C: hai nguồn đang nói khác nhau, slide 10 quay lại chuyện này.</p>
-    <p><b>Nguồn:</b> <code>data/eval/r3-bean-sprout-1-2026-11-17T07-01-19-417Z.json</code>, case <code>bs-kb-temp</code> (trường <code>retrieved</code> và <code>reply</code>). Các mẩu trích là nguyên văn đoạn tương ứng trong <code>data/docs/bean-sprout.jsonl</code>, trừ VAAS·0: trong kho đoạn này ghi "22 nhiệt 24°C" (lỗi đọc PDF), slide ghi theo bản gốc 22–24°C. Kho giá đỗ 30 đoạn (<code>storeSize</code>).</p>
+    <p><b>Ý chính:</b> Ba bước: tìm vài đoạn tài liệu liên quan tới câu hỏi, chép chúng vào đề bài, rồi model trả lời dựa trên đề bài đó. Model không cần nhớ, nó đọc ngay lúc trả lời. Slide này là một lượt chạy thật: câu hỏi nhiệt độ lấy về 4 đoạn, 3 của Tạp chí VAAS và 1 của ĐH Cần Thơ, và câu trả lời chốt 27–30°C. Để ý đoạn VAAS·0 nói 22–24°C: hai nguồn đang nói khác nhau, slide 10 quay lại chuyện này. Bước cuối đặt cạnh nhau hai câu trả lời của cùng model 3B cho cùng câu hỏi: bên trái không có RAG, model đoán nhiệt độ phòng 20–25°C; bên phải có RAG, 27–30°C đúng theo tài liệu.</p>
+    <p><b>Nguồn:</b> <code>data/eval/r3-bean-sprout-1-2026-11-17T07-01-19-417Z.json</code>, case <code>bs-kb-temp</code> (trường <code>retrieved</code> và <code>reply</code>). Các mẩu trích là nguyên văn đoạn tương ứng trong <code>data/docs/bean-sprout.jsonl</code>, trừ VAAS·0: trong kho đoạn này ghi "22 nhiệt 24°C" (lỗi đọc PDF), slide ghi theo bản gốc 22–24°C. Kho giá đỗ 30 đoạn (<code>storeSize</code>). Hai câu ở bước cuối là nguyên văn khoá <code>bs-kb-temp</code> của khối <code>demo-recordings</code> trong deck (lượt ghi 20/11), nhánh <code>left</code> (không RAG) và <code>right</code> (có RAG).</p>
     <p><b>Có thể bị hỏi:</b> "Model có đọc cả kho không?" Không, chỉ 4 đoạn được chọn. Đưa ít mà đúng thì model nhỏ trả lời tốt hơn đưa nhiều.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s22-pipeline" data-part="rag" data-steps="2">
+  <p class="eyebrow">RAG pipeline</p>
+  <h2 class="slide-title">Chuẩn bị một lần, chạy mỗi câu hỏi</h2>
+  <div class="s22-map">
+    <div class="s22-lane">
+      <div class="s22-lane-label">Chuẩn bị một lần</div>
+      <div class="s22-row">
+        <span class="s22-st" data-slide="s07-ingest">Nạp tài liệu <b>8</b></span>
+        <span class="s22-st">Cắt đoạn</span>
+        <span class="s22-st" data-slide="s09-embed">Embedding <b>9</b></span>
+        <span class="s22-st" data-slide="s09-embed">Lưu <b>9</b></span>
+      </div>
+    </div>
+    <div class="s22-lane">
+      <div class="s22-lane-label">Mỗi câu hỏi</div>
+      <div class="s22-row">
+        <span class="s22-st">Câu hỏi</span>
+        <span class="s22-st" data-slide="s10-hybrid">Embedding câu hỏi <b>10</b></span>
+        <span class="s22-st" data-slide="s10-hybrid">Tìm <b>10</b></span>
+        <span class="s22-st" data-slide="s12-profile">Ghép đề <b>11</b></span>
+        <span class="s22-st">Model sinh câu trả lời</span>
+        <span class="s22-st">Ghi nguồn</span>
+      </div>
+    </div>
+    <p class="s22-cap">Số cạnh mỗi bước là slide giải thích bước đó.</p>
+  </div>
+  <aside class="notes" data-min="1.5">
+    <p><b>Mở:</b> "Trước khi đi vào từng bước, đây là bản đồ của cả hệ thống. Chỉ có hai việc: chuẩn bị kho một lần, rồi chạy cho mỗi câu hỏi."</p>
+    <p><b>Ý chính:</b> Hàng trên là phần làm trước khi có người hỏi: nạp tài liệu, cắt thành đoạn, tính embedding và lưu vào kho. Hàng dưới chạy mỗi lần có câu hỏi: embed câu hỏi, tìm đoạn gần nhất, ghép vào đề, model sinh câu trả lời và ghi nguồn. Số cạnh mỗi bước là slide giải thích kỹ bước đó; các slide sau quay lại bản đồ này.</p>
+    <p><b>Nguồn:</b> luồng này mô tả đúng code trong <code>src/rag/buildStore.ts</code> (hàng trên) và <code>src/agent/orchestrator.ts</code> (hàng dưới). Slide không có số liệu.</p>
+    <p><b>Có thể bị hỏi:</b> "Hàng trên có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại.</p>
   </aside>
 </section>
 
@@ -1720,7 +1783,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
     reveal(tl, $$(el, '.s06-head'), 0.25, { stagger: 0.12 })
     reveal(tl, $(el, '.s06-q'), 0.5)
-    tl.fromTo($$(el, '.s06-store-label, .s06-tile, .s06-sheet, .s06-slot, .s06-ask, .s06-answer, .s06-cap'),
+    tl.fromTo($$(el, '.s06-store-label, .s06-tile, .s06-sheet, .s06-slot, .s06-ask, .s06-answer, .s06-cols .s06-cap, .s06-cmp, .s06-cmp-title, .s06-cmp-col, .s06-cmp .s06-cap'),
       { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     var answerChars = chars($(el, '.s06-answer'))
     tl.fromTo(answerChars, { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0)
@@ -1737,6 +1800,25 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.to(answerChars, { opacity: 1, duration: 0.01, stagger: 0.016, ease: 'none' }, 'step2+=0.1')
     tl.to($(el, '.s06-cap'), { autoAlpha: 1, duration: 0.3 }, '>')
     tl.addLabel('step3')
+    tl.to($(el, '.s06-cols'), { autoAlpha: 0, duration: 0.3 }, 'step3')
+    tl.to($$(el, '.s06-cmp, .s06-cmp-title, .s06-cmp-col, .s06-cmp .s06-cap'), { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 'step3+=0.2')
+    tl.addLabel('step4')
+    return tl
+  })
+
+  Deck.register('s22-pipeline', function (el, gsap) {
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
+    var lanes = $$(el, '.s22-lane')
+    tl.fromTo($$(el, '.s22-lane, .s22-cap'), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.to(lanes[0], { autoAlpha: 1, duration: 0.2 }, 'step0')
+    tl.fromTo($$(lanes[0], '.s22-st'), { y: 12 }, { y: 0, duration: 0.35, stagger: 0.15 }, 'step0')
+    tl.addLabel('step1')
+    tl.to(lanes[1], { autoAlpha: 1, duration: 0.2 }, 'step1')
+    tl.fromTo($$(lanes[1], '.s22-st'), { y: 12 }, { y: 0, duration: 0.35, stagger: 0.15 }, 'step1')
+    tl.to($(el, '.s22-cap'), { autoAlpha: 1, duration: 0.3 }, '>')
+    tl.addLabel('step2')
     return tl
   })
 
