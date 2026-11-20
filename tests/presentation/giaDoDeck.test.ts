@@ -115,18 +115,14 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s05-train-or-read', 'bo-nao', 2, 2],
   ['s06-rag', 'thu-vien', 3, 1.5],
   ['s07-ingest', 'thu-vien', 2, 1],
-  ['s08-chunk', 'thu-vien', 2, 1],
   ['s09-embed', 'thu-vien', 3, 1.5],
   ['s10-hybrid', 'thu-vien', 3, 1.5],
-  ['s11-select', 'thu-vien', 2, 1],
   ['s12-profile', 'thu-vien', 3, 1.5],
-  ['s13-sources', 'thu-vien', 2, 1],
   ['s14-fewshot', 'cu-xu', 3, 1.5],
-  ['s15-structured', 'cu-xu', 2, 1],
   ['s16-mcp', 'cu-xu', 2, 1.5],
   ['s17-guardrails', 'cu-xu', 2, 1],
   ['s18-eval', 'cham-bai', 2, 2],
-  ['s19-demo', 'cham-bai', 0, 4],
+  ['s19-demo', 'cham-bai', 0, 6],
   ['s20-still-wrong', 'cham-bai', 2, 1.5],
   ['s21-recap', 'ket', 3, 2],
 ]
@@ -170,8 +166,8 @@ describe('gia-do deck shell', () => {
 
   it('slides 6-9 carry their pinned facts', () => {
     expect(text('s07-ingest')).toMatch(/người duyệt/)
-    expect(text('s08-chunk')).toMatch(/600/)
-    expect(text('s08-chunk')).toMatch(/80/)
+    expect(notes('s09-embed')).toMatch(/600 ký tự/)
+    expect(notes('s09-embed')).toMatch(/80 ký tự/)
     expect(text('s09-embed')).toContain('bge-m3')
     expect(text('s09-embed')).toContain('1024')
     expect(text('s09-embed')).toContain('minh hoạ')
@@ -180,17 +176,47 @@ describe('gia-do deck shell', () => {
   it('slides 10-13 carry their pinned facts', () => {
     expect(text('s10-hybrid')).toContain('BM25')
     expect(text('s10-hybrid')).toContain('6-BAP')
-    expect(text('s11-select')).toContain('MMR')
+    expect(notes('s10-hybrid')).toContain('MMR')
     for (const s of ['27–30°C', '22–24°C', 'ĐH Cần Thơ', 'VAAS', 'bản nháp']) expect(text('s12-profile')).toContain(s)
-    expect(text('s13-sources')).toContain('Nguồn tham khảo')
+    expect(notes('s19-demo')).toContain('Nguồn tham khảo')
   })
 
   it('slides 14-17 carry their pinned facts', () => {
     expect(text('s14-fewshot')).toContain('7 ví dụ')
     expect(text('s14-fewshot')).toMatch(/bật đèn/)
-    expect(text('s15-structured')).toContain('minh hoạ')
+    expect(notes('s17-guardrails')).toContain('JSON')
     expect(text('s16-mcp')).toContain('Có/Không')
     for (const s of ['часов', '小时', 'giờ']) expect(text('s17-guardrails')).toContain(s)
+  })
+
+  it('every "slide N" points at the slide it means after renumbering', () => {
+    const pos = (id: string): number => slides.findIndex((s) => s.id === id) + 1
+    const refs = (s: string): number[] => [...s.matchAll(/[Ss]lide (\d+)/g)].map((m) => Number(m[1]))
+    const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
+    expect(found).toEqual({
+      's02-question': [pos('s19-demo'), pos('s12-profile'), pos('s19-demo'), pos('s12-profile')],
+      's05-train-or-read': [pos('s19-demo')],
+      's06-rag': [pos('s12-profile')],
+      's10-hybrid': [pos('s09-embed')],
+      's12-profile': [pos('s06-rag'), pos('s06-rag'), pos('s02-question')],
+      's18-eval': [pos('s17-guardrails'), pos('s17-guardrails'), pos('s20-still-wrong')],
+      's19-demo': [pos('s02-question'), pos('s20-still-wrong')],
+      's20-still-wrong': [pos('s14-fewshot')],
+      's21-recap': [pos('s18-eval'), pos('s04-next-word')],
+    })
+  })
+
+  it('shows no PDF slips or unmarked foreign script on the slides', () => {
+    expect(text('s06-rag')).toContain('22–24°C')
+    expect(text('s06-rag')).not.toContain('22 nhiệt 24')
+    expect(text('s12-profile')).not.toMatch(/0-0 giờ/)
+
+    const s17 = (html.match(/<section class="slide" id="s17-guardrails"[\s\S]*?<aside/) ?? [''])[0]
+    const foreign = /[Ѐ-ӿ　-鿿]/
+    expect(s17.replace(/<span class="now">[^<]*<\/span>/g, '')).not.toMatch(foreign)
+    const before = plainText(s17.replace(/<span class="s17-x"><span class="was"[^>]*>([^<]*)<\/span><span class="now">[^<]*<\/span><\/span>/g, '$1'))
+    expect(before).not.toMatch(foreign)
+    expect(before).not.toMatch(/\dgiờ/)
   })
 
   it('slides 18, 20, 21 carry their pinned facts', () => {
@@ -297,6 +323,87 @@ describe('gia-do deck shell', () => {
     expect(extractScriptBlock(html, 'gsap')).toContain('3.13.0')
     expect(html).toContain('prefers-reduced-motion')
     expect(html).toMatch(/<html lang="vi"/)
-    expect(html).toMatch(/<title>Bộ não ươm giá<\/title>/)
+    expect(html).toMatch(/<title>Không cần model mạnh<\/title>/)
+  })
+})
+
+describe('gia-do deck makes a general point', () => {
+  it('argues that a small model with careful domain RAG is worth using, with bean sprouts only as the example', () => {
+    for (const id of ['s01-title', 's21-recap']) expect(text(id)).toMatch(/Không cần model mạnh/)
+    expect(text('s01-title')).toMatch(/ví dụ/i)
+    expect(text('s02-question')).toMatch(/cùng một model 3B/i)
+    expect(text('s03-local')).toMatch(/có đáng dùng/)
+    expect(text('s21-recap')).toMatch(/Giá đỗ chỉ là ví dụ/)
+    expect(notes('s01-title')).toMatch(/Không cần model mạnh/)
+  })
+})
+
+describe('gia-do deck reads on a projector', () => {
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'))
+  const section = (id: string): string => {
+    const start = html.indexOf(`<section class="slide" id="${id}"`)
+    if (start < 0) throw new Error(`no slide ${id}`)
+    return html.slice(start, html.indexOf('</section>', start))
+  }
+  const builder = (id: string): string => {
+    const at = html.indexOf(`Deck.register('${id}'`)
+    return html.slice(at, html.indexOf('Deck.register(', at + 10))
+  }
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`)
+    if (at < 0) throw new Error(`no rule ${selector}`)
+    return css.slice(at, css.indexOf('}', at))
+  }
+  const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
+
+  it('keeps the eyebrow only where it names something the title does not', () => {
+    const dropped = ['s02-question', 's03-local', 's07-ingest', 's09-embed', 's17-guardrails', 's19-demo', 's21-recap']
+    for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
+  })
+
+  it('removes layers that only restate the content', () => {
+    expect(section('s02-question')).not.toMatch(/ghost-line|s02-cover/)
+    expect(text('s02-question').match(/slide 15/g)).toHaveLength(1)
+    expect(section('s16-mcp')).not.toContain('s16-facts')
+    expect(builder('s16-mcp')).not.toContain('s16-facts')
+    expect(section('s18-eval')).not.toContain('s18-track')
+    expect(builder('s18-eval')).not.toContain('s18-track')
+    expect(section('s21-recap')).not.toMatch(/<small>|class="n"/)
+    expect(section('s07-ingest')).not.toContain('<i>PDF</i>')
+  })
+
+  it('drops the card shell from the guardrail fixes and the takeaways', () => {
+    for (const sel of ['.s17-fix', '.s21-takes li']) expect(rule(sel)).not.toMatch(/background|border/)
+  })
+
+  it('keeps the rejected fine-tune card at full contrast', () => {
+    expect(builder('s05-train-or-read')).not.toMatch(/\.s05-card\.train'\), \{ autoAlpha/)
+  })
+
+  it('sets slide text at 15px or more, apart from demo controls and the deck chrome', () => {
+    const exempt = new Set(['.deckbar', '.parts li', '.notes-panel h3', '.s06-tile .hit', '#s19-demo .s19-online', '.s19-presets .lbl', '.s19-btn small', '.s19-light', '.s19-tag', '.s19-settings label', '.s19-settings input'])
+    const tooSmall: string[] = []
+    let selector = ''
+    for (const line of css.split('\n')) {
+      const open = /^([^{}]+)\{/.exec(line)
+      if (open) selector = (open[1] as string).trim()
+      for (const m of line.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) if (Number(m[1]) < 15 && !exempt.has(selector)) tooSmall.push(`${selector} ${m[1]}px`)
+    }
+    expect(tooSmall).toEqual([])
+    expect(fontSize('.s20-q')).toBeGreaterThanOrEqual(16)
+  })
+
+  it('keeps warning-coloured text readable on the light paper', () => {
+    const light = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')))
+    const hex = (name: string): number[] => {
+      const v = new RegExp(`--${name}:\\s*#([0-9a-f]{6})`, 'i').exec(light)?.[1] as string
+      return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16))
+    }
+    const lum = (c: number[]): number => {
+      const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }) as [number, number, number]
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const [hi, lo] = [lum(hex('paper')), lum(hex('warn'))].sort((a, b) => b - a) as [number, number]
+    expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 })
