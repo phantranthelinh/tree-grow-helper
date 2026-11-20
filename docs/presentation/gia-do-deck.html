@@ -433,6 +433,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s09-link { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 5; }
 #s09-embed .s09-side { position: absolute; left: 830px; right: 72px; top: 170px; margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; font-size: 22px; line-height: 1.4; }
 #s09-embed .s09-side .mono { font-size: 20px; color: var(--bean); }
+#s09-embed .s09-store { position: absolute; left: 830px; right: 72px; top: 170px; margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; font-size: 21px; line-height: 1.4; }
+#s09-embed .s09-store .mono { font-size: 21px; color: var(--bean); }
 #s09-embed .s09-note { position: absolute; left: 830px; right: 72px; top: 560px; margin: 0; font-size: 17px; color: var(--ink-soft); }
 
 /* 10 · hybrid */
@@ -962,8 +964,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
-<section class="slide" id="s09-embed" data-part="nap-cat" data-steps="3">
-  <h2 class="slide-title">Embedding là bản đồ ý nghĩa</h2>
+<section class="slide" id="s09-embed" data-part="nap-cat" data-steps="4">
+  <h2 class="slide-title">Embedding và lưu trữ</h2>
   <svg class="s09-map" viewBox="0 0 720 480" aria-hidden="true">
     <g class="s09-grid"></g>
     <g class="s09-links"></g>
@@ -985,13 +987,19 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <li>Đoạn cùng ý nằm gần nhau, dù dùng chữ khác nhau.</li>
     <li>Câu hỏi cũng thành một chấm. Tìm là lấy các chấm gần nhất.</li>
   </ul>
+  <ul class="s09-store">
+    <li><span class="mono">Cache</span> theo nội dung và tên model.</li>
+    <li>Bỏ đoạn gần trùng: cosine &gt; 0,95.</li>
+    <li>Lưu: so từng đoạn trong RAM, không dùng vector DB. Kho giá đỗ có 30 đoạn.</li>
+    <li>Sửa tài liệu xong thì nạp lại, không khởi động lại server.</li>
+  </ul>
   <p class="s09-note">Bản đồ vẽ 2 chiều cho dễ nhìn; thật ra mỗi toạ độ có 1024 chiều.</p>
   <span class="illus-tag">minh hoạ</span>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Làm sao máy biết đoạn nào liên quan? Nó vẽ một bản đồ ý nghĩa."</p>
-    <p><b>Ý chính:</b> Trước đó, tài liệu đã được cắt theo câu thành đoạn khoảng 600 ký tự; câu cuối của đoạn trước, nếu không dài quá 80 ký tự, được chép sang đầu đoạn sau, để một đoạn mở đầu bằng "Do đó" vẫn biết nói về cái gì. Model embedding bge-m3 biến mỗi đoạn thành một dãy 1024 con số, tức một toạ độ. Đoạn nói cùng một ý nằm gần nhau, kể cả khi dùng chữ khác nhau. Câu hỏi cũng được biến thành toạ độ, và tìm kiếm là lấy các đoạn nằm gần câu hỏi nhất. bge-m3 xử lý tiếng Việt tốt, nên câu hỏi tiếng Việt tìm đúng tài liệu tiếng Việt.</p>
-    <p><b>Nguồn:</b> model embedding <code>text-embedding-bge-m3</code> (trường <code>embedModel</code> trong <code>data/eval</code>); bge-m3 cho vector 1024 chiều. Bản đồ là minh hoạ, vị trí các chấm không phải số đo. Cắt đoạn: <code>src/config.ts</code> (<code>RAG_CHUNK_SIZE</code> 600, <code>RAG_CHUNK_OVERLAP</code> 80), bộ cắt <code>src/rag/textChunk.ts</code>.</p>
-    <p><b>Có thể bị hỏi:</b> "Toạ độ lưu ở đâu?" Trong bộ nhớ, so từng cái một. Kho vài trăm đoạn thì vẫn nhanh, không cần database riêng (<code>src/rag/store.ts</code>).</p>
+    <p><b>Ý chính:</b> Model embedding bge-m3 biến mỗi đoạn thành một dãy 1024 con số, tức một toạ độ. Đoạn nói cùng một ý nằm gần nhau, kể cả khi dùng chữ khác nhau. Câu hỏi cũng được biến thành toạ độ, và tìm kiếm là lấy các đoạn nằm gần câu hỏi nhất. bge-m3 xử lý tiếng Việt tốt, nên câu hỏi tiếng Việt tìm đúng tài liệu tiếng Việt. Bước cuối của slide nói về việc lưu: vector được cache theo nội dung đoạn và tên model embedding, nên đổi model thì không dùng nhầm vector cũ; đoạn gần trùng (cosine lớn hơn 0,95 so với đoạn đã giữ) bị bỏ; kho giữ trong bộ nhớ, không có vector DB. Khi sửa hồ sơ hoặc thả thêm tài liệu vào <code>data/docs</code>, gọi nạp lại là xong, server vẫn chạy.</p>
+    <p><b>Nguồn:</b> model embedding <code>text-embedding-bge-m3</code> (trường <code>embedModel</code> trong <code>data/eval</code>); bge-m3 cho vector 1024 chiều. Bản đồ là minh hoạ, vị trí các chấm không phải số đo. Cache: <code>src/rag/embedCache.ts</code> (khoá sha256 của nội dung, có tiền tố là tên model). Bỏ trùng: <code>src/rag/dedupe.ts</code> (ngưỡng mặc định 0,95, so cosine). Lưu: <code>src/rag/store.ts</code> (so cosine từng đoạn, sắp xếp theo điểm). Nạp lại không khởi động lại: <code>POST /api/setup/rag/rebuild</code> (<code>src/http/routes.setup.ts</code>). Kho giá đỗ có 30 đoạn khi dựng từ <code>data/docs/bean-sprout.jsonl</code> và hồ sơ cây (<code>docs/superpowers/plans/2026-11-17-rag-eval-round-4.md</code>).</p>
+    <p><b>Có thể bị hỏi:</b> "Toạ độ lưu ở đâu?" Trong bộ nhớ (RAM), so từng cái một. Kho vài trăm đoạn thì vẫn nhanh, không cần database riêng (<code>src/rag/store.ts</code>).</p>
   </aside>
 </section>
 
@@ -1962,6 +1970,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     var q = $(map, '.s09-q')
     var side = $$(el, '.s09-side li')
     var note = $(el, '.s09-note')
+    var store = $$(el, '.s09-store li')
     for (var gx = 60; gx < 720; gx += 60) svgEl('line', { x1: gx, y1: 0, x2: gx, y2: 480 }, grid)
     for (var gy = 60; gy < 480; gy += 60) svgEl('line', { x1: 0, y1: gy, x2: 720, y2: gy }, grid)
     var CLUSTERS = [['c-temp', 170, 150], ['c-water', 520, 140], ['c-harvest', 520, 360], ['c-safety', 170, 370]]
@@ -1982,7 +1991,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     var tl = gsap.timeline()
     reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
     reveal(tl, map, 0.25)
-    tl.fromTo([tags, linksG, q, note].concat(side, colored), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.fromTo([tags, linksG, q, note].concat(side, store, colored), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.fromTo(grey, { x: pileX, y: pileY, autoAlpha: 0 }, { x: pileX, y: pileY, autoAlpha: 1, duration: 0.2, stagger: 0.012 }, 0.45)
     tl.addLabel('step0')
     tl.to(grey, { x: function (i) { return dots[i].x }, y: function (i) { return dots[i].y }, duration: 0.9, stagger: 0.02, ease: 'power2.inOut' }, 'step0')
@@ -1997,6 +2006,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.to(side[2], { autoAlpha: 1, duration: 0.4 }, '<')
     tl.to(note, { autoAlpha: 1, duration: 0.4 }, '<+0.2')
     tl.addLabel('step3')
+    tl.to(side.concat(note), { autoAlpha: 0, duration: 0.3 }, 'step3')
+    tl.to(store, { autoAlpha: 1, duration: 0.4, stagger: 0.25 }, 'step3+=0.3')
+    tl.addLabel('step4')
     return tl
   })
 
