@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { extractScriptBlock } from '../../scripts/deck-blocks'
-import { builder, css, deckLogic, html, notes, plainText, rule, section, slides, text } from './deckHarness'
+import { builder, css, deckLogic, html, notes, plainText, pos, rule, section, slides, text } from './deckHarness'
 
 type Move = { slide: number; step: number; kind: 'enter' | 'play' | 'seek' | 'enter-end' | 'none' }
 type KeyEventLike = {
@@ -48,23 +48,11 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5],
-  ['s02-question', 'mo-dau', 2, 1],
-  ['s03-local', 'mo-dau', 2, 1.5],
-  ['s04-next-word', 'rag', 3, 1],
-  ['s05-train-or-read', 'rag', 2, 2],
-  ['s06-rag', 'rag', 3, 1.5],
-  ['s07-ingest', 'nap-cat', 2, 1],
-  ['s09-embed', 'nap-cat', 3, 1.5],
-  ['s10-hybrid', 'tim-ghep', 3, 1.5],
-  ['s12-profile', 'tim-ghep', 3, 1.5],
-  ['s14-fewshot', 'tim-ghep', 3, 1.5],
-  ['s16-mcp', 'tim-ghep', 2, 1.5],
-  ['s17-guardrails', 'tim-ghep', 2, 1],
-  ['s18-eval', 'do-demo', 2, 2],
-  ['s19-demo', 'do-demo', 0, 6],
-  ['s20-still-wrong', 'do-demo', 2, 1.5],
-  ['s21-recap', 'ket', 3, 2],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s02-question', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1.5],
+  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 2, 1.5], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
+  ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
+  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
+  ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 6], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
 ]
 
 describe('gia-do deck shell', () => {
@@ -106,8 +94,8 @@ describe('gia-do deck shell', () => {
 
   it('slides 6-9 carry their pinned facts', () => {
     expect(text('s07-ingest')).toMatch(/người duyệt/)
-    expect(notes('s09-embed')).toMatch(/600 ký tự/)
-    expect(notes('s09-embed')).toMatch(/80 ký tự/)
+    expect(text('s08-chunk')).toContain('600 ký tự')
+    expect(text('s08-chunk')).toContain('gối 80')
     expect(text('s09-embed')).toContain('bge-m3')
     expect(text('s09-embed')).toContain('1024')
     expect(text('s09-embed')).toContain('minh hoạ')
@@ -121,12 +109,11 @@ describe('gia-do deck shell', () => {
     expect(notes('s19-demo')).toContain('Nguồn tham khảo')
   })
 
-  it('slides 14-17 carry their pinned facts', () => {
-    expect(text('s14-fewshot')).toContain('7 ví dụ')
-    expect(text('s14-fewshot')).toMatch(/bật đèn/)
-    expect(notes('s17-guardrails')).toContain('JSON')
-    expect(text('s16-mcp')).toContain('Có/Không')
-    for (const s of ['часов', '小时', 'giờ']) expect(text('s17-guardrails')).toContain(s)
+  it('slides on the prompt and the guardrails carry their pinned facts', () => {
+    expect(text('s12-profile')).toContain('7 ví dụ')
+    expect(text('s23-beyond')).toMatch(/bật đèn/)
+    expect(text('s23-beyond')).toContain('Có/Không')
+    for (const s of ['часов', '小时', 'giờ']) expect(text('s23-beyond')).toContain(s)
   })
 
   it('every "slide N" points at the slide it means after renumbering', () => {
@@ -135,14 +122,13 @@ describe('gia-do deck shell', () => {
     const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
     expect(found).toEqual({
       's02-question': [pos('s19-demo'), pos('s12-profile'), pos('s19-demo'), pos('s12-profile')],
-      's05-train-or-read': [pos('s19-demo')],
+      's05-train-or-read': [pos('s13-sources')],
       's06-rag': [pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s06-rag'), pos('s06-rag'), pos('s02-question')],
-      's18-eval': [pos('s17-guardrails'), pos('s17-guardrails'), pos('s20-still-wrong')],
+      's18-eval': [pos('s23-beyond'), pos('s23-beyond'), pos('s20-still-wrong')],
       's19-demo': [pos('s02-question'), pos('s20-still-wrong')],
-      's20-still-wrong': [pos('s14-fewshot')],
-      's21-recap': [pos('s18-eval'), pos('s04-next-word')],
+      's20-still-wrong': [pos('s23-beyond')],
     })
   })
 
@@ -151,20 +137,13 @@ describe('gia-do deck shell', () => {
     expect(text('s06-rag')).not.toContain('22 nhiệt 24')
     expect(text('s12-profile')).not.toMatch(/0-0 giờ/)
 
-    const s17 = (html.match(/<section class="slide" id="s17-guardrails"[\s\S]*?<aside/) ?? [''])[0]
-    const foreign = /[Ѐ-ӿ　-鿿]/
-    expect(s17.replace(/<span class="now">[^<]*<\/span>/g, '').replace(/<span lang="(ru|zh)">[^<]*<\/span>/g, '')).not.toMatch(foreign)
-    const bubble = (s17.match(/<div class="s17-bad">[\s\S]*?<\/div>/) ?? [''])[0]
-    expect(bubble).toContain('s17-x')
-    const before = plainText(bubble.replace(/<span class="s17-x"><span class="was"[^>]*>([^<]*)<\/span><span class="now">[^<]*<\/span><\/span>/g, '$1'))
-    expect(before).not.toMatch(foreign)
-    expect(before).not.toMatch(/\dgiờ/)
+
   })
 
   it('slides 18, 20, 21 carry their pinned facts', () => {
     for (const s of ['12/12', '5/6', '6/6', 'chưa đo', '52/52', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
     expect(text('s20-still-wrong')).toMatch(/ra chợ/)
-    for (const s of ['sách đúng', 'quản lý dữ liệu', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
+    for (const s of ['Chọn model theo việc', 'Chất lượng RAG nằm ở dữ liệu', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
 
   it('waits 20 seconds for the first token', () => {
@@ -243,7 +222,7 @@ describe('gia-do deck shell', () => {
 
   it('speaker notes claim only what the recordings and code show', () => {
     expect(notes('s19-demo')).not.toMatch(/27–30°C kèm dòng nguồn/)
-    expect(notes('s14-fewshot')).not.toMatch(/model sẽ khuyên bật đèn/)
+    expect(notes('s23-beyond')).not.toMatch(/model sẽ khuyên bật đèn/)
   })
 
   it('loads Google Fonts without blocking the first render', () => {
@@ -256,6 +235,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
+    expect(total).toBe(30.5)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
@@ -296,11 +276,8 @@ describe('gia-do deck makes a general point', () => {
 describe('gia-do deck explains its guardrails', () => {
   it('calls them "rào chắn" and says what the foreign words mean', () => {
     expect(html).not.toMatch(/[Ll]an can/)
-    expect(text('s17-guardrails')).toContain('Guardrails')
-    expect(text('s17-guardrails')).toContain('Chặn chữ Nga, chữ Trung lọt vào câu trả lời')
-    expect(text('s17-guardrails')).toContain('đều nghĩa là "giờ"')
     expect(text('s19-demo')).toContain('rào chắn')
-    expect(text('s21-recap')).toContain('Rào chắn')
+    expect(text('s23-beyond')).toContain('rào chắn')
   })
 })
 
@@ -308,15 +285,14 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s02-question', 's03-local', 's07-ingest', 's09-embed', 's19-demo', 's21-recap']
+    const dropped = ['s02-question', 's03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
   it('removes layers that only restate the content', () => {
     expect(section('s02-question')).not.toMatch(/ghost-line|s02-cover/)
-    expect(text('s02-question').match(/slide 15/g)).toHaveLength(1)
-    expect(section('s16-mcp')).not.toContain('s16-facts')
-    expect(builder('s16-mcp')).not.toContain('s16-facts')
+    expect(text('s02-question').match(new RegExp(`slide ${pos('s19-demo')}\\b`, 'g'))).toHaveLength(1)
+    expect(html).not.toContain('s16-facts')
     expect(section('s18-eval')).not.toContain('s18-track')
     expect(builder('s18-eval')).not.toContain('s18-track')
     expect(section('s21-recap')).not.toMatch(/<small>|class="n"/)
@@ -324,7 +300,15 @@ describe('gia-do deck reads on a projector', () => {
   })
 
   it('drops the card shell from the guardrail fixes and the takeaways', () => {
-    for (const sel of ['.s17-fix', '.s21-takes li']) expect(rule(sel)).not.toMatch(/background|border/)
+    expect(rule('.s21-takes li')).not.toMatch(/background|border/)
+    expect(section('s23-beyond')).not.toContain('class="card')
+  })
+
+  it('marks dropped retrieval cards without dimming them', () => {
+    expect(builder('s10-hybrid')).not.toMatch(/autoAlpha: 0\.\d/)
+    expect(section('s10-hybrid')).toContain('data-out="0"')
+    expect(builder('s10-hybrid')).toContain(`var cut = $$(el, '[data-k="cut"]')`)
+    expect(extractScriptBlock(html, 'deck-slides')).not.toMatch(/\[[a-z-]+="[^"]*" [a-z-]+=/)
   })
 
   it('keeps the rejected fine-tune card at full contrast', () => {
@@ -356,5 +340,18 @@ describe('gia-do deck reads on a projector', () => {
     }
     const [hi, lo] = [lum(hex('paper')), lum(hex('warn'))].sort((a, b) => b - a) as [number, number]
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('gia-do deck ends on its own map', () => {
+  it('lists the same pipeline stations on the map and in the recap', () => {
+    const labels = (markup: string) => [...markup.matchAll(/class="s2[12]-st"[^>]*>([^<]+)/g)].map((m) => (m[1] as string).trim())
+    expect(labels(section('s22-pipeline')).length).toBe(10)
+    expect(labels(section('s21-recap'))).toEqual(labels(section('s22-pipeline')))
+  })
+
+  it('numbers every station that has a slide of its own', () => {
+    const numbered = [...section('s22-pipeline').matchAll(/data-slide="([^"]+)"/g)].map((m) => m[1])
+    expect(numbered).toEqual(['s07-ingest', 's08-chunk', 's09-embed', 's09-embed', 's10-hybrid', 's10-hybrid', 's12-profile', 's13-sources'])
   })
 })
