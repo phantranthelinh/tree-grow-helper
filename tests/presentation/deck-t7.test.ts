@@ -20,6 +20,6 @@ describe('task 7 slides', () => {
       'Câu hỏi', 'Embedding câu hỏi', 'Tìm', 'Ghép đề', 'Model sinh câu trả lời', 'Ghi nguồn',
     ])
     expect(section('s21-recap')).not.toMatch(/<b>\d+<\/b>|<small>/)
-    for (const s of ['Chọn model theo việc', 'Chất lượng RAG nằm ở dữ liệu', 'Đo, đừng đoán', 'Giá đỗ chỉ là ví dụ']) expect(text('s21-recap')).toContain(s)
+    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán', 'Lĩnh vực nào cũng đi đúng các bước này']) expect(text('s21-recap')).toContain(s)
   })
 })

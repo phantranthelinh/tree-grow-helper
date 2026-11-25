@@ -269,13 +269,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s01-seed ellipse { fill: var(--bean); }
 .s01-seed path { fill: none; stroke: var(--paper); stroke-opacity: 0.55; stroke-width: 3; stroke-linecap: round; }
 
-/* 2 · question */
-#s02-question .s02-chat { position: absolute; left: 72px; right: 72px; top: 180px; display: grid; gap: 26px; }
-#s02-question .s02-q { justify-self: end; font-size: 34px; font-weight: 600; }
-.s02-brains { margin: 0; font-size: 26px; line-height: 1.4; color: var(--ink-soft); }
-#s02-question .s02-seed { position: absolute; left: 72px; right: 72px; top: 380px; display: flex; align-items: center; gap: 22px; }
-#s02-question .s02-seed p { margin: 0; font-size: 23px; line-height: 1.4; }
-
 /* 3 · local */
 #s03-local .s03-art { position: absolute; left: 72px; top: 140px; width: 1136px; height: 500px; }
 .s03-screen { fill: var(--panel); stroke: var(--ink); stroke-width: 4; }
@@ -328,6 +321,15 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s05-card .sub { margin: 0; font-size: 19px; color: var(--ink-soft); }
 .s05-strike { position: absolute; left: 16px; right: 16px; top: 38px; height: 4px; background: var(--stop); transform: scaleX(0); transform-origin: left; }
 #s05-train-or-read .s05-verdict { position: absolute; left: 80px; right: 80px; bottom: 34px; margin: 0; padding: 14px 20px; border-radius: 8px; background: var(--bean); color: var(--paper); font-size: 25px; font-weight: 600; text-align: center; }
+
+/* 5b · RAG vs fine-tuning */
+#s25-rag-vs-ft .s25-table { position: absolute; left: 72px; right: 72px; top: 160px; display: grid; }
+.s25-row { display: grid; grid-template-columns: 260px 1fr 1fr; gap: 28px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 19px; line-height: 1.35; }
+.s25-row.head { padding-top: 0; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.s25-row .k { font-weight: 700; }
+.s25-row .rag { color: var(--bean); }
+.s25-row.head .rag { color: var(--bean); font-weight: 600; }
+#s25-rag-vs-ft .s25-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; font-size: 22px; font-weight: 600; line-height: 1.4; }
 
 /* 6 · RAG overview */
 #s06-rag .s06-cols { position: absolute; left: 72px; right: 72px; top: 170px; display: grid; grid-template-columns: 340px 1fr 340px; gap: 36px; }
@@ -635,7 +637,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <div class="s01-text">
     <p class="eyebrow">AI chạy trên máy · RAG</p>
     <h1 class="s01-h">Từ tài liệu đến câu trả lời<span class="sub">RAG với model nhỏ</span></h1>
-    <p class="lead">Nền tảng, cách làm, và khi nào một model nhỏ là đủ. Ví dụ: kỹ thuật ươm giá đỗ.</p>
+    <p class="lead">Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.</p>
   </div>
   <p class="s01-meta">Tháng 11/2026 · dự án ai-server</p>
   <svg class="s01-art" viewBox="0 0 500 620" aria-hidden="true">
@@ -653,26 +655,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     </g>
   </svg>
   <aside class="notes" data-min="0.5">
-    <p><b>Mở:</b> "Hôm nay mình đi qua RAG từ đầu đến cuối: một tài liệu đi qua những bước nào để thành câu trả lời."</p>
-    <p><b>Ý chính:</b> Bài có hai lớp. Lớp kỹ thuật: RAG là gì, rồi từng bước nạp, cắt đoạn, embedding, tìm, ghép đề bài, ghi nguồn. Lớp lựa chọn: chọn model theo việc. Với một việc hẹp, một model nhỏ được RAG tốt có thể đã đủ, và khi đó dùng model lớn là lãng phí; đủ hay chưa thì phải đo. Giá đỗ chỉ là ví dụ chạy xuyên bài và trong demo. Bấm → cho hạt nảy mầm.</p>
+    <p><b>Mở:</b> "Một model nhỏ chạy trên laptop biết rất ít. Hôm nay mình cho thấy cách làm nó trả lời đúng bằng dữ liệu, không phải bằng cách train lại."</p>
+    <p><b>Ý chính:</b> Bài có ba phần. RAG là gì và vì sao nó làm model nhỏ trả lời đúng hơn; so sánh RAG với fine-tuning; rồi từng bước của RAG, từ nạp tài liệu đến ghi nguồn, kèm cách đo xem model nhỏ đã đủ cho việc chưa. Các ví dụ trên slide lấy từ tài liệu mẫu của dự án; demo ở cuối bài hỏi thật model. Bấm → cho hạt nảy mầm.</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
-  </aside>
-</section>
-
-<section class="slide" id="s02-question" data-part="mo-dau" data-steps="2">
-  <h2 class="slide-title">Một câu hỏi theo suốt buổi nói</h2>
-  <div class="s02-chat">
-    <div class="bubble user s02-q"><span class="s02-qtext">Ủ giá đỗ cần nhiệt độ bao nhiêu?</span></div>
-    <p class="s02-brains">Ví dụ xuyên suốt: nghề ươm giá đỗ. Cùng một model 3B, bộ não trần và bộ não đầy đủ trả lời câu này ở slide 17.</p>
-  </div>
-  <div class="card s02-seed">
-    <span class="stamp">?</span>
-    <p>Gieo trước một điều: đáp án "đúng" cũng chưa chắc chắn. Giữ câu hỏi này, slide 12 sẽ nói vì sao.</p>
-  </div>
-  <aside class="notes" data-min="1">
-    <p><b>Mở:</b> "Mình bắt đầu bằng một câu hỏi rất đời thường: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
-    <p><b>Ý chính:</b> Hai bộ não sẽ cùng trả lời câu này. Bộ não trần là model không có gì thêm. Bộ não đầy đủ có thư viện tài liệu, hồ sơ cây và ví dụ mẫu. Đến slide 17 mình hỏi thật cả hai trước mặt mọi người. Gieo trước: chính đáp án "đúng" cũng chưa chắc chắn, slide 12 nói vì sao.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao lại chọn giá đỗ?" Giá đỗ là cây thứ hai của dự án, sau dâu tây. Quy trình ngắn (máy làm giá tự động thu hoạch sau khoảng 48 giờ) và có tài liệu tiếng Việt rõ ràng.</p>
   </aside>
 </section>
 
@@ -710,7 +695,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <li>Chạy được khi mất mạng</li>
     <li class="trade">Đổi lại: model nhỏ, biết ít. Với một việc cụ thể, model nhỏ cộng RAG có đủ không?</li>
   </ul>
-  <aside class="notes" data-min="1.5">
+  <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Trước khi vào kỹ thuật: chọn model nào là chọn theo việc."</p>
     <p><b>Ý chính:</b> Model lớn trên cloud hiểu biết rộng, nhưng câu hỏi, số liệu cảm biến và tài liệu nội bộ rời khỏi máy, mỗi lượt gọi tốn tiền, mất mạng là dừng. Model nhỏ chạy local thì ngược lại, nhưng biết ít. Với một việc hẹp như tư vấn ươm giá, câu hỏi là: model nhỏ cộng RAG đã đủ chưa? Nếu đủ thì dùng model lớn là lãng phí. Phần còn lại của bài là cách làm RAG cho tốt và cách đo xem đã đủ hay chưa.</p>
     <p><b>Nguồn:</b> model chạy qua LM Studio, nói chuyện theo chuẩn OpenAI-compatible (CLAUDE.md, mục LLM provider).</p>
@@ -757,7 +742,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 <section class="slide" id="s05-train-or-read" data-part="rag" data-steps="2">
   <p class="eyebrow">Fine-tune hay RAG</p>
   <h2 class="slide-title">“Train” hay cho đọc sách?</h2>
-  <p class="lead">qwen2.5 3B nói tiếng Việt trôi chảy, nhưng biết rất ít về nghề ươm giá. Muốn nó biết nghề thì có hai đường.</p>
+  <p class="lead">qwen2.5 3B nói tiếng Việt trôi chảy, nhưng biết rất ít về một lĩnh vực hẹp. Muốn nó biết thêm thì có hai đường.</p>
   <svg class="s05-fork" viewBox="0 0 1280 720" aria-hidden="true">
     <path class="s05-path" d="M600 288 C 560 318, 380 290, 330 320"/>
     <path class="s05-path read" d="M680 288 C 720 318, 900 290, 950 320"/>
@@ -786,11 +771,32 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     </ul>
   </div>
   <p class="s05-verdict">Dự án này không train. Nó cho model đọc sách, kèm hồ sơ cây và vài ví dụ mẫu.</p>
-  <aside class="notes" data-min="1.5">
+  <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Dự án này không train."</p>
-    <p><b>Ý chính:</b> Model là qwen2.5-3b-instruct, khoảng 3 tỷ tham số, chạy qua LM Studio. Muốn nó biết nghề có hai đường. Fine-tune sửa trọng số: cần dữ liệu huấn luyện, GPU, hàng giờ chạy, và dạy sai thì khó gỡ. RAG để model nguyên, mỗi lần hỏi đưa kèm vài đoạn tài liệu. Dự án đi đường thứ hai, thêm hồ sơ cây và ví dụ mẫu. Nên "train bộ não" trong bài này thật ra là chọn sách, duyệt sách và đưa đúng trang.</p>
+    <p><b>Ý chính:</b> Model là qwen2.5-3b-instruct, khoảng 3 tỷ tham số, chạy qua LM Studio. Muốn nó biết thêm một lĩnh vực có hai đường: sửa trọng số (fine-tune) hoặc cho nó đọc tài liệu lúc hỏi (RAG). Dự án đi đường thứ hai. Slide sau so sánh hai đường theo từng tiêu chí.</p>
     <p><b>Nguồn:</b> tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Tài liệu sửa xong nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần khởi động lại server.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (dòng "Nguồn tham khảo", slide 13).</p>
+  </aside>
+</section>
+
+<section class="slide" id="s25-rag-vs-ft" data-part="rag" data-steps="2">
+  <h2 class="slide-title">RAG và fine-tuning</h2>
+  <div class="s25-table" role="table" aria-label="So sánh RAG và fine-tuning">
+    <div class="s25-row head" role="row"><span role="columnheader">Tiêu chí</span><span role="columnheader">Fine-tuning</span><span class="rag" role="columnheader">RAG</span></div>
+    <div class="s25-row a" role="row"><span class="k" role="rowheader">Thay đổi gì</span><span role="cell">Trọng số model</span><span class="rag" role="cell">Đề bài mỗi lượt hỏi</span></div>
+    <div class="s25-row a" role="row"><span class="k" role="rowheader">Dữ liệu cần</span><span role="cell">Nhiều cặp hỏi–đáp mẫu soạn sẵn</span><span class="rag" role="cell">Tài liệu gốc đã duyệt</span></div>
+    <div class="s25-row a" role="row"><span class="k" role="rowheader">Chi phí</span><span role="cell">GPU và thời gian huấn luyện</span><span class="rag" role="cell">Embedding và lưu trữ</span></div>
+    <div class="s25-row a" role="row"><span class="k" role="rowheader">Cập nhật kiến thức</span><span role="cell">Huấn luyện lại</span><span class="rag" role="cell">Sửa tài liệu rồi nạp lại</span></div>
+    <div class="s25-row b" role="row"><span class="k" role="rowheader">Truy nguồn</span><span role="cell">Không chỉ ra được</span><span class="rag" role="cell">Ghi nguồn từng đoạn</span></div>
+    <div class="s25-row b" role="row"><span class="k" role="rowheader">Ảo giác với dữ liệu riêng</span><span role="cell">Vẫn có thể bịa</span><span class="rag" role="cell">Giảm khi tìm đúng đoạn, vẫn sai khi tìm lệch</span></div>
+    <div class="s25-row b" role="row"><span class="k" role="rowheader">Mạnh ở</span><span role="cell">Cách nói, định dạng, giọng điệu</span><span class="rag" role="cell">Kiến thức cụ thể, hay thay đổi</span></div>
+  </div>
+  <p class="s25-line">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án chỉ dùng RAG và ví dụ mẫu.</p>
+  <aside class="notes" data-min="2">
+    <p><b>Mở:</b> "Có hai cách để model biết thêm một lĩnh vực: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. So từng tiêu chí."</p>
+    <p><b>Ý chính:</b> Fine-tuning sửa trọng số bằng nhiều cặp hỏi–đáp mẫu, tốn GPU và thời gian, và mỗi lần kiến thức đổi phải huấn luyện lại. RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào đề bài; sửa tài liệu rồi nạp lại là xong, và câu trả lời truy được về đoạn nguồn. Ảo giác giảm khi tìm đúng đoạn, nhưng tìm lệch thì model vẫn sai (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
+    <p><b>Nguồn:</b> phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
+    <p><b>Có thể bị hỏi:</b> "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG. "Sao dự án không fine-tune?" Tài liệu chỉ có vài bản PDF, quá ít để huấn luyện, và fine-tune không chỉ ra được câu trả lời lấy từ đâu.</p>
   </aside>
 </section>
 
@@ -1093,11 +1099,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div>Sách nói khác thì LUÔN theo khoảng này.</div>
     </div>
   </div>
-  <p class="s12-banner">Hồ sơ giá đỗ vẫn là bản nháp. Chọn số nào là việc của người duyệt, không phải của AI.</p>
+  <p class="s12-banner">Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Đây là slide quan trọng nhất của bài."</p>
     <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần theo thứ tự: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 6, cả hai đoạn được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
-    <p><b>Trả lời câu hỏi ở slide 2:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
+    <p><b>Trả lời câu hỏi soạn sẵn đầu tiên của demo:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
     <p><b>Nguồn:</b> <code>src/domain/knowledge/bean-sprout.json</code> (<code>temperature_range</code>, <code>humidity_range</code>, trường <code>notes</code> ghi "BẢN NHÁP chờ duyệt" và nêu hai nguồn chưa thống nhất). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Câu chèn vào đề bài do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; slide lược phần cuối của câu, "giờ chiếu sáng/ngày 0-0 giờ", vì giá ươm trong tối; luật ưu tiên là luật 10 trong <code>src/llm/prompt.ts</code>. Thứ tự năm phần của đề bài: <code>src/llm/prompt.ts</code>; 7 ví dụ mẫu của giá đỗ: <code>src/domain/fewshot.ts</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất.</p>
   </aside>
@@ -1195,7 +1201,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s18-eval" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Eval</p>
-  <h2 class="slide-title">Chấm bài: 12 câu giá đỗ</h2>
+  <h2 class="slide-title">Chấm bài: model nhỏ đã đủ chưa</h2>
   <div class="s18-table">
     <div class="s18-row head"><span>Thước đo</span><span>Vòng đầu · 16/11</span><span>Vòng mới nhất · 19/11</span></div>
     <div class="s18-row"><span class="s18-label">Chọn đúng hành động<small>trả lời, đọc cảm biến hay điều khiển</small></span>
@@ -1261,7 +1267,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="6">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một model 3B."</p>
-    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu của slide 2: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 18 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
+    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 18 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
     <p><b>Khi demo hỏng:</b> một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …". Nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn; câu tưới dừng ở Có/Không. Lúc ghi MCP không chạy, nên trả lời "có" sẽ báo lỗi thiết bị.</p>
     <p><b>Chuẩn bị trước buổi nói:</b> (1) Trong <code>.env</code> đổi <code>DEFAULT_PLANT=strawberry</code> thành <code>DEFAULT_PLANT=bean-sprout</code>, khởi động lại server (<code>npm start</code>). (2) Mở LM Studio, nạp qwen2.5-3b-instruct, bật Enable CORS ở Developer → Server. (3) Tuỳ chọn: bật MCP <code>http://localhost:8100/mcp</code> nếu muốn trả lời "có" cho lệnh tưới. (4) Mở <code>gia-do-deck.html</code>, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới ngay trước buổi nói, khi server đã chạy với <code>DEFAULT_PLANT=bean-sprout</code> và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
@@ -1318,11 +1324,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <span class="s21-st">Ghi nguồn</span>
   </div>
   <ul class="s21-takes">
-    <li><b>Chọn model theo việc.</b> Việc hẹp, có <b>sách đúng</b> và <b>rào chắn chặt</b> thì model nhỏ có thể đủ; dùng model lớn là lãng phí.</li>
-    <li><b>Chất lượng RAG nằm ở dữ liệu:</b> chọn nguồn, duyệt, cắt, ghi nguồn. Hai nguồn nói khác nhau thì người phải chọn.</li>
+    <li><b>Model nhỏ, dữ liệu tốt.</b> Với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng; khi đó dùng model lớn là lãng phí.</li>
+    <li><b>Kiến thức hay đổi và cần nguồn thì dùng RAG.</b> Cần đổi cách nói thì mới nghĩ tới fine-tune.</li>
     <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
   </ul>
-  <p class="s21-any">Giá đỗ chỉ là ví dụ. Lĩnh vực khác đi đúng các bước này, chỉ thay bộ tài liệu, hồ sơ và ví dụ mẫu.</p>
+  <p class="s21-any">Lĩnh vực nào cũng đi đúng các bước này: thay bộ tài liệu và ví dụ mẫu.</p>
   <p class="s21-thanks">Cảm ơn mọi người · Hỏi đáp</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Gom lại: hai dải, một lần chuẩn bị và mỗi câu hỏi một lượt."</p>
@@ -1778,21 +1784,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     return tl
   })
 
-  Deck.register('s02-question', function (el, gsap) {
-    var tl = gsap.timeline()
-    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
-    var q = $(el, '.s02-q')
-    tl.fromTo(q, { autoAlpha: 0, scale: 0.92, transformOrigin: '100% 100%' }, { autoAlpha: 1, scale: 1, duration: 0.3 }, 0.3)
-    typeIn(tl, $(q, '.s02-qtext'), 0.45, 0.045)
-    tl.addLabel('step0')
-    reveal(tl, $(el, '.s02-brains'), 'step0')
-    tl.addLabel('step1')
-    reveal(tl, $(el, '.s02-seed'), 'step1')
-    popIn(tl, $(el, '.s02-seed .stamp'), 'step1+=0.25')
-    tl.addLabel('step2')
-    return tl
-  })
-
   Deck.register('s03-local', function (el, gsap) {
     var art = $(el, '.s03-art')
     var q = $(art, '.s03-q')
@@ -1862,6 +1853,22 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.to($(el, '.s05-strike'), { scaleX: 1, duration: 0.4 }, 'step1')
     tl.to($(el, '.s05-card.read'), { scale: 1.03, duration: 0.4 }, 'step1+=0.2')
     tl.fromTo($(el, '.s05-verdict'), { y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'step1+=0.5')
+    tl.addLabel('step2')
+    return tl
+  })
+
+  Deck.register('s25-rag-vs-ft', function (el, gsap) {
+    var a = $$(el, '.s25-row.a')
+    var b = $$(el, '.s25-row.b')
+    var line = $(el, '.s25-line')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.slide-title, .s25-row.head'), 0, { stagger: 0.1 })
+    tl.fromTo(a.concat(b, line), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo(a, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.12 }, 'step0')
+    tl.addLabel('step1')
+    tl.fromTo(b, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.12 }, 'step1')
+    tl.fromTo(line, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.4 }, '>')
     tl.addLabel('step2')
     return tl
   })
