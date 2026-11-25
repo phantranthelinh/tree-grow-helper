@@ -13,7 +13,7 @@ describe('s23-beyond replaces few-shot, MCP and guardrails', () => {
   })
 
   it('keeps the pinned facts', () => {
-    for (const s of ['bật đèn', 'tắt đèn', 'Có/Không', 'часов', '小时', 'giờ', 'rào chắn']) expect(text('s23-beyond')).toContain(s)
+    for (const s of ['Bật đèn', 'Tắt đèn', 'Có/Không', 'часов', '小时', 'giờ', 'rào chắn']) expect(text('s23-beyond')).toContain(s)
     for (const s of ['src/domain/fewshot.ts', 'src/mcp/policy.ts', 'MESSAGE_PATTERN', 'normalizeHourUnits']) expect(notes('s23-beyond')).toContain(s)
   })
 

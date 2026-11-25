@@ -111,7 +111,7 @@ describe('gia-do deck shell', () => {
 
   it('slides on the prompt and the guardrails carry their pinned facts', () => {
     expect(text('s12-profile')).toContain('7 ví dụ')
-    expect(text('s23-beyond')).toMatch(/bật đèn/)
+    expect(text('s23-beyond')).toMatch(/bật đèn/i)
     expect(text('s23-beyond')).toContain('Có/Không')
     for (const s of ['часов', '小时', 'giờ']) expect(text('s23-beyond')).toContain(s)
   })
@@ -381,5 +381,32 @@ describe('gia-do deck ends on its own map', () => {
   it('numbers every station that has a slide of its own', () => {
     const numbered = [...section('s22-pipeline').matchAll(/data-slide="([^"]+)"/g)].map((m) => m[1])
     expect(numbered).toEqual(['s07-ingest', 's08-chunk', 's09-embed', 's09-embed', 's10-hybrid', 's10-hybrid', 's12-profile', 's13-sources'])
+  })
+})
+
+describe('gia-do deck notes and labels match what the slides show', () => {
+  it('reads the recap notes as the takeaways on screen', () => {
+    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán', 'Lĩnh vực nào cũng đi đúng các bước này']) expect(notes('s21-recap')).toContain(s)
+    expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)
+  })
+
+  it('leaves the criterion-by-criterion comparison to the RAG vs fine-tuning slide', () => {
+    for (const s of ['Cần GPU mạnh', 'Tài liệu sai thì sửa file rồi nạp lại', 'Thay đổi trọng số bên trong model']) expect(text('s05-train-or-read')).not.toContain(s)
+    for (const s of ['Sửa chính bộ não', 'Đưa tài liệu vào lúc hỏi', 'Dự án này không train']) expect(text('s05-train-or-read')).toContain(s)
+  })
+
+  it('says how many sample questions the eval uses', () => {
+    expect(text('s18-eval')).toContain('12 câu hỏi mẫu')
+  })
+
+  it('keeps the notes to what the deck and the code show', () => {
+    expect(notes('s25-rag-vs-ft')).toContain('kể cả khi tìm đúng')
+    expect(notes('s12-profile')).not.toMatch(/theo thứ tự/)
+    expect(notes('s22-pipeline')).not.toContain('các slide sau quay lại')
+  })
+
+  it('labels the sample data without naming bean sprouts', () => {
+    const labels: Array<[string, string]> = [['s06-rag', 'Kho giá đỗ'], ['s09-embed', 'Kho giá đỗ'], ['s12-profile', 'mẫu của giá đỗ'], ['s12-profile', 'Hồ sơ giá đỗ'], ['s23-beyond', 'giá đỗ tắt đèn']]
+    for (const [id, s] of labels) expect([id, s, text(id).includes(s)]).toEqual([id, s, false])
   })
 })

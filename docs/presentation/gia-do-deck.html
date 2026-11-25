@@ -755,20 +755,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <span class="s05-strike"></span>
     <h3>Train (fine-tune)</h3>
     <p class="sub">Sửa chính bộ não</p>
-    <ul>
-      <li>Thay đổi trọng số bên trong model</li>
-      <li>Cần GPU mạnh và hàng giờ chạy</li>
-      <li>Dạy sai thì rất khó gỡ ra</li>
-    </ul>
   </div>
   <div class="card s05-card read">
     <h3>Cho đọc sách (RAG)</h3>
     <p class="sub">Đưa tài liệu vào lúc hỏi</p>
-    <ul>
-      <li>Model giữ nguyên, không đổi trọng số</li>
-      <li>Mỗi câu hỏi kèm vài đoạn tài liệu liên quan</li>
-      <li>Tài liệu sai thì sửa file rồi nạp lại</li>
-    </ul>
   </div>
   <p class="s05-verdict">Dự án này không train. Nó cho model đọc sách, kèm hồ sơ cây và vài ví dụ mẫu.</p>
   <aside class="notes" data-min="1">
@@ -794,7 +784,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s25-line">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án chỉ dùng RAG và ví dụ mẫu.</p>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Có hai cách để model biết thêm một lĩnh vực: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. So từng tiêu chí."</p>
-    <p><b>Ý chính:</b> Fine-tuning sửa trọng số bằng nhiều cặp hỏi–đáp mẫu, tốn GPU và thời gian, và mỗi lần kiến thức đổi phải huấn luyện lại. RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào đề bài; sửa tài liệu rồi nạp lại là xong, và câu trả lời truy được về đoạn nguồn. Ảo giác giảm khi tìm đúng đoạn, nhưng tìm lệch thì model vẫn sai (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
+    <p><b>Ý chính:</b> Fine-tuning sửa trọng số bằng nhiều cặp hỏi–đáp mẫu, tốn GPU và thời gian, và mỗi lần kiến thức đổi phải huấn luyện lại. RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào đề bài; sửa tài liệu rồi nạp lại là xong, và câu trả lời truy được về đoạn nguồn. Ảo giác giảm khi tìm đúng đoạn. Tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Nguồn:</b> phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
     <p><b>Có thể bị hỏi:</b> "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG. "Sao dự án không fine-tune?" Tài liệu chỉ có vài bản PDF, quá ít để huấn luyện, và fine-tune không chỉ ra được câu trả lời lấy từ đâu.</p>
   </aside>
@@ -807,7 +797,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <div class="s06-col s06-c1">
       <div class="s06-head"><span class="n">1</span>Tìm</div>
       <div class="bubble user s06-q">Ủ giá đỗ cần nhiệt độ bao nhiêu?</div>
-      <div class="s06-store-label">Kho giá đỗ · 30 đoạn</div>
+      <div class="s06-store-label">Kho tài liệu mẫu · 30 đoạn</div>
       <div class="s06-tiles">
         <span class="s06-tile"></span><span class="s06-tile"></span><span class="s06-tile"></span><span class="s06-tile"><span class="hit">VAAS</span></span><span class="s06-tile"></span><span class="s06-tile"></span>
         <span class="s06-tile"></span><span class="s06-tile"></span><span class="s06-tile"><span class="hit">VAAS</span></span><span class="s06-tile"></span><span class="s06-tile"></span><span class="s06-tile"></span>
@@ -883,7 +873,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Trước khi đi vào từng bước, đây là bản đồ của cả hệ thống. Chỉ có hai việc: chuẩn bị kho một lần, rồi chạy cho mỗi câu hỏi."</p>
-    <p><b>Ý chính:</b> Hàng trên là phần làm trước khi có người hỏi: nạp tài liệu, cắt thành đoạn, tính embedding và lưu vào kho. Hàng dưới chạy mỗi lần có câu hỏi: embed câu hỏi, tìm đoạn gần nhất, ghép vào đề, model sinh câu trả lời và ghi nguồn. Số cạnh mỗi bước là slide giải thích kỹ bước đó; các slide sau quay lại bản đồ này.</p>
+    <p><b>Ý chính:</b> Hàng trên là phần làm trước khi có người hỏi: nạp tài liệu, cắt thành đoạn, tính embedding và lưu vào kho. Hàng dưới chạy mỗi lần có câu hỏi: embed câu hỏi, tìm đoạn gần nhất, ghép vào đề, model sinh câu trả lời và ghi nguồn. Số cạnh mỗi bước là slide giải thích kỹ bước đó; slide Kết dùng lại bản đồ này.</p>
     <p><b>Nguồn:</b> luồng này mô tả đúng code trong <code>src/rag/buildStore.ts</code> (hàng trên) và <code>src/agent/orchestrator.ts</code> (hàng dưới). Slide không có số liệu.</p>
     <p><b>Có thể bị hỏi:</b> "Hàng trên có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại.</p>
   </aside>
@@ -996,7 +986,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <ul class="s09-store">
     <li><span class="mono">Cache</span> theo nội dung và tên model.</li>
     <li>Bỏ đoạn gần trùng: cosine &gt; 0,95.</li>
-    <li>Lưu: so từng đoạn trong RAM, không dùng vector DB. Kho giá đỗ có 30 đoạn.</li>
+    <li>Lưu: so từng đoạn trong RAM, không dùng vector DB. Kho tài liệu mẫu có 30 đoạn.</li>
     <li>Sửa tài liệu xong thì nạp lại, không khởi động lại server.</li>
   </ul>
   <p class="s09-note">Bản đồ vẽ 2 chiều cho dễ nhìn; thật ra mỗi toạ độ có 1024 chiều.</p>
@@ -1069,7 +1059,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <h3>Đề bài gửi model</h3>
     <div class="s12-srow">Luật trả lời<small>gồm luật: sách mâu thuẫn với khoảng tối ưu thì theo khoảng</small></div>
     <div class="s12-srow">Khoảng tối ưu (hồ sơ cây)<small>nhiệt độ 27–30°C, độ ẩm không khí 60–65%</small></div>
-    <div class="s12-srow slot">7 ví dụ mẫu của giá đỗ<small>cách trả lời và cách gọi công cụ</small></div>
+    <div class="s12-srow slot">7 ví dụ mẫu<small>cách trả lời và cách gọi công cụ</small></div>
     <div class="s12-srow">Tài liệu tìm được<small>4 đoạn, mỗi đoạn có nhãn và nguồn</small></div>
     <div class="s12-srow">Câu hỏi<small>câu người dùng vừa hỏi</small></div>
   </div>
@@ -1088,7 +1078,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <div class="s12-flip">
     <div class="s12-face s12-front">
       <div>
-        <h3>Hồ sơ giá đỗ · bean-sprout.json</h3>
+        <h3>Hồ sơ cây · bean-sprout.json</h3>
         <ul><li>Nhiệt độ 27–30°C</li><li>Độ ẩm không khí 60–65%</li><li>Ươm trong tối, 0 giờ chiếu sáng</li></ul>
       </div>
       <span class="stamp s12-stamp">bản nháp</span>
@@ -1102,7 +1092,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s12-banner">Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Đây là slide quan trọng nhất của bài."</p>
-    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần theo thứ tự: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 6, cả hai đoạn được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
+    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 6, cả hai đoạn được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
     <p><b>Trả lời câu hỏi soạn sẵn đầu tiên của demo:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
     <p><b>Nguồn:</b> <code>src/domain/knowledge/bean-sprout.json</code> (<code>temperature_range</code>, <code>humidity_range</code>, trường <code>notes</code> ghi "BẢN NHÁP chờ duyệt" và nêu hai nguồn chưa thống nhất). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Câu chèn vào đề bài do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; slide lược phần cuối của câu, "giờ chiếu sáng/ngày 0-0 giờ", vì giá ươm trong tối; luật ưu tiên là luật 10 trong <code>src/llm/prompt.ts</code>. Thứ tự năm phần của đề bài: <code>src/llm/prompt.ts</code>; 7 ví dụ mẫu của giá đỗ: <code>src/domain/fewshot.ts</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất.</p>
@@ -1137,7 +1127,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <h2 class="slide-title">Ngoài RAG: giữ model nhỏ đi đúng đường</h2>
   <div class="s23-rows">
     <div class="s23-row r1">
-      <div class="s23-lead"><b>Ví dụ mẫu</b><span>Mỗi cây một bộ: giá đỗ tắt đèn, dâu tây bật đèn</span></div>
+      <div class="s23-lead"><b>Ví dụ mẫu</b><span>Mỗi loại cây một bộ ví dụ riêng</span></div>
       <div>
         <p class="s23-line">Dâu tây: “Bật đèn cho cây.” → <code>set_light · on: true</code> <span class="s23-no">✗ với giá đỗ</span></p>
         <p class="s23-line">Giá đỗ: “Tắt đèn khu ươm giá.” → <code>set_light · on: false</code> <span class="s23-yes">✓</span></p>
@@ -1203,7 +1193,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="eyebrow">Eval</p>
   <h2 class="slide-title">Chấm bài: model nhỏ đã đủ chưa</h2>
   <div class="s18-table">
-    <div class="s18-row head"><span>Thước đo</span><span>Vòng đầu · 16/11</span><span>Vòng mới nhất · 19/11</span></div>
+    <div class="s18-row head"><span>Thước đo · 12 câu hỏi mẫu</span><span>Vòng đầu · 16/11</span><span>Vòng mới nhất · 19/11</span></div>
     <div class="s18-row"><span class="s18-label">Chọn đúng hành động<small>trả lời, đọc cảm biến hay điều khiển</small></span>
       <span class="s18-cell old"><span class="s18-frac">12/12</span></span>
       <span class="s18-cell new"><span class="s18-frac">12/12</span></span></div>
@@ -1332,7 +1322,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s21-thanks">Cảm ơn mọi người · Hỏi đáp</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Gom lại: hai dải, một lần chuẩn bị và mỗi câu hỏi một lượt."</p>
-    <p><b>Ý chính:</b> Chuẩn bị một lần: nạp tài liệu, cắt đoạn, embedding, lưu. Mỗi câu hỏi: embedding câu hỏi, tìm, ghép đề, model sinh câu trả lời, ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về: chọn model theo việc, việc hẹp có sách đúng và rào chắn chặt thì model nhỏ có thể đủ; chất lượng RAG nằm ở dữ liệu, và khi hai nguồn cãi nhau thì người phải chọn; đo, đừng đoán. Chốt lại: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các bước này, chỉ thay bộ tài liệu, hồ sơ và ví dụ mẫu.</p>
+    <p><b>Ý chính:</b> Chuẩn bị một lần: nạp tài liệu, cắt đoạn, embedding, lưu. Mỗi câu hỏi: embedding câu hỏi, tìm, ghép đề, model sinh câu trả lời, ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về, đúng như trên màn hình. Model nhỏ, dữ liệu tốt: với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng, và khi đó dùng model lớn là lãng phí. Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune. Đo, đừng đoán. Câu chốt: Lĩnh vực nào cũng đi đúng các bước này, chỉ thay bộ tài liệu và ví dụ mẫu.</p>
     <p><b>Nguồn:</b> <code>src/agent/orchestrator.ts</code> (luồng một lượt hỏi), <code>src/rag/buildStore.ts</code> (<code>ingestAll</code>, phần chuẩn bị), <code>src/rag/retrieve.ts</code> (phần tìm).</p>
     <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong tài liệu đã duyệt thì đủ, như số đo ở slide Chấm bài. Hỏi ngoài phạm vi thì model không có sách để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
   </aside>
