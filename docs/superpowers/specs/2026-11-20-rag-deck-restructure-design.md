@@ -154,3 +154,38 @@ Câu cuối: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các b�
 - `id` của slide mới, tên lớp CSS, thứ tự bước animation.
 - Câu chữ cụ thể trong khuôn khổ trên.
 - Cách sắp xếp lại test: bảng slide, các fact được ghim, bảng tham chiếu "slide N".
+
+## Sửa đổi 2026-11-25 (đã duyệt 2026-11-25)
+
+**Mục đích bài:** RAG, và làm một model thông số thấp trả lời đúng hơn nhờ dữ liệu, có so sánh với fine-tuning. Giá đỗ chỉ là demo nhỏ, không có slide nào giới thiệu nó. Linh chọn giữ các ví dụ thật của dự án trên slide kỹ thuật, gọi chúng là "tài liệu mẫu" hay "câu hỏi mẫu", thay vì đổi sang ví dụ trung tính.
+
+**Quy tắc:** tiêu đề, nhãn nhỏ, dòng phụ và câu kết của mọi slide, trừ slide demo, không nhắc "giá đỗ". Nội dung trích dẫn (đoạn tài liệu, câu trả lời thật) được giữ nguyên.
+
+**Thay đổi:**
+
+1. **Bỏ slide 2** ("Ủ giá đỗ cần nhiệt độ bao nhiêu?"). Câu hỏi này vẫn là câu soạn sẵn đầu tiên của demo.
+2. **Slide 1:** giữ tiêu đề. Dòng phụ mới: "Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning."
+3. **Slide mới "RAG và fine-tuning"**, đặt ngay sau slide "Train hay cho đọc sách" (phần RAG là gì, 2 phút). Bảng so sánh theo từng tiêu chí, không có con số:
+
+   | Tiêu chí | Fine-tuning | RAG |
+   |---|---|---|
+   | Thay đổi gì | Trọng số model | Đề bài mỗi lượt hỏi |
+   | Dữ liệu cần | Nhiều cặp hỏi–đáp mẫu soạn sẵn | Tài liệu gốc đã duyệt |
+   | Chi phí | GPU và thời gian huấn luyện | Embedding và lưu trữ |
+   | Cập nhật kiến thức | Huấn luyện lại | Sửa tài liệu rồi nạp lại |
+   | Truy nguồn | Không chỉ ra được | Ghi nguồn từng đoạn |
+   | Ảo giác với dữ liệu riêng | Vẫn có thể bịa | Giảm khi tìm đúng đoạn, vẫn sai khi tìm lệch |
+   | Mạnh ở | Cách nói, định dạng, giọng điệu | Kiến thức cụ thể, hay thay đổi |
+
+   Dòng cuối: kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án chỉ dùng RAG và ví dụ mẫu. Ghi chú trích file của dự án ở những chỗ dự án có làm: nạp lại, ghi nguồn, ví dụ mẫu.
+4. **Slide "Train hay cho đọc sách"** rút còn 1 phút. Chi tiết chuyển sang slide so sánh.
+5. **Slide Chấm bài:** tiêu đề bỏ "giá đỗ", thành "Chấm bài: model nhỏ đã đủ chưa". Bảng số giữ nguyên, ghi "12 câu hỏi mẫu".
+6. **Slide Ghép đề bài:** băng rôn đỏ thành câu chung: "Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI."
+7. **Slide Kết:**
+   - Ba ý mang về:
+     - (1) "Model nhỏ, dữ liệu tốt: với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng; khi đó dùng model lớn là lãng phí."
+     - (2) "Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune."
+     - (3) "Đo, đừng đoán", giữ như cũ.
+   - Câu cuối: "Lĩnh vực nào cũng đi đúng các bước này: thay bộ tài liệu và ví dụ mẫu."
+8. **Thời lượng:** "Chọn model theo việc" từ 1,5 xuống 1 phút; tổng vẫn 30,5 phút.
+9. **Thứ tự mới, 19 slide:** Tiêu đề, Chọn model theo việc, LLM đoán chữ, Train hay cho đọc sách, **RAG và fine-tuning**, RAG là thi mở sách, Bản đồ pipeline, Nạp tài liệu, Cắt đoạn, Embedding, Tìm kiếm, Ghép đề bài, Ghi nguồn, Ngoài RAG, Các loại RAG, Chấm bài, Demo, Ranh giới, Kết.
