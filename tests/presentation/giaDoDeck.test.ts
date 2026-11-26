@@ -48,11 +48,11 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 3, 2], ['s27-model-file', 'mo-dau', 2, 1.5],
   ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 2, 1], ['s25-rag-vs-ft', 'rag', 2, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
-  ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 6], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
+  ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
 ]
 
 describe('gia-do deck shell', () => {
@@ -234,7 +234,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(30.5)
+    expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
@@ -282,7 +282,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's25-rag-vs-ft']
+    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's25-rag-vs-ft', 's26-model-name']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -368,6 +368,43 @@ describe('gia-do deck compares RAG with fine-tuning', () => {
     expect(text('s25-rag-vs-ft')).toContain('Dự án chỉ dùng RAG và ví dụ mẫu')
     expect(text('s25-rag-vs-ft')).not.toMatch(/\d/)
     for (const f of ['/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s25-rag-vs-ft')).toContain(f)
+  })
+})
+
+describe('gia-do deck reads model names and files', () => {
+  /** Each `<div class="sNN-name" data-name>` row, with its `<code>` parts and separators read back in order. */
+  const named = (id: string, cls: string): Array<[string, string]> =>
+    [...section(id).matchAll(new RegExp(`<div class="${cls}" data-name="([^"]+)">([\\s\\S]*?)</div>`, 'g'))].map((m) => [
+      m[1] as string,
+      [...(m[2] as string).matchAll(/<code>([^<]+)<\/code>|<span class="s2[67]-sep">([^<]+)<\/span>/g)].map((p) => p[1] ?? p[2]).join(''),
+    ])
+
+  it('splits three real names into their parts', () => {
+    const rows = named('s26-model-name', 's26-name')
+    expect(rows.map(([name]) => name)).toEqual(['Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Qwen3-30B-A3B-Instruct-2507'])
+    for (const [name, parts] of rows) expect(parts).toBe(name)
+    for (const s of ['3 tỷ tham số', 'Base', 'hiệu dụng', '5,1 tỷ', 'MoE', '7/2025', 'Hợp việc hay không thì phải đo']) expect(text('s26-model-name')).toContain(s)
+    for (const s of ['huggingface.co/google/gemma-4-E2B-it', 'huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507', '2,3 tỷ', '30,5 tỷ', '3,3 tỷ']) expect(notes('s26-model-name')).toContain(s)
+  })
+
+  it('reads a download path and the quantization levels', () => {
+    expect(named('s27-model-file', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
+    for (const s of ['BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8']) expect(text('s27-model-file')).toContain(s)
+    expect(section('s27-model-file')).toContain('<p class="eyebrow">Quantization</p>')
+  })
+
+  it('sizes each file bar from the byte count of the file on the demo machine', () => {
+    const files = [...section('s27-model-file').matchAll(/<div class="s27-f( own)?" data-bytes="(\d+)">[\s\S]*?--w:([\d.]+)%[\s\S]*?<span class="gb">([\d,]+) GB<\/span>/g)]
+      .map((m) => ({ own: Boolean(m[1]), bytes: Number(m[2]), w: Number(m[3]), gb: Number((m[4] as string).replace(',', '.')) }))
+    expect(files.map((f) => f.bytes)).toEqual([634553760, 986833248, 2104932768, 3427877696, 4920739168])
+    expect(files.map((f) => f.own)).toEqual([true, false, true, false, false])
+    const max = Math.max(...files.map((f) => f.bytes))
+    for (const f of files) {
+      expect(Math.abs(f.gb - f.bytes / 1e9)).toBeLessThan(0.05)
+      expect(Math.abs(f.w - (f.bytes / max) * 100)).toBeLessThan(0.5)
+    }
+    for (const s of ['bge-m3', 'mmproj', 'Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Llama-3.1-8B-Instruct']) expect(text('s27-model-file')).toContain(s)
+    expect(notes('s27-model-file')).toContain('LM Studio')
   })
 })
 
