@@ -244,7 +244,7 @@ describe('gia-do deck shell', () => {
     expect(extractScriptBlock(html, 'gsap')).toContain('3.13.0')
     expect(html).toContain('prefers-reduced-motion')
     expect(html).toMatch(/<html lang="vi"/)
-    expect(html).toMatch(/<title>RAG với model nhỏ<\/title>/)
+    expect(html).toMatch(/<title>RAG với bộ não AI<\/title>/)
   })
 })
 
@@ -261,7 +261,8 @@ describe('gia-do deck makes a general point', () => {
   it('frames the talk as RAG with the model chosen for the task', () => {
     expect(html).not.toContain('Không cần model mạnh')
     expect(text('s01-title')).toContain('Từ tài liệu đến câu trả lời')
-    expect(text('s01-title')).toContain('RAG với model nhỏ')
+    expect(text('s01-title')).toContain('RAG với bộ não AI')
+    expect(text('s01-title')).not.toContain('RAG với model nhỏ')
     expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')
     expect(text('s03-local')).toContain('Chọn model theo việc')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
@@ -381,7 +382,7 @@ describe('gia-do deck reads model names and files', () => {
 
   it('titles the two slides as the meaning of the name and the format', () => {
     const title = (id: string) => plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section(id))?.[1] ?? '')
-    expect(title('s26-model-name')).toBe('Ý nghĩa tên bộ não AI')
+    expect(title('s26-model-name')).toBe('Ý nghĩa tên model')
     expect(title('s27-model-file')).toBe('Định dạng và mức nén')
   })
 
