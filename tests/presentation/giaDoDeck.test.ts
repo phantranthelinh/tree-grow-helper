@@ -379,6 +379,12 @@ describe('gia-do deck reads model names and files', () => {
       [...(m[2] as string).matchAll(/<code>([^<]+)<\/code>|<span class="s2[67]-sep">([^<]+)<\/span>/g)].map((p) => p[1] ?? p[2]).join(''),
     ])
 
+  it('titles the two slides as the meaning of the name and the format', () => {
+    const title = (id: string) => plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section(id))?.[1] ?? '')
+    expect(title('s26-model-name')).toBe('Ý nghĩa tên bộ não AI')
+    expect(title('s27-model-file')).toBe('Định dạng và mức nén')
+  })
+
   it('splits three real names into their parts', () => {
     const rows = named('s26-model-name', 's26-name')
     expect(rows.map(([name]) => name)).toEqual(['Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Qwen3-30B-A3B-Instruct-2507'])

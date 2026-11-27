@@ -197,7 +197,7 @@ Câu cuối: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các b�
 **Thay đổi:**
 
 1. **Hai slide mới ngay sau "Chọn model theo việc"** (phần Mở đầu):
-   - "Đọc tên model trên Hugging Face" (2 phút): tách từng phần của `Qwen2.5-3B-Instruct`, `gemma-4-E2B-it`, `Qwen3-30B-A3B-Instruct-2507` (họ và phiên bản, B = tỷ tham số, Instruct/it và Base, E = hiệu dụng, A = kích hoạt (MoE), ngày phát hành). Số của Gemma và Qwen3 lấy từ model card.
-   - "File model: GGUF và mức nén" (1,5 phút): tách đường dẫn tải về, các mức BF16/Q8_0/Q4_K_M, và dung lượng thật của các file model trên máy demo (thanh dài theo số byte), kèm phép nhẩm GB ≈ tỷ tham số × số bit ÷ 8 ghi rõ là ước lượng.
+   - "Ý nghĩa tên bộ não AI" (2 phút): tách từng phần của `Qwen2.5-3B-Instruct`, `gemma-4-E2B-it`, `Qwen3-30B-A3B-Instruct-2507` (họ và phiên bản, B = tỷ tham số, Instruct/it và Base, E = hiệu dụng, A = kích hoạt (MoE), ngày phát hành). Số của Gemma và Qwen3 lấy từ model card.
+   - "Định dạng và mức nén" (1,5 phút): tách đường dẫn tải về, các mức BF16/Q8_0/Q4_K_M, và dung lượng thật của các file model trên máy demo (thanh dài theo số byte), kèm phép nhẩm GB ≈ tỷ tham số × số bit ÷ 8 ghi rõ là ước lượng.
 2. **Demo** từ 6 xuống 5 phút; **tổng 33 phút**, 21 slide.
 3. Mọi "slide N" và số trên bản đồ pipeline dời theo thứ tự mới.
