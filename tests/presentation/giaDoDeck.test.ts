@@ -265,6 +265,8 @@ describe('gia-do deck makes a general point', () => {
     expect(text('s01-title')).toContain('RAG với bộ não AI')
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
     expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')
+    expect(section('s01-title')).toContain('<span class="nobr">fine-tuning.</span>')
+    expect(rule('.nobr')).toContain('white-space: nowrap')
     expect(text('s03-local')).toContain('Chọn model theo việc')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
     expect(text('s03-local')).not.toMatch(/\d/)
