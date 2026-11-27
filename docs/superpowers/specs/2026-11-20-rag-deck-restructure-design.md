@@ -203,3 +203,9 @@ Câu cuối: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các b�
 3. Mọi "slide N" và số trên bản đồ pipeline dời theo thứ tự mới.
 4. **Slide 1:** dòng thứ hai của tiêu đề và tên tab đổi từ "RAG với model nhỏ" thành "RAG với bộ não AI".
 5. **Slide 1:** tiêu đề chính đổi từ "Từ tài liệu đến câu trả lời" thành "Cho AI đọc trước khi trả lời", vì câu này nói được RAG làm gì. Tên tab giữ "RAG với bộ não AI".
+
+## Sửa đổi 2026-11-27: bảng màu kem, đen, hồng lan
+
+- Nền sáng: nền #ECE6DC, chữ #050505. Hồng lan #E65BC4 chỉ dùng cho hình minh hoạ slide 1 (token `--bloom`), vì trên nền kem nó chỉ đạt 2,5:1. Chữ và nút màu nhấn dùng hồng đậm #AD2C88 (4,8:1).
+- Nền tối: nền #050505, chữ #ECE6DC, màu nhấn #E65BC4 (6,5:1).
+- Các màu mang nghĩa (xanh, cam cảnh báo, đỏ lỗi, vàng) giữ vai trò, đậm hơn ở nền sáng để mọi màu chữ đạt 4,5:1 trên nền ở cả hai theme.

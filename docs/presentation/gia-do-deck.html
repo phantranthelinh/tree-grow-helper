@@ -17,22 +17,23 @@
 <style>
 /* Layout: a fixed 1280×720 stage scaled to the window, letterboxed on a darker surround, with the deck bar below it. */
 :root {
-  --paper: #f5f8ef;
-  --panel: #ffffff;
-  --surround: #dfe6d6;
-  --ink: #17221a;
-  --ink-soft: #4b5a4e;
-  --line: #d3dccb;
-  --bean: #3d7a34;
-  --bean-deep: #285320;
-  --sprout: #efe7c4;
+  --paper: #ece6dc;
+  --panel: #f7f3ec;
+  --surround: #d9d1c4;
+  --ink: #050505;
+  --ink-soft: #4f4943;
+  --line: #d3cabc;
+  --bean: #ad2c88;
+  --bean-deep: #7a1c5f;
+  --bloom: #e65bc4;
+  --sprout: #f7efd9;
   --head: #d8b83a;
   --root: #b9a777;
-  --water: #2c7aa3;
-  --warn: #aa5a15;
-  --stop: #c23a2c;
-  --term-bg: #17221a;
-  --term-fg: #eef3e6;
+  --water: #1f6690;
+  --warn: #94480c;
+  --stop: #a82e22;
+  --term-bg: #050505;
+  --term-fg: #ece6dc;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, "Segoe UI", monospace;
@@ -40,42 +41,42 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1511;
-    --panel: #172019;
-    --surround: #070a08;
-    --ink: #e7eedf;
-    --ink-soft: #a2b0a1;
-    --line: #2b3a2e;
-    --bean: #7cc36c;
-    --bean-deep: #a7dc98;
+    --paper: #050505;
+    --panel: #141213;
+    --surround: #000000;
+    --ink: #ece6dc;
+    --ink-soft: #a39c93;
+    --line: #2b2729;
+    --bean: #e65bc4;
+    --bean-deep: #f29ad9;
     --sprout: #ebe2bb;
     --head: #e6c95b;
     --root: #cdbb88;
     --water: #5cb2de;
     --warn: #e69a4c;
     --stop: #f0695a;
-    --term-bg: #050807;
-    --term-fg: #eef3e6;
+    --term-bg: #1a1718;
+    --term-fg: #ece6dc;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0f1511;
-  --panel: #172019;
-  --surround: #070a08;
-  --ink: #e7eedf;
-  --ink-soft: #a2b0a1;
-  --line: #2b3a2e;
-  --bean: #7cc36c;
-  --bean-deep: #a7dc98;
+  --paper: #050505;
+  --panel: #141213;
+  --surround: #000000;
+  --ink: #ece6dc;
+  --ink-soft: #a39c93;
+  --line: #2b2729;
+  --bean: #e65bc4;
+  --bean-deep: #f29ad9;
   --sprout: #ebe2bb;
   --head: #e6c95b;
   --root: #cdbb88;
   --water: #5cb2de;
   --warn: #e69a4c;
   --stop: #f0695a;
-  --term-bg: #050807;
-  --term-fg: #eef3e6;
+  --term-bg: #1a1718;
+  --term-fg: #ece6dc;
   color-scheme: dark;
 }
 
@@ -260,14 +261,14 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 #s01-title .s01-meta { position: absolute; left: 72px; bottom: 56px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
 #s01-title .s01-art { position: absolute; right: 70px; top: 52px; width: 500px; height: 620px; }
 .s01-edge { stroke: var(--line); stroke-width: 2; }
-.s01-edge-lit { stroke: var(--bean); stroke-width: 3; opacity: 0; }
+.s01-edge-lit { stroke: var(--bloom); stroke-width: 3; opacity: 0; }
 .s01-node { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
-.s01-node-lit { fill: var(--bean); opacity: 0; }
+.s01-node-lit { fill: var(--bloom); opacity: 0; }
 .s01-stem-edge { fill: none; stroke: var(--root); stroke-width: 19; stroke-linecap: round; }
 .s01-stem { fill: none; stroke: var(--sprout); stroke-width: 12; stroke-linecap: round; }
 .s01-root { fill: none; stroke: var(--root); stroke-width: 4; stroke-linecap: round; }
 .s01-head ellipse { fill: var(--head); stroke: var(--root); stroke-width: 2; }
-.s01-seed ellipse { fill: var(--bean); }
+.s01-seed ellipse { fill: var(--bloom); }
 .s01-seed path { fill: none; stroke: var(--paper); stroke-opacity: 0.55; stroke-width: 3; stroke-linecap: round; }
 
 /* 3 · local */
