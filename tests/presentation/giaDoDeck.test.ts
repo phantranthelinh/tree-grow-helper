@@ -260,7 +260,8 @@ describe('gia-do deck makes a general point', () => {
 
   it('frames the talk as RAG with the model chosen for the task', () => {
     expect(html).not.toContain('Không cần model mạnh')
-    expect(text('s01-title')).toContain('Từ tài liệu đến câu trả lời')
+    expect(text('s01-title')).toContain('Cho AI đọc trước khi trả lời')
+    expect(text('s01-title')).not.toContain('Từ tài liệu đến câu trả lời')
     expect(text('s01-title')).toContain('RAG với bộ não AI')
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
     expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')

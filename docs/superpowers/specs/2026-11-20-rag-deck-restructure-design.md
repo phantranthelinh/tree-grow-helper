@@ -202,3 +202,4 @@ Câu cuối: giá đỗ chỉ là ví dụ, lĩnh vực khác đi đúng các b�
 2. **Demo** từ 6 xuống 5 phút; **tổng 33 phút**, 21 slide.
 3. Mọi "slide N" và số trên bản đồ pipeline dời theo thứ tự mới.
 4. **Slide 1:** dòng thứ hai của tiêu đề và tên tab đổi từ "RAG với model nhỏ" thành "RAG với bộ não AI".
+5. **Slide 1:** tiêu đề chính đổi từ "Từ tài liệu đến câu trả lời" thành "Cho AI đọc trước khi trả lời", vì câu này nói được RAG làm gì. Tên tab giữ "RAG với bộ não AI".
