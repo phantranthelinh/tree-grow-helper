@@ -4,7 +4,8 @@ AI Server đứng giữa **app chat** và **MCP điều khiển thiết bị** (
 Nhận câu chat tiếng Việt về cây/tình trạng → hiểu bằng **LLM local (LM Studio)** →
 đọc trạng thái hoặc **điều khiển thiết bị qua MCP** (luôn xác nhận trước khi thực thi).
 
-Giai đoạn 1 **chỉ hỗ trợ cây dâu tây (strawberry)**; thêm cây khác = thêm 1 file profile JSON.
+Giai đoạn 1 mặc định chạy **cây giá đỗ** (`DEFAULT_PLANT=bean-sprout`); dâu tây vẫn có sẵn (`DEFAULT_PLANT=strawberry`).
+Thêm cây khác = thêm 1 file profile JSON.
 
 ```
 Chat App ──HTTP──► AI Server ──► Orchestrator ─► LLM (LM Studio, gemma-4-e4b)

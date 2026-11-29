@@ -36,3 +36,24 @@ describe('config.llm.decisionMaxTokens', () => {
     expect((await import('../src/config')).config.llm.decisionMaxTokens).toBe(0)
   })
 })
+
+describe('config.defaultPlant', () => {
+  const saved = process.env.DEFAULT_PLANT
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    if (saved === undefined) delete process.env.DEFAULT_PLANT
+    else process.env.DEFAULT_PLANT = saved
+  })
+
+  it('is bean-sprout when DEFAULT_PLANT is unset', async () => {
+    delete process.env.DEFAULT_PLANT
+    vi.resetModules()
+    expect((await import('../src/config')).config.defaultPlant).toBe('bean-sprout')
+  })
+
+  it('still honours DEFAULT_PLANT=strawberry', async () => {
+    vi.stubEnv('DEFAULT_PLANT', 'strawberry')
+    vi.resetModules()
+    expect((await import('../src/config')).config.defaultPlant).toBe('strawberry')
+  })
+})

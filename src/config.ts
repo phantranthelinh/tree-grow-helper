@@ -80,7 +80,7 @@ export const config = {
     // pendingAction quá hạn (ms) coi như không còn → tránh confirm nhầm lệnh cũ sau restart.
     pendingTtlMs: num(process.env.PENDING_TTL_MS, 30 * 60 * 1000),
   },
-  defaultPlant: process.env.DEFAULT_PLANT ?? 'strawberry',
+  defaultPlant: process.env.DEFAULT_PLANT ?? 'bean-sprout',
   // Crawl4AI server used by `npm run scrape` (docker compose --profile scrape up -d crawl4ai).
   // Since 0.9 it rejects every request without the bearer token it was started with.
   crawl4ai: {

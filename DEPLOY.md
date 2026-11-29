@@ -100,7 +100,7 @@ setup form; the live config comes from `/setup` → `data/llm-config.json`.
 | `MCP_CONFIG_PATH`        | `data/mcp-config.json`                 | saved at /setup, wins over env |
 | `MAX_TOOL_STEPS`         | `3`                                    |                               |
 | `RAG_TOP_K`              | `4`                                    |                               |
-| `DEFAULT_PLANT`          | `strawberry`                           |                               |
+| `DEFAULT_PLANT`          | `bean-sprout`                          |                               |
 
 ## Updating
 

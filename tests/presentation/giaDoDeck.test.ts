@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { extractScriptBlock } from '../../scripts/deck-blocks'
 import { builder, css, deckLogic, html, notes, plainText, pos, rule, section, slides, text } from './deckHarness'
@@ -48,10 +50,11 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 3, 2], ['s27-model-file', 'mo-dau', 2, 1.5],
-  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 2, 1], ['s25-rag-vs-ft', 'rag', 2, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 2, 2],
+  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
-  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
+  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s24-rag-types', 'tim-ghep', 2, 1],
+  ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 3, 1.5], ['s30-safety', 'he-thong', 4, 1.5],
   ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
 ]
 
@@ -112,7 +115,7 @@ describe('gia-do deck shell', () => {
   it('slides on the prompt and the guardrails carry their pinned facts', () => {
     expect(text('s12-profile')).toContain('7 ví dụ')
     expect(text('s23-beyond')).toMatch(/bật đèn/i)
-    expect(text('s23-beyond')).toContain('Có/Không')
+    expect(text('s29-decision')).toContain('Có/Không')
     for (const s of ['часов', '小时', 'giờ']) expect(text('s23-beyond')).toContain(s)
   })
 
@@ -140,7 +143,7 @@ describe('gia-do deck shell', () => {
   })
 
   it('slides 18, 20, 21 carry their pinned facts', () => {
-    for (const s of ['12/12', '5/6', '6/6', 'chưa đo', '52/52', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
+    for (const s of ['12/12', '5/6', '6/6', 'chưa đo', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
     expect(text('s20-still-wrong')).toMatch(/ra chợ/)
     for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
@@ -236,7 +239,8 @@ describe('gia-do deck shell', () => {
     expect(total).toBeLessThanOrEqual(33)
     expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
-    expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
+    expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
+    expect(notes('s19-demo')).toContain('npm start')
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
   })
 
@@ -250,10 +254,10 @@ describe('gia-do deck shell', () => {
 
 describe('gia-do deck makes a general point', () => {
   it('lists the parts in slide order and every slide names one of them', () => {
-    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
+    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']
     const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
-    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
-    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']")
+    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['he-thong', 'Hệ thống'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
+    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']")
     const idx = slides.map((s) => order.indexOf(s.part))
     expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
   })
@@ -267,7 +271,7 @@ describe('gia-do deck makes a general point', () => {
     expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')
     expect(section('s01-title')).toContain('<span class="nobr">fine-tuning.</span>')
     expect(rule('.nobr')).toContain('white-space: nowrap')
-    expect(text('s03-local')).toContain('Chọn model theo việc')
+    expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
     expect(text('s03-local')).not.toMatch(/\d/)
     expect(text('s21-recap')).toContain('Model nhỏ, dữ liệu tốt')
@@ -286,7 +290,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's25-rag-vs-ft', 's26-model-name']
+    const dropped = ['s03-local', 's13-sources', 's19-demo', 's21-recap', 's26-model-name']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -328,7 +332,7 @@ describe('gia-do deck reads on a projector', () => {
   })
 
   it('keeps warning-coloured text readable on the light paper', () => {
-    const light = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')))
+    const light = css.slice(css.indexOf(':root[data-theme="light"] {'), css.indexOf('}', css.indexOf(':root[data-theme="light"] {')))
     const hex = (name: string): number[] => {
       const v = new RegExp(`--${name}:\\s*#([0-9a-f]{6})`, 'i').exec(light)?.[1] as string
       return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16))
@@ -341,14 +345,13 @@ describe('gia-do deck reads on a projector', () => {
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
-  describe('cream, black and orchid palette', () => {
+  describe('dark-first charcoal and leaf-green palette', () => {
     const block = (selector: string): string => {
       const at = css.indexOf(selector)
       return css.slice(at, css.indexOf('}', at))
     }
-    const light = block(':root {')
-    const darkMedia = block(':root:not([data-theme="light"]) {')
-    const darkToggle = block(':root[data-theme="dark"] {')
+    const dark = block(':root {')
+    const light = block(':root[data-theme="light"] {')
     const tok = (b: string, name: string): string => (new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(b)?.[1] ?? '').toLowerCase()
     const ratio = (a: string, b: string): number => {
       const lum = (h: string): number => {
@@ -359,20 +362,20 @@ describe('gia-do deck reads on a projector', () => {
       return (hi + 0.05) / (lo + 0.05)
     }
 
-    it('sets the cream paper and black ink, swapped in the dark theme, with orchid as the accent', () => {
-      expect([tok(light, 'paper'), tok(light, 'ink')]).toEqual(['#ece6dc', '#050505'])
-      expect([tok(darkMedia, 'paper'), tok(darkMedia, 'ink'), tok(darkMedia, 'bean')]).toEqual(['#050505', '#ece6dc', '#e65bc4'])
-      expect(tok(light, 'bloom')).toBe('#e65bc4')
+    it('opens dark by default, with charcoal paper, off-white ink and a leaf-green accent', () => {
+      expect([tok(dark, 'paper'), tok(dark, 'ink'), tok(dark, 'bean')]).toEqual(['#15181a', '#e8e4da', '#9bc27a'])
+      expect(css).not.toContain('prefers-color-scheme: dark')
+      expect(html).toContain("var THEMES = [['', 'Tối'], ['light', 'Sáng']]")
       for (const sel of ['.s01-seed ellipse', '.s01-node-lit', '.s01-edge-lit']) expect(rule(sel)).toContain('var(--bloom)')
     })
 
-    it('gives both dark blocks the same values', () => {
-      const names = [...darkMedia.matchAll(/--([a-z-]+):/g)].map((m) => m[1] as string)
-      for (const n of names) expect([n, tok(darkToggle, n)]).toEqual([n, tok(darkMedia, n)])
+    it('gives the light theme every token the dark one sets', () => {
+      const names = [...dark.matchAll(/--([a-z-]+):\s*#/g)].map((m) => m[1] as string)
+      for (const n of names) expect([n, tok(light, n)]).toEqual([n, expect.stringMatching(/^#[0-9a-f]{6}$/)])
     })
 
     it('keeps every text colour readable on the paper, and paper text readable on the accent, in both themes', () => {
-      for (const b of [light, darkMedia]) {
+      for (const b of [dark, light]) {
         for (const n of ['ink', 'ink-soft', 'bean', 'water', 'warn', 'stop']) expect([n, ratio(tok(b, 'paper'), tok(b, n)) >= 4.5]).toEqual([n, true])
         expect(ratio(tok(b, 'bean'), tok(b, 'paper'))).toBeGreaterThanOrEqual(4.5)
       }
@@ -388,32 +391,31 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
     for (const id of ['s01-title', 's21-recap']) expect(text(id)).not.toMatch(/giá đỗ/i)
     expect(html).not.toContain('id="s02-question"')
     expect(html).not.toContain("Deck.register('s02-question'")
-    expect(text('s18-eval')).toContain('Chấm bài: model nhỏ đã đủ chưa')
+    expect(text('s18-eval')).toContain('Vòng mới nhất, model 3B đạt mọi tiêu chí')
     expect(text('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
     expect(notes('s19-demo')).toContain('Ủ giá đỗ cần nhiệt độ bao nhiêu?')
   })
 })
 
-describe('gia-do deck compares RAG with fine-tuning', () => {
-  it('compares RAG and fine-tuning criterion by criterion', () => {
+describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
+  it('shows the fork and four criteria, the rest in the notes', () => {
+    expect(html).not.toContain('id="s25-rag-vs-ft"')
+    expect(html).not.toContain("Deck.register('s25-rag-vs-ft'")
     const rows = [
       ['Thay đổi gì', 'Trọng số model', 'Đề bài mỗi lượt hỏi'],
-      ['Dữ liệu cần', 'Nhiều cặp hỏi–đáp mẫu soạn sẵn', 'Tài liệu gốc đã duyệt'],
-      ['Chi phí', 'GPU và thời gian huấn luyện', 'Embedding và lưu trữ'],
       ['Cập nhật kiến thức', 'Huấn luyện lại', 'Sửa tài liệu rồi nạp lại'],
       ['Truy nguồn', 'Không chỉ ra được', 'Ghi nguồn từng đoạn'],
-      ['Ảo giác với dữ liệu riêng', 'Vẫn có thể bịa', 'Giảm khi tìm đúng đoạn, vẫn sai khi tìm lệch'],
       ['Mạnh ở', 'Cách nói, định dạng, giọng điệu', 'Kiến thức cụ thể, hay thay đổi'],
     ]
-    for (const row of rows) for (const cell of row) expect(text('s25-rag-vs-ft')).toContain(cell)
-    expect(text('s25-rag-vs-ft')).toContain('fine-tune cho cách nói, RAG cho kiến thức')
-    expect(text('s25-rag-vs-ft')).toContain('Dự án chỉ dùng RAG và ví dụ mẫu')
-    expect(text('s25-rag-vs-ft')).not.toMatch(/\d/)
-    for (const f of ['/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s25-rag-vs-ft')).toContain(f)
+    for (const row of rows) for (const cell of row) expect(text('s05-train-or-read')).toContain(cell)
+    for (const s of ['Train (fine-tune)', 'Cho đọc sách (RAG)', 'fine-tune cho cách nói, RAG cho kiến thức', 'chỉ dùng RAG và ví dụ mẫu']) expect(text('s05-train-or-read')).toContain(s)
+    expect(text('s05-train-or-read')).toMatch(/không train/i)
+    for (const s of ['Dữ liệu cần', 'Chi phí', 'Ảo giác', '/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s05-train-or-read')).toContain(s)
+    expect([...section('s05-train-or-read').matchAll(/class="s25-row(?! head)/g)].length).toBe(4)
   })
 })
 
-describe('gia-do deck reads model names and files', () => {
+describe('gia-do deck reads a model name and file on one slide', () => {
   /** Each `<div class="sNN-name" data-name>` row, with its `<code>` parts and separators read back in order. */
   const named = (id: string, cls: string): Array<[string, string]> =>
     [...section(id).matchAll(new RegExp(`<div class="${cls}" data-name="([^"]+)">([\\s\\S]*?)</div>`, 'g'))].map((m) => [
@@ -421,38 +423,24 @@ describe('gia-do deck reads model names and files', () => {
       [...(m[2] as string).matchAll(/<code>([^<]+)<\/code>|<span class="s2[67]-sep">([^<]+)<\/span>/g)].map((p) => p[1] ?? p[2]).join(''),
     ])
 
-  it('titles the two slides as the meaning of the name and the format', () => {
-    const title = (id: string) => plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section(id))?.[1] ?? '')
-    expect(title('s26-model-name')).toBe('Ý nghĩa tên model')
-    expect(title('s27-model-file')).toBe('Định dạng và mức nén')
+  it('merges the name and the file slides', () => {
+    expect(html).not.toContain('id="s27-model-file"')
+    expect(html).not.toContain("Deck.register('s27-model-file'")
+    expect(plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section('s26-model-name'))?.[1] ?? '')).toBe('Đọc tên file là biết model nặng bao nhiêu')
   })
 
-  it('splits three real names into their parts', () => {
-    const rows = named('s26-model-name', 's26-name')
-    expect(rows.map(([name]) => name)).toEqual(['Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Qwen3-30B-A3B-Instruct-2507'])
-    for (const [name, parts] of rows) expect(parts).toBe(name)
-    for (const s of ['3 tỷ tham số', 'Base', 'hiệu dụng', '5,1 tỷ', 'MoE', '7/2025', 'Hợp việc hay không thì phải đo']) expect(text('s26-model-name')).toContain(s)
-    for (const s of ['huggingface.co/google/gemma-4-E2B-it', 'huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507', '2,3 tỷ', '30,5 tỷ', '3,3 tỷ']) expect(notes('s26-model-name')).toContain(s)
+  it('splits the project model name and its file path', () => {
+    expect(named('s26-model-name', 's26-name')).toEqual([['Qwen2.5-3B-Instruct', 'Qwen2.5-3B-Instruct']])
+    expect(named('s26-model-name', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
+    for (const s of ['3 tỷ tham số', 'Base', 'BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8',
+      'Dự án dùng: bge-m3 để embedding, Qwen2.5-3B để trả lời.', 'Tên cho biết cỡ và kiểu model. Hợp việc hay không thì phải đo.'])
+      expect(text('s26-model-name')).toContain(s)
+    for (const s of ['gemma', 'Qwen3', 'Llama', 'mmproj']) expect(text('s26-model-name')).not.toContain(s)
   })
 
-  it('reads a download path and the quantization levels', () => {
-    expect(named('s27-model-file', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
-    for (const s of ['BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8']) expect(text('s27-model-file')).toContain(s)
-    expect(section('s27-model-file')).toContain('<p class="eyebrow">Quantization</p>')
-  })
-
-  it('sizes each file bar from the byte count of the file on the demo machine', () => {
-    const files = [...section('s27-model-file').matchAll(/<div class="s27-f( own)?" data-bytes="(\d+)">[\s\S]*?--w:([\d.]+)%[\s\S]*?<span class="gb">([\d,]+) GB<\/span>/g)]
-      .map((m) => ({ own: Boolean(m[1]), bytes: Number(m[2]), w: Number(m[3]), gb: Number((m[4] as string).replace(',', '.')) }))
-    expect(files.map((f) => f.bytes)).toEqual([634553760, 986833248, 2104932768, 3427877696, 4920739168])
-    expect(files.map((f) => f.own)).toEqual([true, false, true, false, false])
-    const max = Math.max(...files.map((f) => f.bytes))
-    for (const f of files) {
-      expect(Math.abs(f.gb - f.bytes / 1e9)).toBeLessThan(0.05)
-      expect(Math.abs(f.w - (f.bytes / max) * 100)).toBeLessThan(0.5)
-    }
-    for (const s of ['bge-m3', 'mmproj', 'Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Llama-3.1-8B-Instruct']) expect(text('s27-model-file')).toContain(s)
-    expect(notes('s27-model-file')).toContain('LM Studio')
+  it('keeps the other names and the measured file sizes in the notes', () => {
+    for (const s of ['gemma-4-E2B-it', 'Qwen3-30B-A3B', 'MoE', 'huggingface.co/google/gemma-4-E2B-it', '634 553 760', '986 833 248', '2 104 932 768', '3 427 877 696', '4 920 739 168', 'LM Studio'])
+      expect(notes('s26-model-name')).toContain(s)
   })
 })
 
@@ -469,15 +457,49 @@ describe('gia-do deck ends on its own map', () => {
   })
 })
 
+describe('gia-do deck explains the system around the model', () => {
+  it('s29 shows one decision with three branches on bean sprout examples', () => {
+    for (const s of ['Model chỉ chọn một trong hai', 'Trả lời', 'Đọc', 'Điều khiển',
+      'Ngâm đỗ làm giá bao lâu là đúng?', 'Nhiệt độ buồng ươm thế nào?', 'Tưới khay giá esp32-01 trong 30 giây.',
+      'Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)', '3 bước'])
+      expect(text('s29-decision')).toContain(s)
+    for (const s of ['src/agent/orchestrator.ts', 'src/agent/decision.ts', 'src/agent/streamParser.ts', 'src/agent/confirmation.ts', 'MAX_TOOL_STEPS', 'src/mcp/knownTools.ts'])
+      expect(notes('s29-decision')).toContain(s)
+  })
+
+  it('s30 lists four safety layers in plain words', () => {
+    expect(section('s30-safety').split('<aside')[0]?.match(/<li\b/g)?.length).toBe(4)
+    for (const s of ['Thà hỏi thừa hơn chạy nhầm', '30 phút', 'yêu cầu mới', 'bịa']) expect(text('s30-safety')).toContain(s)
+    for (const s of ['src/mcp/policy.ts', 'READ_PREFIXES', 'src/agent/confirmation.ts', 'PENDING_TTL_MS', 'sanitizeArgs', 'src/mcp/args.ts'])
+      expect(notes('s30-safety')).toContain(s)
+    expect(text('s30-safety')).not.toMatch(/sanitizeArgs|pendingAction|regex/)
+  })
+
+  it('every new builder ends on its last step label', () => {
+    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 3], ['s30-safety', 4]] as const)
+      for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
+  })
+})
+
+describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
+  it('never mentions strawberries, in slides, notes or paths', () => {
+    expect(html).not.toMatch(/dâu|strawberry/i)
+  })
+
+  it('replaces the old developer deck', () => {
+    expect(existsSync(fileURLToPath(new URL('../../docs/presentation/deck.html', import.meta.url)))).toBe(false)
+  })
+})
+
 describe('gia-do deck notes and labels match what the slides show', () => {
   it('reads the recap notes as the takeaways on screen', () => {
     for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán', 'Lĩnh vực nào cũng đi đúng các bước này']) expect(notes('s21-recap')).toContain(s)
     expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)
   })
 
-  it('leaves the criterion-by-criterion comparison to the RAG vs fine-tuning slide', () => {
+  it('keeps the old fork wording off the merged comparison slide', () => {
     for (const s of ['Cần GPU mạnh', 'Tài liệu sai thì sửa file rồi nạp lại', 'Thay đổi trọng số bên trong model']) expect(text('s05-train-or-read')).not.toContain(s)
-    for (const s of ['Sửa chính bộ não', 'Đưa tài liệu vào lúc hỏi', 'Dự án này không train']) expect(text('s05-train-or-read')).toContain(s)
+    for (const s of ['Sửa chính bộ não', 'Đưa tài liệu vào lúc hỏi', 'Dự án không train']) expect(text('s05-train-or-read')).toContain(s)
   })
 
   it('says how many sample questions the eval uses', () => {
@@ -485,7 +507,7 @@ describe('gia-do deck notes and labels match what the slides show', () => {
   })
 
   it('keeps the notes to what the deck and the code show', () => {
-    expect(notes('s25-rag-vs-ft')).toContain('kể cả khi tìm đúng')
+    expect(notes('s05-train-or-read')).toContain('kể cả khi tìm đúng')
     expect(notes('s12-profile')).not.toMatch(/theo thứ tự/)
     expect(notes('s22-pipeline')).not.toContain('các slide sau quay lại')
   })
