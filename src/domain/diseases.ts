@@ -10,7 +10,8 @@ const FavorableConditionsSchema = z
     temperature: z.number().nullable().default(null),
     note: z.string().nullable().default(null),
   })
-  .default({})
+  // zod 4: `.default()` returns its value as-is; `.prefault()` parses it, so the field defaults apply
+  .prefault({})
 
 /**
  * One structured disease/pest entry. Unlike the profile's free-text `diseases`

@@ -12,7 +12,7 @@ export const AgentDecisionSchema = z.object({
   type: z.enum(['reply', 'tool']),
   message: z.string().optional().default(''),
   tool: z.string().optional(),
-  args: z.record(z.unknown()).optional().default({}),
+  args: z.record(z.string(), z.unknown()).optional().default({}),
 })
 
 export type AgentDecision = z.infer<typeof AgentDecisionSchema>
