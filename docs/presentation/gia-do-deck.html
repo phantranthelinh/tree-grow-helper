@@ -10,7 +10,7 @@
 (function () {
   var link = document.createElement('link')
   link.rel = 'stylesheet'
-  link.href = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@400;600&display=swap'
+  link.href = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500..800&family=JetBrains+Mono:wght@400;600&display=swap'
   document.head.appendChild(link)
 })()
 </script>
@@ -36,7 +36,7 @@
   --stop: #f07a6a;
   --term-bg: #0e1011;
   --term-fg: #e8e4da;
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, "Segoe UI", monospace;
   --bar-h: 48px;
@@ -692,7 +692,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s03-local" data-part="mo-dau" data-steps="2">
-  <h2 class="slide-title">Chọn model theo việc</h2>
+  <h2 class="slide-title">Model trên máy giữ dữ liệu, nhưng biết ít</h2>
   <svg class="s03-art" viewBox="0 0 1136 500" aria-hidden="true">
     <path class="s03-route" d="M330 175 C 420 30, 560 20, 640 110"/>
     <g class="s03-laptop">
@@ -734,7 +734,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s26-model-name" data-part="mo-dau" data-steps="2">
-  <h2 class="slide-title">Tên và file model</h2>
+  <h2 class="slide-title">Đọc tên file là biết model nặng bao nhiêu</h2>
   <div class="s26-name" data-name="Qwen2.5-3B-Instruct"><span class="s26-seg c-fam"><code>Qwen2.5</code><small>Họ Qwen, phiên bản 2.5</small></span><span class="s26-sep">-</span><span class="s26-seg c-size"><code>3B</code><small><b>B = tỷ</b>: 3 tỷ tham số</small></span><span class="s26-sep">-</span><span class="s26-seg c-tune"><code>Instruct</code><small>Đã dạy để làm theo lệnh. Bản <b>Base</b> chỉ viết tiếp chữ</small></span><span class="s26-own">Dự án dùng</span></div>
   <div class="s27-name" data-name="Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf"><span class="s27-seg c-fmt"><code>Qwen</code><small>Tổ chức đăng</small></span><span class="s27-sep">/</span><span class="s27-seg c-fmt"><code>Qwen2.5-3B-Instruct-GGUF</code><small>Kho chứa bản GGUF của model</small></span><span class="s27-sep">/</span><span class="s27-seg c-fmt"><code>qwen2.5-3b-instruct</code><small>Tên model</small></span><span class="s27-sep">-</span><span class="s27-seg c-q"><code>q4_k_m</code><small><b>Mức nén</b></small></span><span class="s27-seg c-ext"><code>.gguf</code><small><b>Định dạng</b> chạy local</small></span></div>
   <div class="s27-cols">
@@ -796,7 +796,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s05-train-or-read" data-part="rag" data-steps="3">
   <p class="eyebrow">Fine-tune hay RAG</p>
-  <h2 class="slide-title">“Train” hay cho đọc sách?</h2>
+  <h2 class="slide-title">Cho model đọc sách, đừng train lại</h2>
   <p class="lead">Model 3B nói trôi chảy, nhưng biết rất ít về một lĩnh vực hẹp.</p>
   <svg class="s05-fork" viewBox="0 0 1280 720" aria-hidden="true">
     <path class="s05-path" d="M744 254 C 700 272, 600 262, 565 282"/>
@@ -921,7 +921,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s07-ingest" data-part="nap-cat" data-steps="3">
   <p class="eyebrow">Document loading</p>
-  <h2 class="slide-title">Nhập sách có người duyệt</h2>
+  <h2 class="slide-title">Tài liệu chỉ vào kho sau khi người duyệt</h2>
   <ul class="s07-loaders">
     <li><span>PDF</span><span class="arrow" aria-hidden="true">→</span><span class="mono">opendataloader-pdf</span></li>
     <li><span>Trang web</span><span class="arrow" aria-hidden="true">→</span><span class="mono">Crawl4AI <small>dự phòng: cheerio</small></span></li>
@@ -967,7 +967,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s08-chunk" data-part="nap-cat" data-steps="3">
   <p class="eyebrow">Chunking</p>
-  <h2 class="slide-title">Cắt sách thành đoạn</h2>
+  <h2 class="slide-title">Đoạn cắt theo câu và gối lên nhau</h2>
   <p class="lead">Cắt theo câu, mỗi đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, tối đa 80 ký tự, được chép sang đầu đoạn sau.</p>
   <div class="s08-page">
     <p class="s08-src">Tạp chí Khoa học ĐH Cần Thơ 2016 · bản đã duyệt</p>
@@ -1001,7 +1001,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s09-embed" data-part="nap-cat" data-steps="4">
-  <h2 class="slide-title">Embedding và lưu trữ</h2>
+  <p class="eyebrow">Embedding</p>
+  <h2 class="slide-title">Đoạn cùng nghĩa thì nằm gần nhau</h2>
   <svg class="s09-map" viewBox="0 0 720 480" aria-hidden="true">
     <g class="s09-grid"></g>
     <g class="s09-links"></g>
@@ -1041,7 +1042,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s10-hybrid" data-part="tim-ghep" data-steps="5">
   <p class="eyebrow">Hybrid search</p>
-  <h2 class="slide-title">Tìm theo nghĩa và theo từ khoá</h2>
+  <h2 class="slide-title">Tìm hai đường, giữ 4 đoạn tốt và khác nhau</h2>
   <div class="bubble user s10-q">Nước kẹo làm giá là gì, có nguy hiểm không?</div>
   <p class="s10-prev">Truy vấn được ghép thêm câu hỏi trước đó.</p>
   <div class="s10-lists">
@@ -1094,7 +1095,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s12-profile" data-part="tim-ghep" data-steps="4">
   <p class="eyebrow">Augmentation</p>
-  <h2 class="slide-title">Ghép đề bài: khi hai cuốn sách cãi nhau</h2>
+  <h2 class="slide-title">Hai nguồn cãi nhau, hồ sơ cây chốt số</h2>
   <div class="s12-sheet">
     <h3>Đề bài gửi model</h3>
     <div class="s12-srow">Luật trả lời<small>gồm luật: sách mâu thuẫn với khoảng tối ưu thì theo khoảng</small></div>
@@ -1140,7 +1141,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s13-sources" data-part="tim-ghep" data-steps="2">
-  <h2 class="slide-title">Ghi nguồn cho câu trả lời</h2>
+  <h2 class="slide-title">Server gắn nguồn, không để model tự ghi</h2>
   <div class="s13-left">
     <div class="bubble user s13-q">Nước kẹo làm giá là gì, có nguy hiểm không?</div>
     <div class="bubble ai s13-reply">Nước kẹo làm giá đỗ thường chứa <span class="s13-hl">6-Benzylaminopurine (6-BAP)</span>, một <span class="s13-hl">chất kích thích sinh</span> trưởng. Sử dụng lâu dài có thể <span class="s13-hl">gây rối loạn phát triển tế bào</span>, ảnh hưởng đến <span class="s13-hl">hệ thần kinh và thậm chí gây dị tật thai nhi</span>. Bạn nên tránh sử dụng nước kẹo trong quá trình sản xuất giá đỗ để đảm bảo <span class="s13-hl">an toàn thực phẩm</span>.<p class="s13-line">Nguồn tham khảo: s3-cdn.ninhbinh.gov.vn; Tạp chí VAAS; ĐH Cần Thơ.</p></div>
@@ -1163,7 +1164,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s24-rag-types" data-part="tim-ghep" data-steps="2">
-  <h2 class="slide-title">Các loại RAG, và dự án đứng ở đâu</h2>
+  <p class="eyebrow">Các loại RAG</p>
+  <h2 class="slide-title">Dự án có hybrid, chưa có reranker</h2>
   <div class="s24-list">
     <div class="s24-kind">
       <h3 class="s24-name">RAG cơ bản</h3>
@@ -1257,7 +1259,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 </section>
 
 <section class="slide" id="s30-safety" data-part="he-thong" data-steps="4">
-  <h2 class="slide-title">Các lớp an toàn khi điều khiển thiết bị</h2>
+  <p class="eyebrow">Các lớp an toàn</p>
+  <h2 class="slide-title">Thiết bị chỉ chạy sau một chữ “có”</h2>
   <ol class="s30-layers">
     <li><b>Công cụ lạ coi là điều khiển.</b> Chỉ tên bắt đầu như get_, list_… mới được coi là đọc. Thà hỏi thừa hơn chạy nhầm.</li>
     <li><b>Lệnh chờ có hạn.</b> Quá 30 phút chưa xác nhận thì lệnh bị bỏ.</li>
@@ -1276,7 +1279,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s18-eval" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Eval</p>
-  <h2 class="slide-title">Chấm bài: model nhỏ đã đủ chưa</h2>
+  <h2 class="slide-title">Vòng mới nhất, model 3B đạt mọi tiêu chí</h2>
   <div class="s18-table">
     <div class="s18-row head"><span>Thước đo · 12 câu hỏi mẫu</span><span>Vòng đầu · 16/11</span><span>Vòng mới nhất · 19/11</span></div>
     <div class="s18-row"><span class="s18-label">Chọn đúng hành động<small>trả lời, đọc cảm biến hay điều khiển</small></span>
@@ -1350,7 +1353,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s20-still-wrong" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Vòng mới nhất · 19/11</p>
-  <h2 class="slide-title">Ranh giới: chỗ model nhỏ vẫn sai</h2>
+  <h2 class="slide-title">Model nhỏ vẫn trộn nguồn và gán nhầm</h2>
   <div class="s20-list">
     <div class="s20-card">
       <div><p class="s20-q">Hỏi: Mang giá ra chợ bán có cần che nắng không?</p>
@@ -1403,7 +1406,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
   </ul>
   <p class="s21-any">Lĩnh vực nào cũng đi đúng các bước này: thay bộ tài liệu và ví dụ mẫu.</p>
-  <p class="s21-thanks">Cảm ơn mọi người · Hỏi đáp</p>
+  <p class="s21-thanks">Bắt đầu: một việc hẹp, một bộ tài liệu, 12 câu để đo · Hỏi đáp</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Gom lại: hai dải, một lần chuẩn bị và mỗi câu hỏi một lượt."</p>
     <p><b>Ý chính:</b> Chuẩn bị một lần: nạp tài liệu, cắt đoạn, embedding, lưu. Mỗi câu hỏi: embedding câu hỏi, tìm, ghép đề, model sinh câu trả lời, ghi nguồn; lệnh điều khiển thì dừng lại hỏi Có/Không. Ba điều mang về, đúng như trên màn hình. Model nhỏ, dữ liệu tốt: với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng, và khi đó dùng model lớn là lãng phí. Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune. Đo, đừng đoán. Câu chốt: Lĩnh vực nào cũng đi đúng các bước này, chỉ thay bộ tài liệu và ví dụ mẫu.</p>
@@ -2238,7 +2241,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   Deck.register('s30-safety', function (el, gsap) {
     var items = $$(el, '.s30-layers li')
     var tl = gsap.timeline()
-    reveal(tl, $(el, '.slide-title'), 0)
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
     tl.fromTo(items, { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
     tl.fromTo(items[0], { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step0')
@@ -2257,7 +2260,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     var marks = $$(el, '.s24-yes, .s24-part')
     var lacks = $$(el, '.s24-no')
     var tl = gsap.timeline()
-    reveal(tl, $$(el, '.slide-title'), 0, { stagger: 0.1 })
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
     reveal(tl, kinds, 0.25, { stagger: 0.12 })
     tl.fromTo(marks.concat(lacks), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')

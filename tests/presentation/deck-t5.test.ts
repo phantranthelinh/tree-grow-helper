@@ -15,7 +15,7 @@ describe('task 5: retrieval, augmentation, sources', () => {
   it('s12 opens on the prompt sheet and keeps the conflict', () => {
     const s = slides.find((x) => x.id === 's12-profile')!
     expect([s.part, s.steps]).toEqual(['tim-ghep', 4])
-    for (const t of ['Đề bài gửi model', 'Luật trả lời', '7 ví dụ mẫu', 'Tài liệu tìm được', 'Câu hỏi', '27–30°C', '22–24°C', 'Ghép đề bài: khi hai cuốn sách cãi nhau', 'Augmentation']) expect(text('s12-profile')).toContain(t)
+    for (const t of ['Đề bài gửi model', 'Luật trả lời', '7 ví dụ mẫu', 'Tài liệu tìm được', 'Câu hỏi', '27–30°C', '22–24°C', 'Hai nguồn cãi nhau, hồ sơ cây chốt số', 'Augmentation']) expect(text('s12-profile')).toContain(t)
     expect(builder('s12-profile')).toContain("addLabel('step4')")
   })
 

@@ -271,7 +271,7 @@ describe('gia-do deck makes a general point', () => {
     expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')
     expect(section('s01-title')).toContain('<span class="nobr">fine-tuning.</span>')
     expect(rule('.nobr')).toContain('white-space: nowrap')
-    expect(text('s03-local')).toContain('Chọn model theo việc')
+    expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
     expect(text('s03-local')).not.toMatch(/\d/)
     expect(text('s21-recap')).toContain('Model nhỏ, dữ liệu tốt')
@@ -290,7 +290,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's26-model-name', 's30-safety']
+    const dropped = ['s03-local', 's13-sources', 's19-demo', 's21-recap', 's26-model-name']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -391,7 +391,7 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
     for (const id of ['s01-title', 's21-recap']) expect(text(id)).not.toMatch(/giá đỗ/i)
     expect(html).not.toContain('id="s02-question"')
     expect(html).not.toContain("Deck.register('s02-question'")
-    expect(text('s18-eval')).toContain('Chấm bài: model nhỏ đã đủ chưa')
+    expect(text('s18-eval')).toContain('Vòng mới nhất, model 3B đạt mọi tiêu chí')
     expect(text('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
     expect(notes('s19-demo')).toContain('Ủ giá đỗ cần nhiệt độ bao nhiêu?')
   })
@@ -426,7 +426,7 @@ describe('gia-do deck reads a model name and file on one slide', () => {
   it('merges the name and the file slides', () => {
     expect(html).not.toContain('id="s27-model-file"')
     expect(html).not.toContain("Deck.register('s27-model-file'")
-    expect(plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section('s26-model-name'))?.[1] ?? '')).toBe('Tên và file model')
+    expect(plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section('s26-model-name'))?.[1] ?? '')).toBe('Đọc tên file là biết model nặng bao nhiêu')
   })
 
   it('splits the project model name and its file path', () => {
