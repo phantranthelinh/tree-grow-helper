@@ -48,7 +48,7 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 3, 2], ['s27-model-file', 'mo-dau', 2, 1.5],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 2, 2],
   ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 2, 1], ['s25-rag-vs-ft', 'rag', 2, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
@@ -234,7 +234,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(33)
+    expect(total).toBe(31.5)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
@@ -412,7 +412,7 @@ describe('gia-do deck compares RAG with fine-tuning', () => {
   })
 })
 
-describe('gia-do deck reads model names and files', () => {
+describe('gia-do deck reads a model name and file on one slide', () => {
   /** Each `<div class="sNN-name" data-name>` row, with its `<code>` parts and separators read back in order. */
   const named = (id: string, cls: string): Array<[string, string]> =>
     [...section(id).matchAll(new RegExp(`<div class="${cls}" data-name="([^"]+)">([\\s\\S]*?)</div>`, 'g'))].map((m) => [
@@ -420,38 +420,24 @@ describe('gia-do deck reads model names and files', () => {
       [...(m[2] as string).matchAll(/<code>([^<]+)<\/code>|<span class="s2[67]-sep">([^<]+)<\/span>/g)].map((p) => p[1] ?? p[2]).join(''),
     ])
 
-  it('titles the two slides as the meaning of the name and the format', () => {
-    const title = (id: string) => plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section(id))?.[1] ?? '')
-    expect(title('s26-model-name')).toBe('Ý nghĩa tên model')
-    expect(title('s27-model-file')).toBe('Định dạng và mức nén')
+  it('merges the name and the file slides', () => {
+    expect(html).not.toContain('id="s27-model-file"')
+    expect(html).not.toContain("Deck.register('s27-model-file'")
+    expect(plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section('s26-model-name'))?.[1] ?? '')).toBe('Tên và file model')
   })
 
-  it('splits three real names into their parts', () => {
-    const rows = named('s26-model-name', 's26-name')
-    expect(rows.map(([name]) => name)).toEqual(['Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Qwen3-30B-A3B-Instruct-2507'])
-    for (const [name, parts] of rows) expect(parts).toBe(name)
-    for (const s of ['3 tỷ tham số', 'Base', 'hiệu dụng', '5,1 tỷ', 'MoE', '7/2025', 'Hợp việc hay không thì phải đo']) expect(text('s26-model-name')).toContain(s)
-    for (const s of ['huggingface.co/google/gemma-4-E2B-it', 'huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507', '2,3 tỷ', '30,5 tỷ', '3,3 tỷ']) expect(notes('s26-model-name')).toContain(s)
+  it('splits the project model name and its file path', () => {
+    expect(named('s26-model-name', 's26-name')).toEqual([['Qwen2.5-3B-Instruct', 'Qwen2.5-3B-Instruct']])
+    expect(named('s26-model-name', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
+    for (const s of ['3 tỷ tham số', 'Base', 'BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8',
+      'Dự án dùng: bge-m3 để embedding, Qwen2.5-3B để trả lời.', 'Tên cho biết cỡ và kiểu model. Hợp việc hay không thì phải đo.'])
+      expect(text('s26-model-name')).toContain(s)
+    for (const s of ['gemma', 'Qwen3', 'Llama', 'mmproj']) expect(text('s26-model-name')).not.toContain(s)
   })
 
-  it('reads a download path and the quantization levels', () => {
-    expect(named('s27-model-file', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
-    for (const s of ['BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8']) expect(text('s27-model-file')).toContain(s)
-    expect(section('s27-model-file')).toContain('<p class="eyebrow">Quantization</p>')
-  })
-
-  it('sizes each file bar from the byte count of the file on the demo machine', () => {
-    const files = [...section('s27-model-file').matchAll(/<div class="s27-f( own)?" data-bytes="(\d+)">[\s\S]*?--w:([\d.]+)%[\s\S]*?<span class="gb">([\d,]+) GB<\/span>/g)]
-      .map((m) => ({ own: Boolean(m[1]), bytes: Number(m[2]), w: Number(m[3]), gb: Number((m[4] as string).replace(',', '.')) }))
-    expect(files.map((f) => f.bytes)).toEqual([634553760, 986833248, 2104932768, 3427877696, 4920739168])
-    expect(files.map((f) => f.own)).toEqual([true, false, true, false, false])
-    const max = Math.max(...files.map((f) => f.bytes))
-    for (const f of files) {
-      expect(Math.abs(f.gb - f.bytes / 1e9)).toBeLessThan(0.05)
-      expect(Math.abs(f.w - (f.bytes / max) * 100)).toBeLessThan(0.5)
-    }
-    for (const s of ['bge-m3', 'mmproj', 'Qwen2.5-3B-Instruct', 'gemma-4-E2B-it', 'Llama-3.1-8B-Instruct']) expect(text('s27-model-file')).toContain(s)
-    expect(notes('s27-model-file')).toContain('LM Studio')
+  it('keeps the other names and the measured file sizes in the notes', () => {
+    for (const s of ['gemma-4-E2B-it', 'Qwen3-30B-A3B', 'MoE', 'huggingface.co/google/gemma-4-E2B-it', '634 553 760', '986 833 248', '2 104 932 768', '3 427 877 696', '4 920 739 168', 'LM Studio'])
+      expect(notes('s26-model-name')).toContain(s)
   })
 })
 
