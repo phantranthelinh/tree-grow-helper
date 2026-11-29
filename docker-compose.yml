@@ -35,7 +35,7 @@ services:
       MCP_URL: ${MCP_URL:-http://host.docker.internal:8100/mcp}
       MAX_TOOL_STEPS: ${MAX_TOOL_STEPS:-3}
       RAG_TOP_K: ${RAG_TOP_K:-4}
-      DEFAULT_PLANT: ${DEFAULT_PLANT:-strawberry}
+      DEFAULT_PLANT: ${DEFAULT_PLANT:-bean-sprout}
       SETUP_OPEN_BROWSER: "0" # headless container — never try to launch a browser
     # Persists the saved LLM + MCP configs + embedding cache across recreation.
     volumes:

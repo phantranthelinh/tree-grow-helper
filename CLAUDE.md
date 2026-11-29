@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 An **AI Server** that sits between a chat app and the `plant-tree-iot/mcp-server`. It takes
 Vietnamese chat about plants, reasons with a **local OpenAI-compatible LLM**, and either answers
 from a RAG knowledge base or **controls IoT devices via MCP** (always confirming control actions
-first). Phase 1 supports **strawberry only**; a new plant = a new JSON profile, no code change.
+first). Phase 1 runs **bean sprouts by default** (`DEFAULT_PLANT=bean-sprout`); strawberry stays available as a
+profile (`DEFAULT_PLANT=strawberry`). A new plant = a new JSON profile, no code change.
 
 **All user-facing text is Vietnamese** — replies, prompts, the `/setup` UI, log lines. Keep it that
 way when editing prompts, summaries, or UI copy.
