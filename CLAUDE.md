@@ -26,9 +26,12 @@ npm run scrape [plant]    # Crawl4AI + PDFs → data/staging/<plant>-docs.raw.js
 npm run mcp:catalog       # print the live MCP tool list — needs the MCP running
 ```
 
-Run a single test: `npx vitest run tests/orchestrator.test.ts` or filter by name with
-`npx vitest run -t "confirmation"`. Tests live both in [tests/](tests/) and colocated as
-`src/**/*.test.ts` (both globs are in [vitest.config.ts](vitest.config.ts)).
+Run a single test: `npm test -- tests/orchestrator.test.ts` or filter by name with
+`npm test -- -t "confirmation"`. Tests live both in [tests/](tests/) and colocated as
+`src/**/*.test.ts` (both globs are in [vitest.config.ts](vitest.config.ts)). Go through `npm test`
+rather than `npx vitest`: on Windows, a terminal opened in `c:\…` (VS Code does this) makes Vitest
+load itself twice and every suite fails at `describe`; [scripts/vitest.mjs](scripts/vitest.mjs)
+restarts it from `C:\…`.
 
 This is an **ESM** project (`"type": "module"`) run directly through `tsx` — there is no compiled
 `dist/`. Import paths are extensionless and resolved by the bundler-style moduleResolution.
