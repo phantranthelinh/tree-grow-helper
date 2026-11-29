@@ -50,12 +50,12 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 2, 2],
-  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s06-rag', 'mo-dau', 2, 1.5], ['s03-local', 'mo-dau', 2, 1],
+  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
-  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s24-rag-types', 'tim-ghep', 2, 1],
-  ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 3, 1.5], ['s30-safety', 'he-thong', 4, 1.5],
-  ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
+  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1],
+  ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 4, 2],
+  ['s19-demo', 'do-demo', 0, 5], ['s18-eval', 'do-demo', 2, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1],
 ]
 
 describe('gia-do deck shell', () => {
@@ -125,9 +125,8 @@ describe('gia-do deck shell', () => {
     const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
     expect(found).toEqual({
       's05-train-or-read': [pos('s13-sources')],
-      's06-rag': [pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
-      's12-profile': [pos('s06-rag'), pos('s06-rag')],
+      's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
       's18-eval': [pos('s23-beyond'), pos('s23-beyond'), pos('s20-still-wrong')],
       's19-demo': [pos('s20-still-wrong')],
       's20-still-wrong': [pos('s23-beyond')],
@@ -135,7 +134,6 @@ describe('gia-do deck shell', () => {
   })
 
   it('shows no PDF slips or unmarked foreign script on the slides', () => {
-    expect(text('s06-rag')).toContain('22–24°C')
     expect(text('s06-rag')).not.toContain('22 nhiệt 24')
     expect(text('s12-profile')).not.toMatch(/0-0 giờ/)
 
@@ -237,7 +235,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(33)
+    expect(total).toBe(29)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -290,7 +288,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's13-sources', 's19-demo', 's21-recap', 's26-model-name']
+    const dropped = ['s03-local', 's06-rag', 's13-sources', 's19-demo', 's21-recap']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -415,40 +413,29 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
   })
 })
 
-describe('gia-do deck reads a model name and file on one slide', () => {
-  /** Each `<div class="sNN-name" data-name>` row, with its `<code>` parts and separators read back in order. */
-  const named = (id: string, cls: string): Array<[string, string]> =>
-    [...section(id).matchAll(new RegExp(`<div class="${cls}" data-name="([^"]+)">([\\s\\S]*?)</div>`, 'g'))].map((m) => [
-      m[1] as string,
-      [...(m[2] as string).matchAll(/<code>([^<]+)<\/code>|<span class="s2[67]-sep">([^<]+)<\/span>/g)].map((p) => p[1] ?? p[2]).join(''),
-    ])
-
-  it('merges the name and the file slides', () => {
-    expect(html).not.toContain('id="s27-model-file"')
-    expect(html).not.toContain("Deck.register('s27-model-file'")
-    expect(plainText(/<h2 class="slide-title">([\s\S]*?)<\/h2>/.exec(section('s26-model-name'))?.[1] ?? '')).toBe('Đọc tên file là biết model nặng bao nhiêu')
+describe('gia-do deck keeps the main line to RAG', () => {
+  it('drops the model-name and kinds-of-RAG slides', () => {
+    for (const id of ['s26-model-name', 's24-rag-types', 's30-safety']) {
+      expect(html).not.toContain(`id="${id}"`)
+      expect(html).not.toContain(`Deck.register('${id}'`)
+    }
   })
 
-  it('splits the project model name and its file path', () => {
-    expect(named('s26-model-name', 's26-name')).toEqual([['Qwen2.5-3B-Instruct', 'Qwen2.5-3B-Instruct']])
-    expect(named('s26-model-name', 's27-name')).toEqual([['Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf', 'Qwen/Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf']])
-    for (const s of ['3 tỷ tham số', 'Base', 'BF16', 'Q8_0', 'Q4_K_M', '16 bit', '8 bit', 'GB ≈ tỷ tham số × số bit ÷ 8',
-      'Dự án dùng: bge-m3 để embedding, Qwen2.5-3B để trả lời.', 'Tên cho biết cỡ và kiểu model. Hợp việc hay không thì phải đo.'])
-      expect(text('s26-model-name')).toContain(s)
-    for (const s of ['gemma', 'Qwen3', 'Llama', 'mmproj']) expect(text('s26-model-name')).not.toContain(s)
+  it('opens on the same question with and without RAG', () => {
+    expect(slides[1]?.id).toBe('s06-rag')
+    expect(section('s06-rag')).not.toContain('s06-cols')
+    expect(text('s06-rag')).toContain('thi mở sách')
   })
 
-  it('keeps the other names and the measured file sizes in the notes', () => {
-    for (const s of ['gemma-4-E2B-it', 'Qwen3-30B-A3B', 'MoE', 'huggingface.co/google/gemma-4-E2B-it', '634 553 760', '986 833 248', '2 104 932 768', '3 427 877 696', '4 920 739 168', 'LM Studio'])
-      expect(notes('s26-model-name')).toContain(s)
+  it('shows the demo before the scores', () => {
+    expect(pos('s19-demo')).toBeLessThan(pos('s18-eval'))
   })
 })
 
-describe('gia-do deck ends on its own map', () => {
-  it('lists the same pipeline stations on the map and in the recap', () => {
-    const labels = (markup: string) => [...markup.matchAll(/class="s2[12]-st"[^>]*>([^<]+)/g)].map((m) => (m[1] as string).trim())
-    expect(labels(section('s22-pipeline')).length).toBe(10)
-    expect(labels(section('s21-recap'))).toEqual(labels(section('s22-pipeline')))
+describe('gia-do deck maps the pipeline once', () => {
+  it('draws the stations on the map and not again in the recap', () => {
+    expect([...section('s22-pipeline').matchAll(/class="s22-st"/g)].length).toBe(10)
+    expect(section('s21-recap')).not.toMatch(/s21-st|s21-prep|s21-flow/)
   })
 
   it('numbers every station that has a slide of its own', () => {
@@ -459,24 +446,24 @@ describe('gia-do deck ends on its own map', () => {
 
 describe('gia-do deck explains the system around the model', () => {
   it('s29 shows one decision with three branches on bean sprout examples', () => {
-    for (const s of ['Model chỉ chọn một trong hai', 'Trả lời', 'Đọc', 'Điều khiển',
+    for (const s of ['Lệnh điều khiển chỉ chạy sau chữ “có”', 'Trả lời', 'Đọc', 'Điều khiển',
       'Ngâm đỗ làm giá bao lâu là đúng?', 'Nhiệt độ buồng ươm thế nào?', 'Tưới khay giá esp32-01 trong 30 giây.',
-      'Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)', '3 bước'])
+      'Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)'])
       expect(text('s29-decision')).toContain(s)
-    for (const s of ['src/agent/orchestrator.ts', 'src/agent/decision.ts', 'src/agent/streamParser.ts', 'src/agent/confirmation.ts', 'MAX_TOOL_STEPS', 'src/mcp/knownTools.ts'])
+    for (const s of ['src/agent/orchestrator.ts', 'src/agent/decision.ts', 'src/agent/streamParser.ts', 'src/agent/confirmation.ts', 'MAX_TOOL_STEPS', 'src/mcp/knownTools.ts', '3 bước'])
       expect(notes('s29-decision')).toContain(s)
   })
 
-  it('s30 lists four safety layers in plain words', () => {
-    expect(section('s30-safety').split('<aside')[0]?.match(/<li\b/g)?.length).toBe(4)
-    for (const s of ['Thà hỏi thừa hơn chạy nhầm', '30 phút', 'yêu cầu mới', 'bịa']) expect(text('s30-safety')).toContain(s)
-    for (const s of ['src/mcp/policy.ts', 'READ_PREFIXES', 'src/agent/confirmation.ts', 'PENDING_TTL_MS', 'sanitizeArgs', 'src/mcp/args.ts'])
-      expect(notes('s30-safety')).toContain(s)
-    expect(text('s30-safety')).not.toMatch(/sanitizeArgs|pendingAction|regex/)
+  it('s29 lists the four safety layers in plain words under the branches', () => {
+    expect(section('s29-decision').split('<aside')[0]?.split('s29-guards')[1]?.match(/<li\b/g)?.length).toBe(4)
+    for (const s of ['30 phút', 'yêu cầu mới', 'bịa']) expect(text('s29-decision')).toContain(s)
+    for (const s of ['Thà hỏi thừa hơn chạy nhầm', 'src/mcp/policy.ts', 'READ_PREFIXES', 'PENDING_TTL_MS', 'sanitizeArgs', 'src/mcp/args.ts'])
+      expect(notes('s29-decision')).toContain(s)
+    expect(text('s29-decision')).not.toMatch(/sanitizeArgs|pendingAction|regex/)
   })
 
   it('every new builder ends on its last step label', () => {
-    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 3], ['s30-safety', 4]] as const)
+    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 4]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })
@@ -493,7 +480,7 @@ describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
 
 describe('gia-do deck notes and labels match what the slides show', () => {
   it('reads the recap notes as the takeaways on screen', () => {
-    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán', 'Lĩnh vực nào cũng đi đúng các bước này']) expect(notes('s21-recap')).toContain(s)
+    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán']) expect(notes('s21-recap')).toContain(s)
     expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)
   })
 
