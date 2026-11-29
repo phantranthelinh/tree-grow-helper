@@ -49,7 +49,7 @@ const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 2, 2],
-  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 2, 1], ['s25-rag-vs-ft', 'rag', 2, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
+  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
   ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
@@ -234,7 +234,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(31.5)
+    expect(total).toBe(30.5)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
@@ -286,7 +286,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's25-rag-vs-ft', 's26-model-name']
+    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's26-model-name']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -393,22 +393,21 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
   })
 })
 
-describe('gia-do deck compares RAG with fine-tuning', () => {
-  it('compares RAG and fine-tuning criterion by criterion', () => {
+describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
+  it('shows the fork and four criteria, the rest in the notes', () => {
+    expect(html).not.toContain('id="s25-rag-vs-ft"')
+    expect(html).not.toContain("Deck.register('s25-rag-vs-ft'")
     const rows = [
       ['Thay đổi gì', 'Trọng số model', 'Đề bài mỗi lượt hỏi'],
-      ['Dữ liệu cần', 'Nhiều cặp hỏi–đáp mẫu soạn sẵn', 'Tài liệu gốc đã duyệt'],
-      ['Chi phí', 'GPU và thời gian huấn luyện', 'Embedding và lưu trữ'],
       ['Cập nhật kiến thức', 'Huấn luyện lại', 'Sửa tài liệu rồi nạp lại'],
       ['Truy nguồn', 'Không chỉ ra được', 'Ghi nguồn từng đoạn'],
-      ['Ảo giác với dữ liệu riêng', 'Vẫn có thể bịa', 'Giảm khi tìm đúng đoạn, vẫn sai khi tìm lệch'],
       ['Mạnh ở', 'Cách nói, định dạng, giọng điệu', 'Kiến thức cụ thể, hay thay đổi'],
     ]
-    for (const row of rows) for (const cell of row) expect(text('s25-rag-vs-ft')).toContain(cell)
-    expect(text('s25-rag-vs-ft')).toContain('fine-tune cho cách nói, RAG cho kiến thức')
-    expect(text('s25-rag-vs-ft')).toContain('Dự án chỉ dùng RAG và ví dụ mẫu')
-    expect(text('s25-rag-vs-ft')).not.toMatch(/\d/)
-    for (const f of ['/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s25-rag-vs-ft')).toContain(f)
+    for (const row of rows) for (const cell of row) expect(text('s05-train-or-read')).toContain(cell)
+    for (const s of ['Train (fine-tune)', 'Cho đọc sách (RAG)', 'fine-tune cho cách nói, RAG cho kiến thức', 'chỉ dùng RAG và ví dụ mẫu']) expect(text('s05-train-or-read')).toContain(s)
+    expect(text('s05-train-or-read')).toMatch(/không train/i)
+    for (const s of ['Dữ liệu cần', 'Chi phí', 'Ảo giác', '/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s05-train-or-read')).toContain(s)
+    expect([...section('s05-train-or-read').matchAll(/class="s25-row(?! head)/g)].length).toBe(4)
   })
 })
 
@@ -460,9 +459,9 @@ describe('gia-do deck notes and labels match what the slides show', () => {
     expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)
   })
 
-  it('leaves the criterion-by-criterion comparison to the RAG vs fine-tuning slide', () => {
+  it('keeps the old fork wording off the merged comparison slide', () => {
     for (const s of ['Cần GPU mạnh', 'Tài liệu sai thì sửa file rồi nạp lại', 'Thay đổi trọng số bên trong model']) expect(text('s05-train-or-read')).not.toContain(s)
-    for (const s of ['Sửa chính bộ não', 'Đưa tài liệu vào lúc hỏi', 'Dự án này không train']) expect(text('s05-train-or-read')).toContain(s)
+    for (const s of ['Sửa chính bộ não', 'Đưa tài liệu vào lúc hỏi', 'Dự án không train']) expect(text('s05-train-or-read')).toContain(s)
   })
 
   it('says how many sample questions the eval uses', () => {
@@ -470,7 +469,7 @@ describe('gia-do deck notes and labels match what the slides show', () => {
   })
 
   it('keeps the notes to what the deck and the code show', () => {
-    expect(notes('s25-rag-vs-ft')).toContain('kể cả khi tìm đúng')
+    expect(notes('s05-train-or-read')).toContain('kể cả khi tìm đúng')
     expect(notes('s12-profile')).not.toMatch(/theo thứ tự/)
     expect(notes('s22-pipeline')).not.toContain('các slide sau quay lại')
   })
