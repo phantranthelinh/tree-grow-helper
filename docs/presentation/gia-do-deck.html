@@ -16,68 +16,51 @@
 </script>
 <style>
 /* Layout: a fixed 1280×720 stage scaled to the window, letterboxed on a darker surround, with the deck bar below it. */
+/* Dark first, for the projector: charcoal paper, warm off-white ink, one leaf-green accent.
+   The light theme is opt-in (data-theme="light") for bright rooms, in the same green family. */
 :root {
-  --paper: #ece6dc;
-  --panel: #f7f3ec;
-  --surround: #d9d1c4;
-  --ink: #050505;
-  --ink-soft: #4f4943;
-  --line: #d3cabc;
-  --bean: #ad2c88;
-  --bean-deep: #7a1c5f;
-  --bloom: #e65bc4;
-  --sprout: #f7efd9;
-  --head: #d8b83a;
-  --root: #b9a777;
-  --water: #1f6690;
-  --warn: #94480c;
-  --stop: #a82e22;
-  --term-bg: #050505;
-  --term-fg: #ece6dc;
+  --paper: #15181a;
+  --panel: #1e2225;
+  --surround: #0c0e0f;
+  --ink: #e8e4da;
+  --ink-soft: #a4a9a3;
+  --line: #30363a;
+  --bean: #9bc27a;
+  --bean-deep: #c2dda6;
+  --bloom: #b8db94;
+  --sprout: #ece5c8;
+  --head: #e9c46a;
+  --root: #c9b68a;
+  --water: #6fb3d9;
+  --warn: #e8a15a;
+  --stop: #f07a6a;
+  --term-bg: #0e1011;
+  --term-fg: #e8e4da;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, "Segoe UI", monospace;
   --bar-h: 48px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #050505;
-    --panel: #141213;
-    --surround: #000000;
-    --ink: #ece6dc;
-    --ink-soft: #a39c93;
-    --line: #2b2729;
-    --bean: #e65bc4;
-    --bean-deep: #f29ad9;
-    --sprout: #ebe2bb;
-    --head: #e6c95b;
-    --root: #cdbb88;
-    --water: #5cb2de;
-    --warn: #e69a4c;
-    --stop: #f0695a;
-    --term-bg: #1a1718;
-    --term-fg: #ece6dc;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #050505;
-  --panel: #141213;
-  --surround: #000000;
-  --ink: #ece6dc;
-  --ink-soft: #a39c93;
-  --line: #2b2729;
-  --bean: #e65bc4;
-  --bean-deep: #f29ad9;
-  --sprout: #ebe2bb;
-  --head: #e6c95b;
-  --root: #cdbb88;
-  --water: #5cb2de;
-  --warn: #e69a4c;
-  --stop: #f0695a;
-  --term-bg: #1a1718;
-  --term-fg: #ece6dc;
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #f3f1ea;
+  --panel: #fbfaf6;
+  --surround: #e2ded3;
+  --ink: #1d2421;
+  --ink-soft: #545b56;
+  --line: #d6d1c4;
+  --bean: #3d6b35;
+  --bean-deep: #284a22;
+  --bloom: #6e9e4c;
+  --sprout: #f1ecd8;
+  --head: #d9a93a;
+  --root: #ae9a72;
+  --water: #23628a;
+  --warn: #94480c;
+  --stop: #a33426;
+  --term-bg: #1d2421;
+  --term-fg: #f3f1ea;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -103,7 +86,7 @@ button { font: inherit; color: inherit; }
   transform: translate(-50%, -50%) scale(0.5);
   transform-origin: center;
   background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line), 0 18px 60px rgb(0 0 0 / 0.18);
+  box-shadow: 0 0 0 1px var(--line);
   overflow: hidden;
 }
 .slide {
@@ -363,7 +346,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 #s05-train-or-read .s05-card.read { left: 700px; border-color: var(--bean); }
 .s05-card .sub { margin: 0; font-size: 19px; color: var(--ink-soft); }
 .s05-strike { position: absolute; left: 16px; right: 16px; top: 38px; height: 4px; background: var(--stop); transform: scaleX(0); transform-origin: left; }
-#s05-train-or-read .s05-verdict { position: absolute; left: 80px; right: 80px; bottom: 34px; margin: 0; padding: 14px 20px; border-radius: 8px; background: var(--bean); color: var(--paper); font-size: 25px; font-weight: 600; text-align: center; }
+#s05-train-or-read .s05-verdict { position: absolute; left: 80px; right: 80px; bottom: 34px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 25px; font-weight: 600; }
 
 /* 5b · RAG vs fine-tuning */
 #s25-rag-vs-ft .s25-table { position: absolute; left: 72px; right: 72px; top: 160px; display: grid; }
@@ -539,7 +522,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s12-stamp { color: var(--stop); text-transform: uppercase; font-size: 26px; transform: rotate(-8deg); }
 .s12-back { border: 1px solid var(--line); background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 17px; line-height: 1.5; display: grid; align-content: center; gap: 6px; }
 .s12-back b { color: var(--head); font-weight: 600; }
-#s12-profile .s12-banner { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-radius: 8px; background: var(--stop); color: var(--paper); font-size: 21px; font-weight: 600; text-align: center; }
+#s12-profile .s12-banner { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--stop); font-size: 21px; font-weight: 600; }
 
 /* 13 · sources */
 #s13-sources .s13-left { position: absolute; left: 72px; top: 160px; width: 600px; display: grid; gap: 14px; }
@@ -1432,7 +1415,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </ol>
   <span class="counter" id="counter">1 / 17</span>
   <button id="btn-notes" type="button" aria-pressed="false" title="Phím N">Ghi chú</button>
-  <button id="btn-theme" type="button" title="Đổi sáng / tối">Tự động</button>
+  <button id="btn-theme" type="button" title="Đổi sáng / tối">Tối</button>
   <button class="nav-btn" id="nav-next" type="button" aria-label="Bước tiếp">›</button>
 </footer>
 <div class="notes-panel" id="notes-panel" hidden></div>
@@ -1740,9 +1723,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       renderNotes()
     }
 
-    var THEMES = [['', 'Tự động'], ['dark', 'Tối'], ['light', 'Sáng']]
+    // Dark is the default (no attribute); a 'dark' or 'auto' value saved by an older deck maps back to it.
+    var THEMES = [['', 'Tối'], ['light', 'Sáng']]
     var themeBtn = document.getElementById('btn-theme')
     function setTheme(value) {
+      if (value !== 'light') value = ''
       if (value) document.documentElement.dataset.theme = value
       else delete document.documentElement.dataset.theme
       THEMES.forEach(function (t) { if (t[0] === value) themeBtn.textContent = t[1] })

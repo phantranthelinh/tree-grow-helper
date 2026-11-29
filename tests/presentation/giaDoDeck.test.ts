@@ -328,7 +328,7 @@ describe('gia-do deck reads on a projector', () => {
   })
 
   it('keeps warning-coloured text readable on the light paper', () => {
-    const light = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')))
+    const light = css.slice(css.indexOf(':root[data-theme="light"] {'), css.indexOf('}', css.indexOf(':root[data-theme="light"] {')))
     const hex = (name: string): number[] => {
       const v = new RegExp(`--${name}:\\s*#([0-9a-f]{6})`, 'i').exec(light)?.[1] as string
       return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16))
@@ -341,14 +341,13 @@ describe('gia-do deck reads on a projector', () => {
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
-  describe('cream, black and orchid palette', () => {
+  describe('dark-first charcoal and leaf-green palette', () => {
     const block = (selector: string): string => {
       const at = css.indexOf(selector)
       return css.slice(at, css.indexOf('}', at))
     }
-    const light = block(':root {')
-    const darkMedia = block(':root:not([data-theme="light"]) {')
-    const darkToggle = block(':root[data-theme="dark"] {')
+    const dark = block(':root {')
+    const light = block(':root[data-theme="light"] {')
     const tok = (b: string, name: string): string => (new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(b)?.[1] ?? '').toLowerCase()
     const ratio = (a: string, b: string): number => {
       const lum = (h: string): number => {
@@ -359,20 +358,20 @@ describe('gia-do deck reads on a projector', () => {
       return (hi + 0.05) / (lo + 0.05)
     }
 
-    it('sets the cream paper and black ink, swapped in the dark theme, with orchid as the accent', () => {
-      expect([tok(light, 'paper'), tok(light, 'ink')]).toEqual(['#ece6dc', '#050505'])
-      expect([tok(darkMedia, 'paper'), tok(darkMedia, 'ink'), tok(darkMedia, 'bean')]).toEqual(['#050505', '#ece6dc', '#e65bc4'])
-      expect(tok(light, 'bloom')).toBe('#e65bc4')
+    it('opens dark by default, with charcoal paper, off-white ink and a leaf-green accent', () => {
+      expect([tok(dark, 'paper'), tok(dark, 'ink'), tok(dark, 'bean')]).toEqual(['#15181a', '#e8e4da', '#9bc27a'])
+      expect(css).not.toContain('prefers-color-scheme: dark')
+      expect(html).toContain("var THEMES = [['', 'Tối'], ['light', 'Sáng']]")
       for (const sel of ['.s01-seed ellipse', '.s01-node-lit', '.s01-edge-lit']) expect(rule(sel)).toContain('var(--bloom)')
     })
 
-    it('gives both dark blocks the same values', () => {
-      const names = [...darkMedia.matchAll(/--([a-z-]+):/g)].map((m) => m[1] as string)
-      for (const n of names) expect([n, tok(darkToggle, n)]).toEqual([n, tok(darkMedia, n)])
+    it('gives the light theme every token the dark one sets', () => {
+      const names = [...dark.matchAll(/--([a-z-]+):\s*#/g)].map((m) => m[1] as string)
+      for (const n of names) expect([n, tok(light, n)]).toEqual([n, expect.stringMatching(/^#[0-9a-f]{6}$/)])
     })
 
     it('keeps every text colour readable on the paper, and paper text readable on the accent, in both themes', () => {
-      for (const b of [light, darkMedia]) {
+      for (const b of [dark, light]) {
         for (const n of ['ink', 'ink-soft', 'bean', 'water', 'warn', 'stop']) expect([n, ratio(tok(b, 'paper'), tok(b, n)) >= 4.5]).toEqual([n, true])
         expect(ratio(tok(b, 'bean'), tok(b, 'paper'))).toBeGreaterThanOrEqual(4.5)
       }
