@@ -23,9 +23,9 @@
     "cheerio": "^1.2.0",
     "dotenv": "^16.4.5",
     "fastify": "^5.2.0",
-    "openai": "^4.77.0",
+    "openai": "^6.49.0",
     "tsx": "^4.19.2",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@opendataloader/pdf": "^2.5.20",
