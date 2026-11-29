@@ -46,7 +46,7 @@ const chatBodySchema = {
   example: {
     model: 'plant-assistant',
     session_id: 's1',
-    messages: [{ role: 'user', content: 'Cây dâu của mình bị vàng lá, nên làm gì?' }],
+    messages: [{ role: 'user', content: 'Ủ giá đỗ cần nhiệt độ bao nhiêu?' }],
   },
 } as const
 

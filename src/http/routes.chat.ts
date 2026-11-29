@@ -33,7 +33,7 @@ const chatBodySchema = {
   example: {
     userId: 'u1',
     sessionId: 's1',
-    message: 'Cây dâu của mình bị vàng lá, mình nên làm gì?',
+    message: 'Ủ giá đỗ cần nhiệt độ bao nhiêu?',
   },
 } as const
 

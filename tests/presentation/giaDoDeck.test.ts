@@ -239,7 +239,7 @@ describe('gia-do deck shell', () => {
     expect(total).toBeLessThanOrEqual(33)
     expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
-    expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT/)
+    expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
   })
