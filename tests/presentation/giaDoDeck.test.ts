@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { extractScriptBlock } from '../../scripts/deck-blocks'
 import { builder, css, deckLogic, html, notes, plainText, pos, rule, section, slides, text } from './deckHarness'
@@ -141,7 +143,7 @@ describe('gia-do deck shell', () => {
   })
 
   it('slides 18, 20, 21 carry their pinned facts', () => {
-    for (const s of ['12/12', '5/6', '6/6', 'chưa đo', '52/52', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
+    for (const s of ['12/12', '5/6', '6/6', 'chưa đo', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
     expect(text('s20-still-wrong')).toMatch(/ra chợ/)
     for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
@@ -237,7 +239,8 @@ describe('gia-do deck shell', () => {
     expect(total).toBeLessThanOrEqual(33)
     expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
-    expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
+    expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT/)
+    expect(notes('s19-demo')).toContain('npm start')
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
   })
 
@@ -475,6 +478,16 @@ describe('gia-do deck explains the system around the model', () => {
   it('every new builder ends on its last step label', () => {
     for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 3], ['s30-safety', 4]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
+  })
+})
+
+describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
+  it('never mentions strawberries, in slides, notes or paths', () => {
+    expect(html).not.toMatch(/dâu|strawberry/i)
+  })
+
+  it('replaces the old developer deck', () => {
+    expect(existsSync(fileURLToPath(new URL('../../docs/presentation/deck.html', import.meta.url)))).toBe(false)
   })
 })
 
