@@ -27,7 +27,7 @@ nói `data/docs` trống). Deck mới **không thay** deck đó; nó là một b
 **Không thuộc mục tiêu**
 - Không sửa code server, không thêm endpoint.
 - Không xuất PowerPoint/PDF, không làm bản tiếng Anh.
-- Không thay hay xoá `deck.html` cũ.
+- ~~Không thay hay xoá `deck.html` cũ.~~ Đã gộp và xoá theo `2026-11-29-merged-deck-design.md`.
 
 **Phản mục tiêu** (xảy ra là thất bại dù slide vẫn chạy)
 - Bịa câu trả lời, số đo hay câu trích không có trong repo hoặc không đo được.
