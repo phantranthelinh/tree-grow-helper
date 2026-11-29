@@ -32,7 +32,7 @@ describe('s23-beyond replaces few-shot, MCP and guardrails', () => {
     const before = plainText(bubble.replace(/<span class="s23-x"><span class="was"[^>]*>([^<]*)<\/span><span class="now">[^<]*<\/span><\/span>/g, '$1'))
     expect(before).not.toMatch(foreign)
     expect(before).not.toMatch(/\dgiờ/)
-    for (const id of ['s29-decision', 's30-safety']) expect(section(id).split('<aside')[0]).not.toMatch(foreign)
+    expect(section('s29-decision').split('<aside')[0]).not.toMatch(foreign)
   })
 
   it('has no card shell and a builder with all step labels', () => {

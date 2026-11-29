@@ -9,9 +9,9 @@ describe('notes say what the merged deck and the code do', () => {
     for (const s of ['tool_status', 'done']) expect(notes('s29-decision')).toContain(s)
   })
 
-  it('s03 announces one model slide, not two', () => {
-    expect(notes('s03-local')).not.toMatch(/Hai slide tiếp theo/)
-    expect(notes('s03-local')).toContain('Slide tiếp theo đọc tên và file model')
+  it('s03 hands over to why the bare model was wrong', () => {
+    expect(notes('s03-local')).not.toMatch(/tên và file model/)
+    expect(notes('s03-local')).toContain('Slide tiếp theo: vì sao model trần lại trả lời sai.')
   })
 
   it('s01 lists the system part in the agenda', () => {
@@ -26,9 +26,9 @@ describe('small review follow-ups', () => {
       expect(notes('s29-decision')).toContain(s)
   })
 
-  it('s30 notes say args pass through when a tool has no parameter description', () => {
-    expect(notes('s30-safety')).toContain('khi công cụ có mô tả tham số')
-    expect(notes('s30-safety')).toContain('giữ nguyên')
+  it('s29 notes say args pass through when a tool has no parameter description', () => {
+    expect(notes('s29-decision')).toContain('khi công cụ có mô tả tham số')
+    expect(notes('s29-decision')).toContain('giữ nguyên')
   })
 
   it('s19 demo prep checks that .env does not override the plant', () => {
