@@ -51,7 +51,8 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1], ['s26-model-name', 'mo-dau', 2, 2],
   ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s06-rag', 'rag', 4, 1.5], ['s22-pipeline', 'rag', 2, 1.5],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
-  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s23-beyond', 'tim-ghep', 3, 1.5], ['s24-rag-types', 'tim-ghep', 2, 1],
+  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1], ['s24-rag-types', 'tim-ghep', 2, 1],
+  ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 3, 1.5], ['s30-safety', 'he-thong', 4, 1.5],
   ['s18-eval', 'do-demo', 2, 1.5], ['s19-demo', 'do-demo', 0, 5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 3, 1],
 ]
 
@@ -112,7 +113,7 @@ describe('gia-do deck shell', () => {
   it('slides on the prompt and the guardrails carry their pinned facts', () => {
     expect(text('s12-profile')).toContain('7 ví dụ')
     expect(text('s23-beyond')).toMatch(/bật đèn/i)
-    expect(text('s23-beyond')).toContain('Có/Không')
+    expect(text('s29-decision')).toContain('Có/Không')
     for (const s of ['часов', '小时', 'giờ']) expect(text('s23-beyond')).toContain(s)
   })
 
@@ -234,7 +235,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(30.5)
+    expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toMatch(/Enable CORS/)
@@ -250,10 +251,10 @@ describe('gia-do deck shell', () => {
 
 describe('gia-do deck makes a general point', () => {
   it('lists the parts in slide order and every slide names one of them', () => {
-    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
+    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']
     const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
-    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
-    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']")
+    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['he-thong', 'Hệ thống'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
+    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']")
     const idx = slides.map((s) => order.indexOf(s.part))
     expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
   })
@@ -286,7 +287,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's26-model-name']
+    const dropped = ['s03-local', 's09-embed', 's13-sources', 's19-demo', 's21-recap', 's24-rag-types', 's26-model-name', 's30-safety']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -450,6 +451,30 @@ describe('gia-do deck ends on its own map', () => {
   it('numbers every station that has a slide of its own', () => {
     const numbered = [...section('s22-pipeline').matchAll(/data-slide="([^"]+)"/g)].map((m) => m[1])
     expect(numbered).toEqual(['s07-ingest', 's08-chunk', 's09-embed', 's09-embed', 's10-hybrid', 's10-hybrid', 's12-profile', 's13-sources'])
+  })
+})
+
+describe('gia-do deck explains the system around the model', () => {
+  it('s29 shows one decision with three branches on bean sprout examples', () => {
+    for (const s of ['Model chỉ chọn một trong hai', 'Trả lời', 'Đọc', 'Điều khiển',
+      'Ngâm đỗ làm giá bao lâu là đúng?', 'Nhiệt độ buồng ươm thế nào?', 'Tưới khay giá esp32-01 trong 30 giây.',
+      'Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)', '3 bước'])
+      expect(text('s29-decision')).toContain(s)
+    for (const s of ['src/agent/orchestrator.ts', 'src/agent/decision.ts', 'src/agent/streamParser.ts', 'src/agent/confirmation.ts', 'MAX_TOOL_STEPS', 'src/mcp/knownTools.ts'])
+      expect(notes('s29-decision')).toContain(s)
+  })
+
+  it('s30 lists four safety layers in plain words', () => {
+    expect(section('s30-safety').split('<aside')[0]?.match(/<li\b/g)?.length).toBe(4)
+    for (const s of ['Thà hỏi thừa hơn chạy nhầm', '30 phút', 'yêu cầu mới', 'bịa']) expect(text('s30-safety')).toContain(s)
+    for (const s of ['src/mcp/policy.ts', 'READ_PREFIXES', 'src/agent/confirmation.ts', 'PENDING_TTL_MS', 'sanitizeArgs', 'src/mcp/args.ts'])
+      expect(notes('s30-safety')).toContain(s)
+    expect(text('s30-safety')).not.toMatch(/sanitizeArgs|pendingAction|regex/)
+  })
+
+  it('every new builder ends on its last step label', () => {
+    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 3], ['s30-safety', 4]] as const)
+      for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })
 
