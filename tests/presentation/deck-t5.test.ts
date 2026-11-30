@@ -18,14 +18,4 @@ describe('task 5: retrieval, augmentation, sources', () => {
     for (const t of ['Đề bài gửi model', 'Luật trả lời', '7 ví dụ mẫu', 'Tài liệu tìm được', 'Câu hỏi', '27–30°C', '22–24°C', 'Hai nguồn cãi nhau, hồ sơ cây chốt số', 'Augmentation']) expect(text('s12-profile')).toContain(t)
     expect(builder('s12-profile')).toContain("addLabel('step4')")
   })
-
-  it('s13 is restored right after s12', () => {
-    const s = slides.find((x) => x.id === 's13-sources')!
-    expect([s.part, s.steps, s.min]).toEqual(['tim-ghep', 2, 1])
-    expect(slides.map((x) => x.id).indexOf('s13-sources')).toBe(slides.map((x) => x.id).indexOf('s12-profile') + 1)
-    for (const t of ['Nguồn tham khảo', 's3-cdn.ninhbinh.gov.vn', '23', '3 cặp']) expect(text('s13-sources')).toContain(t)
-    expect(notes('s13-sources')).toContain('src/agent/replyNotes.ts')
-    expect(section('s13-sources')).not.toContain('class="eyebrow')
-    expect(builder('s13-sources')).toContain("addLabel('step2')")
-  })
 })

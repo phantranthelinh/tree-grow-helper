@@ -50,11 +50,11 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s06-rag', 'mo-dau', 2, 1.5], ['s03-local', 'mo-dau', 2, 1],
-  ['s04-next-word', 'rag', 3, 1], ['s31-why-rag', 'rag', 2, 1], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1],
+  ['s31-why-rag', 'rag', 2, 1], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
-  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1],
-  ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 4, 2],
+  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
+  ['s29-decision', 'he-thong', 4, 2],
   ['s19-demo', 'do-demo', 0, 5], ['s18-eval', 'do-demo', 2, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1],
 ]
 
@@ -90,7 +90,6 @@ describe('gia-do deck shell', () => {
   })
 
   it('slides 1-5 carry their pinned facts', () => {
-    expect(text('s04-next-word')).toContain('minh hoạ')
     expect(text('s05-train-or-read')).toMatch(/không train/i)
     expect(text('s05-train-or-read')).toContain('3B')
   })
@@ -112,11 +111,9 @@ describe('gia-do deck shell', () => {
     expect(notes('s19-demo')).toContain('Nguồn tham khảo')
   })
 
-  it('slides on the prompt and the guardrails carry their pinned facts', () => {
+  it('slides on the prompt and the decision carry their pinned facts', () => {
     expect(text('s12-profile')).toContain('7 ví dụ')
-    expect(text('s23-beyond')).toMatch(/bật đèn/i)
     expect(text('s29-decision')).toContain('Có/Không')
-    for (const s of ['часов', '小时', 'giờ']) expect(text('s23-beyond')).toContain(s)
   })
 
   it('every "slide N" points at the slide it means after renumbering', () => {
@@ -124,18 +121,15 @@ describe('gia-do deck shell', () => {
     const refs = (s: string): number[] => [...s.matchAll(/[Ss]lide (\d+)/g)].map((m) => Number(m[1]))
     const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
     expect(found).toEqual({
-      's05-train-or-read': [pos('s13-sources')],
-      's22-pipeline': [pos('s07-ingest'), pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile'), pos('s13-sources')],
+      's22-pipeline': [pos('s07-ingest'), pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
-      's18-eval': [pos('s23-beyond'), pos('s23-beyond'), pos('s20-still-wrong')],
+      's18-eval': [pos('s20-still-wrong')],
       's19-demo': [pos('s20-still-wrong')],
-      's20-still-wrong': [pos('s23-beyond')],
     })
   })
 
   it('shows no PDF slips or unmarked foreign script on the slides', () => {
-    expect(text('s06-rag')).not.toContain('22 nhiệt 24')
     expect(text('s12-profile')).not.toMatch(/0-0 giờ/)
 
 
@@ -223,7 +217,6 @@ describe('gia-do deck shell', () => {
 
   it('speaker notes claim only what the recordings and code show', () => {
     expect(notes('s19-demo')).not.toMatch(/27–30°C kèm dòng nguồn/)
-    expect(notes('s23-beyond')).not.toMatch(/model sẽ khuyên bật đèn/)
   })
 
   it('loads Google Fonts without blocking the first render', () => {
@@ -234,9 +227,9 @@ describe('gia-do deck shell', () => {
 
   it('notes are complete and the talk runs about 30 minutes', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
-    expect(total).toBeGreaterThanOrEqual(27)
+    expect(total).toBeGreaterThanOrEqual(25)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(30.5)
+    expect(total).toBe(26)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -277,11 +270,10 @@ describe('gia-do deck makes a general point', () => {
   })
 })
 
-describe('gia-do deck explains its guardrails', () => {
-  it('calls them "rào chắn" and says what the foreign words mean', () => {
-    expect(html).not.toMatch(/[Ll]an can/)
-    expect(text('s19-demo')).toContain('rào chắn')
-    expect(text('s23-beyond')).toContain('rào chắn')
+describe('gia-do deck names only what it explains', () => {
+  it('labels the full brain without guardrails, which no slide covers any more', () => {
+    expect(html).not.toMatch(/[Ll]an can|rào chắn/)
+    expect(text('s19-demo')).toContain('RAG + hồ sơ cây + ví dụ mẫu')
   })
 })
 
@@ -289,7 +281,7 @@ describe('gia-do deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
-    const dropped = ['s03-local', 's06-rag', 's13-sources', 's19-demo', 's21-recap']
+    const dropped = ['s03-local', 's19-demo', 's21-recap']
     for (const s of slides) expect([s.id, /class="eyebrow[\s"]/.test(section(s.id))]).toEqual([s.id, !dropped.includes(s.id)])
   })
 
@@ -301,9 +293,8 @@ describe('gia-do deck reads on a projector', () => {
     expect(section('s07-ingest')).not.toContain('<i>PDF</i>')
   })
 
-  it('drops the card shell from the guardrail fixes and the takeaways', () => {
+  it('drops the card shell from the takeaways', () => {
     expect(rule('.s21-takes li')).not.toMatch(/background|border/)
-    expect(section('s23-beyond')).not.toContain('class="card')
   })
 
   it('marks dropped retrieval cards without dimming them', () => {
@@ -422,10 +413,9 @@ describe('gia-do deck keeps the main line to RAG', () => {
     }
   })
 
-  it('opens on the same question with and without RAG', () => {
-    expect(slides[1]?.id).toBe('s06-rag')
-    expect(section('s06-rag')).not.toContain('s06-cols')
-    expect(text('s06-rag')).toContain('thi mở sách')
+  it('drops the with/without-RAG opening slide', () => {
+    expect(html).not.toContain('id="s06-rag"')
+    expect(html).not.toContain("Deck.register('s06-rag'")
   })
 
   it('shows the demo before the scores', () => {
@@ -485,8 +475,8 @@ describe('gia-do deck credits no video and draws no bean sprout on the title sli
 })
 
 describe('gia-do deck says why RAG exists before comparing it with fine-tuning', () => {
-  it('sits between the next-word slide and the fine-tuning fork', () => {
-    expect(pos('s31-why-rag')).toBe(pos('s04-next-word') + 1)
+  it('sits between the local-model slide and the fine-tuning fork', () => {
+    expect(pos('s31-why-rag')).toBe(pos('s03-local') + 1)
     expect(pos('s05-train-or-read')).toBe(pos('s31-why-rag') + 1)
   })
 
@@ -518,7 +508,7 @@ describe('gia-do deck explains the system around the model', () => {
   })
 
   it('every new builder ends on its last step label', () => {
-    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 4], ['s31-why-rag', 2], ['s22-pipeline', 3]] as const)
+    for (const [id, n] of [['s29-decision', 4], ['s31-why-rag', 2], ['s22-pipeline', 3]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })
@@ -555,7 +545,7 @@ describe('gia-do deck notes and labels match what the slides show', () => {
   })
 
   it('labels the sample data without naming bean sprouts', () => {
-    const labels: Array<[string, string]> = [['s06-rag', 'Kho giá đỗ'], ['s09-embed', 'Kho giá đỗ'], ['s12-profile', 'mẫu của giá đỗ'], ['s12-profile', 'Hồ sơ giá đỗ'], ['s23-beyond', 'giá đỗ tắt đèn']]
+    const labels: Array<[string, string]> = [['s09-embed', 'Kho giá đỗ'], ['s12-profile', 'mẫu của giá đỗ'], ['s12-profile', 'Hồ sơ giá đỗ']]
     for (const [id, s] of labels) expect([id, s, text(id).includes(s)]).toEqual([id, s, false])
   })
 })
