@@ -51,7 +51,7 @@ const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5], ['s06-rag', 'mo-dau', 2, 1.5], ['s03-local', 'mo-dau', 2, 1],
-  ['s04-next-word', 'rag', 3, 1], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 2, 1.5],
+  ['s04-next-word', 'rag', 3, 1], ['s31-why-rag', 'rag', 2, 1], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5], ['s13-sources', 'tim-ghep', 2, 1],
   ['s23-beyond', 'he-thong', 2, 1], ['s29-decision', 'he-thong', 4, 2],
@@ -125,6 +125,7 @@ describe('gia-do deck shell', () => {
     const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
     expect(found).toEqual({
       's05-train-or-read': [pos('s13-sources')],
+      's22-pipeline': [pos('s07-ingest'), pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile'), pos('s13-sources')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
       's18-eval': [pos('s23-beyond'), pos('s23-beyond'), pos('s20-still-wrong')],
@@ -235,7 +236,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(27)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(29)
+    expect(total).toBe(30.5)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -364,7 +365,7 @@ describe('gia-do deck reads on a projector', () => {
       expect([tok(dark, 'paper'), tok(dark, 'ink'), tok(dark, 'bean')]).toEqual(['#15181a', '#e8e4da', '#9bc27a'])
       expect(css).not.toContain('prefers-color-scheme: dark')
       expect(html).toContain("var THEMES = [['', 'Tối'], ['light', 'Sáng']]")
-      for (const sel of ['.s01-seed ellipse', '.s01-node-lit', '.s01-edge-lit']) expect(rule(sel)).toContain('var(--bloom)')
+      for (const sel of ['.s01-node-lit', '.s01-edge-lit']) expect(rule(sel)).toContain('var(--bloom)')
     })
 
     it('gives the light theme every token the dark one sets', () => {
@@ -433,14 +434,68 @@ describe('gia-do deck keeps the main line to RAG', () => {
 })
 
 describe('gia-do deck maps the pipeline once', () => {
-  it('draws the stations on the map and not again in the recap', () => {
-    expect([...section('s22-pipeline').matchAll(/class="s22-st"/g)].length).toBe(10)
+  const svg = (): string => section('s22-pipeline').split('<aside')[0] as string
+
+  it('draws the general RAG diagram: the workflow on top, the architecture below, and not again in the recap', () => {
+    for (const s of ['RAG Workflow', 'Knowledge Base', 'Documents', 'SQL', 'Code', 'Chunking', 'Chunks', 'Embedding Model', 'Embeddings',
+      'Vector Database', 'Stored Vectors', 'Similar Vector', 'Query Vector', 'Application', 'User Query',
+      'Query and embedded query', 'Prompt', 'Context + Query', 'LLM', 'Streamed response'])
+      expect(text('s22-pipeline')).toContain(s)
+    for (const label of ['Chunk', 'Context', 'User']) expect(svg()).toMatch(new RegExp(`>${label}</text>`))
     expect(section('s21-recap')).not.toMatch(/s21-st|s21-prep|s21-flow/)
   })
 
-  it('numbers every station that has a slide of its own', () => {
-    const numbered = [...section('s22-pipeline').matchAll(/data-slide="([^"]+)"/g)].map((m) => m[1])
-    expect(numbered).toEqual(['s07-ingest', 's08-chunk', 's09-embed', 's09-embed', 's10-hybrid', 's10-hybrid', 's12-profile', 's13-sources'])
+  it('numbers the five workflow steps in order', () => {
+    const steps = [...svg().matchAll(/class="s22-step">[\s\S]*?class="s22-num"[^>]*>(\d)<\/text>([\s\S]*?)<\/g>/g)].map((m) => [Number(m[1]), plainText(m[2] as string)])
+    expect(steps).toEqual([[1, 'Người dùng nhập câu hỏi.'], [2, 'Retriever tìm thông tin liên quan đến câu hỏi.'], [3, 'Thông tin liên quan được ghép vào đề bài làm ngữ cảnh.'],
+      [4, 'LLM sinh câu trả lời cho đề bài.'], [5, 'Trả câu trả lời cho người dùng.']])
+  })
+
+  it('draws one embedding model that both the chunks and the user query flow into', () => {
+    expect(svg().match(/class="s22-embed"/g)?.length).toBe(1)
+    const embedLeft = Number(/class="s22-embed">\s*<rect[^>]* x="(\d+)"/.exec(svg())?.[1])
+    const end = (group: string): number => Number(new RegExp(`class="${group}">\\s*<path[^>]* d="M\\d+ \\d+ H(\\d+)"`).exec(svg())?.[1])
+    expect(embedLeft).toBe(692)
+    for (const wire of ['s22-w-chunk', 's22-w-query']) expect([wire, embedLeft - end(wire)]).toEqual([wire, 6])
+    expect(notes('s22-pipeline')).toContain('chunk và câu hỏi đi qua cùng một embedding model')
+    expect(text('s09-embed')).toContain('Câu hỏi qua cùng model đó')
+    for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'qwen2.5 3B']) expect(notes('s22-pipeline')).toContain(s)
+  })
+
+  it('reveals the prep flow on click 1, the question on click 2 and the answer on click 3', () => {
+    const b = builder('s22-pipeline')
+    for (const s of ["var prep = inFlowOrder(['.s22-kb', '.s22-w-chunking', '.s22-chunks', '.s22-w-chunk', '.s22-embed', '.s22-w-emb', '.s22-vdb'])",
+      "var ask = inFlowOrder(['.s22-user', '.s22-app', '.s22-w-query', '.s22-w-qemb', '.s22-hit'])", "var answer = inFlowOrder(['.s22-w-prompt', '.s22-llm', '.s22-w-stream'])"])
+      expect(b).toContain(s)
+    const at = ["addLabel('step0')", 'tl.to(prep,', "addLabel('step1')", 'tl.to(ask,', "addLabel('step2')", 'tl.to(answer,', "addLabel('step3')"].map((s) => b.indexOf(s))
+    expect(at.every((v, k) => v >= 0 && (k === 0 || v > (at[k - 1] as number)))).toBe(true)
+  })
+})
+
+describe('gia-do deck credits no video and draws no bean sprout on the title slide', () => {
+  it('names no video or channel anywhere', () => {
+    expect(html).not.toMatch(/youtu\.?be|video|kênh|channel/i)
+  })
+
+  it('keeps only the network on the title slide', () => {
+    expect(html).not.toMatch(/s01-(seed|stem|head|root)/)
+    expect(notes('s01-title')).not.toMatch(/nảy mầm/)
+    expect(builder('s01-title')).toContain('litNodes')
+  })
+})
+
+describe('gia-do deck says why RAG exists before comparing it with fine-tuning', () => {
+  it('sits between the next-word slide and the fine-tuning fork', () => {
+    expect(pos('s31-why-rag')).toBe(pos('s04-next-word') + 1)
+    expect(pos('s05-train-or-read')).toBe(pos('s31-why-rag') + 1)
+  })
+
+  it('names the three gaps, the paste-a-file workaround and its limits', () => {
+    for (const s of ['Model chỉ biết những gì có lúc train', 'Kiến thức dừng ở ngày train', 'Tài liệu riêng không có ở đâu', 'Không biết vẫn đoán', 'ảo giác',
+      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Đề bài có giới hạn', 'train lại model', '(RAG)'])
+      expect(text('s31-why-rag')).toContain(s)
+    expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
+    for (const s of ['knowledge cutoff', 'src/mcp/knownTools.ts', 'bs-kb-temp', 'không phải số đo của dự án']) expect(notes('s31-why-rag')).toContain(s)
   })
 })
 
@@ -463,7 +518,7 @@ describe('gia-do deck explains the system around the model', () => {
   })
 
   it('every new builder ends on its last step label', () => {
-    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 4]] as const)
+    for (const [id, n] of [['s23-beyond', 2], ['s29-decision', 4], ['s31-why-rag', 2], ['s22-pipeline', 3]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })

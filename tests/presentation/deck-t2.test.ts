@@ -14,10 +14,9 @@ describe('slide 6 comparison and the pipeline map', () => {
     expect(notes('s06-rag')).toContain('demo-recordings')
   })
 
-  it('numbers every pipeline station with the slide that explains it', () => {
-    const lane = (n: number) => [...section('s22-pipeline').split('class="s22-lane"')[n]!.matchAll(/class="s22-st"( data-slide="([^"]+)")?>([^<]+)(?:<b>(\d+)<\/b>)?/g)]
-    expect(lane(1).map((m) => (m[3] as string).trim())).toEqual(['Nạp tài liệu', 'Cắt đoạn', 'Embedding', 'Lưu'])
-    expect(lane(2).map((m) => (m[3] as string).trim())).toEqual(['Câu hỏi', 'Embedding câu hỏi', 'Tìm', 'Ghép đề', 'Model sinh câu trả lời', 'Ghi nguồn'])
-    for (const m of [...lane(1), ...lane(2)]) if (m[2]) expect(Number(m[4])).toBe(pos(m[2] as string))
+  it('points each block of the RAG diagram at the slide that explains it, in the notes', () => {
+    const refs = [...notes('s22-pipeline').matchAll(/slide (\d+)/g)].map((m) => Number(m[1]))
+    expect(refs).toEqual(['s07-ingest', 's08-chunk', 's09-embed', 's10-hybrid', 's12-profile', 's13-sources'].map(pos))
+    expect(section('s22-pipeline').split('<aside')[0]).not.toMatch(/slide \d/)
   })
 })

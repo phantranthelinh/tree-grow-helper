@@ -247,12 +247,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s01-edge-lit { stroke: var(--bloom); stroke-width: 3; opacity: 0; }
 .s01-node { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
 .s01-node-lit { fill: var(--bloom); opacity: 0; }
-.s01-stem-edge { fill: none; stroke: var(--root); stroke-width: 19; stroke-linecap: round; }
-.s01-stem { fill: none; stroke: var(--sprout); stroke-width: 12; stroke-linecap: round; }
-.s01-root { fill: none; stroke: var(--root); stroke-width: 4; stroke-linecap: round; }
-.s01-head ellipse { fill: var(--head); stroke: var(--root); stroke-width: 2; }
-.s01-seed ellipse { fill: var(--bloom); }
-.s01-seed path { fill: none; stroke: var(--paper); stroke-opacity: 0.55; stroke-width: 3; stroke-linecap: round; }
 
 /* 3 · local */
 #s03-local .s03-art { position: absolute; left: 72px; top: 140px; width: 1136px; height: 500px; }
@@ -294,6 +288,19 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 #s04-next-word .s04-steps .mono { color: var(--bean); }
 #s04-next-word .s04-stamp { position: absolute; left: 850px; top: 556px; }
 
+/* 5 · what a bare model lacks, and why pasting files does not scale */
+#s31-why-rag .s31-gaps { position: absolute; left: 72px; top: 196px; width: 570px; margin: 0; padding: 0; list-style: none; display: grid; gap: 36px; }
+.s31-gaps li { display: grid; gap: 4px; padding-left: 18px; border-left: 4px solid var(--warn); }
+.s31-gaps b { font-family: var(--font-display); font-size: 27px; line-height: 1.25; }
+.s31-gaps span { font-size: 20px; line-height: 1.4; color: var(--ink-soft); }
+#s31-why-rag .s31-patch { position: absolute; left: 690px; right: 72px; top: 196px; padding: 24px 28px; }
+#s31-why-rag .s31-patch h3 { font-size: 25px; line-height: 1.25; }
+.s31-patch .sub { margin: 0; font-size: 18px; color: var(--ink-soft); }
+#s31-why-rag .s31-patch ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; font-size: 21px; line-height: 1.4; }
+.s31-patch li { display: flex; gap: 12px; align-items: baseline; }
+.s31-patch li::before { content: "✗"; color: var(--stop); font-weight: 800; }
+#s31-why-rag .s31-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
+
 /* 5 · train or read */
 #s05-train-or-read .s05-fork { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
 .s05-path { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
@@ -326,15 +333,40 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s06-cap { font-size: 15px; color: var(--ink-soft); }
 #s06-rag .s06-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
 
-/* 6 · pipeline map */
-#s22-pipeline .s22-map { position: absolute; left: 72px; right: 72px; top: 220px; display: grid; gap: 72px; }
-.s22-lane { display: grid; gap: 18px; }
-.s22-lane-label { font-family: var(--font-mono); font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
-.s22-row { display: flex; gap: 40px; align-items: baseline; white-space: nowrap; }
-.s22-st { position: relative; padding-bottom: 8px; border-bottom: 3px solid var(--bean); font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; }
-.s22-st + .s22-st::before { content: "→"; position: absolute; left: -30px; top: 0; color: var(--ink-soft); font-weight: 400; }
-.s22-st b { margin-left: 6px; font-family: var(--font-mono); font-size: 16px; color: var(--bean); }
-.s22-cap { margin: 0; font-size: 17px; color: var(--ink-soft); }
+/* 7 · RAG overview: the five-step workflow on top, the architecture below, one embedding model serving both flows */
+#s22-pipeline .s22-svg { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.s22-frame { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.s22-title-bg { fill: var(--paper); }
+.s22-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.s22-badge { fill: var(--water); }
+.s22-num { font-family: var(--font-mono); font-size: 15px; font-weight: 700; fill: var(--paper); }
+.s22-st { font-size: 16px; font-weight: 500; }
+.s22-boxr { fill: var(--panel); stroke: var(--ink-soft); stroke-width: 1.5; }
+.s22-inner { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.s22-h { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.s22-cap { font-size: 15px; }
+.s22-code { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.s22-ico rect, .s22-ico path, .s22-ico ellipse { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.s22-ico .s22-ico-line { fill: none; stroke: var(--ink-soft); stroke-width: 2; }
+.s22-chunk { fill: var(--water); }
+.s22-net path { fill: none; stroke: var(--water); stroke-width: 1.5; }
+.s22-net circle { fill: var(--panel); stroke: var(--water); stroke-width: 2.5; }
+.s22-person { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.s22-wire { fill: none; stroke-width: 2.5; }
+.s22-wire.ink { stroke: var(--ink); }
+.s22-wire.water { stroke: var(--water); }
+.s22-wire.bean { stroke: var(--bean); }
+.s22-ah.ink { fill: var(--ink); }
+.s22-ah.water { fill: var(--water); }
+.s22-ah.bean { fill: var(--bean); }
+.s22-lbl { font-size: 15px; font-weight: 600; }
+.s22-lbl.water { fill: var(--water); }
+.s22-lbl.bean { fill: var(--bean); }
+.s22-lbl.warn { fill: var(--warn); }
+.s22-stored { fill: var(--water); }
+.s22-sim { fill: var(--ink-soft); }
+.s22-query { fill: var(--bean); }
+.s22-ctx { fill: none; stroke: var(--warn); stroke-width: 3; }
 
 /* 7 · ingest */
 #s07-ingest .s07-flow { position: absolute; left: 72px; right: 72px; top: 190px; height: 360px; }
@@ -602,21 +634,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s01-meta">Tháng 11/2026 · dự án ai-server</p>
   <svg class="s01-art" viewBox="0 0 500 620" aria-hidden="true">
     <g class="s01-net"></g>
-    <path class="s01-root" d="M252 556 C 242 578, 262 594, 254 616"/>
-    <path class="s01-stem-edge" d="M252 528 C 204 428, 312 338, 262 176"/>
-    <path class="s01-stem" d="M252 528 C 204 428, 312 338, 262 176"/>
-    <g class="s01-head">
-      <ellipse cx="250" cy="150" rx="19" ry="31" transform="rotate(-16 250 150)"/>
-      <ellipse cx="276" cy="150" rx="19" ry="31" transform="rotate(16 276 150)"/>
-    </g>
-    <g class="s01-seed">
-      <ellipse cx="252" cy="538" rx="46" ry="31"/>
-      <path d="M220 528 Q 252 512 284 528"/>
-    </g>
   </svg>
   <aside class="notes" data-min="0.5">
     <p><b>Mở:</b> "Một model nhỏ chạy trên laptop biết rất ít. Hôm nay mình cho thấy cách làm nó trả lời đúng bằng dữ liệu, không phải bằng cách train lại."</p>
-    <p><b>Ý chính:</b> Thứ tự: một câu hỏi thật, vì sao model nhỏ trả lời sai, RAG làm từng bước thế nào, hệ thống quanh model, rồi demo và số đo. Bấm → cho hạt nảy mầm.</p>
+    <p><b>Ý chính:</b> Thứ tự: một câu hỏi thật, vì sao model nhỏ trả lời sai, RAG làm từng bước thế nào, hệ thống quanh model, rồi demo và số đo. Bấm → mạng sáng lên.</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
   </aside>
 </section>
@@ -725,6 +746,32 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </aside>
 </section>
 
+<section class="slide" id="s31-why-rag" data-part="rag" data-steps="2">
+  <p class="eyebrow">Knowledge cutoff · Ảo giác</p>
+  <h2 class="slide-title">Model chỉ biết những gì có lúc train</h2>
+  <ul class="s31-gaps">
+    <li><b>Kiến thức dừng ở ngày train</b><span>Chatbot trên cloud tự lên mạng tìm. Model chạy trên máy thì không.</span></li>
+    <li><b>Tài liệu riêng không có ở đâu</b><span>Tài liệu nội bộ, số đo của mình: không có lúc train, không có trên mạng.</span></li>
+    <li><b>Không biết vẫn đoán</b><span>Trả lời trôi chảy, nghe hợp lý, nhưng sai: ảo giác.</span></li>
+  </ul>
+  <div class="card s31-patch">
+    <h3>Chữa cháy: đính kèm tài liệu</h3>
+    <p class="sub">Dán file vào chat: "trả lời theo tài liệu này".</p>
+    <ul>
+      <li>Lần nào hỏi cũng phải đính kèm lại</li>
+      <li>Không phải lúc nào cũng có file, hay biết nó nằm đâu</li>
+      <li>Đề bài có giới hạn: nhiều file thì không vừa</li>
+    </ul>
+  </div>
+  <p class="s31-line">Cần đưa tài liệu vào tự động: train lại model, hoặc để server tự tìm vài đoạn lúc hỏi (RAG).</p>
+  <aside class="notes" data-min="1">
+    <p><b>Mở:</b> "Model đoán chữ rất giỏi, nhưng chỉ đoán từ những gì nó đã thấy lúc train."</p>
+    <p><b>Ý chính:</b> Ba chỗ hụt. (1) Kiến thức dừng ở ngày train, gọi là knowledge cutoff: chuyện xảy ra sau ngày đó model không biết. Chatbot lớn trên cloud bù bằng cách tự lên mạng tìm; model chạy trên máy như ở đây thì không lên mạng. (2) Tài liệu riêng: tài liệu nội bộ, hồ sơ soạn tay, số đo cảm biến của mình không nằm trong dữ liệu train, cũng không có trên mạng để tìm. (3) Không biết thì model vẫn đoán: câu trả lời trôi chảy mà sai, gọi là ảo giác. Đó chính là câu 20–25°C ở đầu bài. Cách chữa cháy quen thuộc là đính kèm tài liệu vào khung chat rồi dặn "trả lời theo tài liệu này". Nhưng lần nào hỏi cũng phải đính kèm lại; người hỏi không phải lúc nào cũng có file trong tay, hay biết tài liệu nằm ở đâu; và đề bài có giới hạn độ dài, nhiều file thì không vừa. Cần một cách đưa đúng đoạn tài liệu vào, tự động.</p>
+    <p><b>Nguồn:</b> ba chỗ hụt và cách đính kèm tài liệu là đặc điểm chung của LLM, không phải số đo của dự án. Model trong dự án không có công cụ tìm trên mạng: công cụ nó gọi được là danh sách MCP lấy lúc khởi động (<code>mcp.listTools()</code> trong <code>src/setup/init.ts</code>; bản tĩnh dự phòng: <code>src/mcp/knownTools.ts</code>, chỉ gồm công cụ thiết bị), không có công cụ tìm trên mạng. Câu 20–25°C: khối <code>demo-recordings</code>, case <code>bs-kb-temp</code>.</p>
+    <p><b>Có thể bị hỏi:</b> "Sao không nhồi hết tài liệu vào đề bài?" Đề bài có giới hạn độ dài, nên RAG chỉ đưa vào tối đa 4 đoạn liên quan.</p>
+  </aside>
+</section>
+
 <section class="slide" id="s05-train-or-read" data-part="rag" data-steps="3">
   <p class="eyebrow">Fine-tune hay RAG</p>
   <h2 class="slide-title">Cho model đọc sách, đừng train lại</h2>
@@ -757,41 +804,151 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Muốn model biết thêm một lĩnh vực có hai đường: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. Dự án này không train."</p>
     <p><b>Ý chính:</b> Model là qwen2.5-3b-instruct, khoảng 3 tỷ tham số, chạy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào đề bài. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Nguồn:</b> tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện hay khởi động lại server; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (dòng "Nguồn tham khảo", slide 12). "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
+    <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (dòng "Nguồn tham khảo", slide 13). "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
   </aside>
 </section>
 
-<section class="slide" id="s22-pipeline" data-part="rag" data-steps="2">
-  <p class="eyebrow">RAG pipeline</p>
+<section class="slide" id="s22-pipeline" data-part="rag" data-steps="3">
+  <p class="eyebrow">Tổng quan RAG</p>
   <h2 class="slide-title">Chuẩn bị một lần, chạy mỗi câu hỏi</h2>
-  <div class="s22-map">
-    <div class="s22-lane">
-      <div class="s22-lane-label">Chuẩn bị một lần</div>
-      <div class="s22-row">
-        <span class="s22-st" data-slide="s07-ingest">Nạp tài liệu <b>7</b></span>
-        <span class="s22-st" data-slide="s08-chunk">Cắt đoạn <b>8</b></span>
-        <span class="s22-st" data-slide="s09-embed">Embedding <b>9</b></span>
-        <span class="s22-st" data-slide="s09-embed">Lưu <b>9</b></span>
-      </div>
-    </div>
-    <div class="s22-lane">
-      <div class="s22-lane-label">Mỗi câu hỏi</div>
-      <div class="s22-row">
-        <span class="s22-st">Câu hỏi</span>
-        <span class="s22-st" data-slide="s10-hybrid">Embedding câu hỏi <b>10</b></span>
-        <span class="s22-st" data-slide="s10-hybrid">Tìm <b>10</b></span>
-        <span class="s22-st" data-slide="s12-profile">Ghép đề <b>11</b></span>
-        <span class="s22-st">Model sinh câu trả lời</span>
-        <span class="s22-st" data-slide="s13-sources">Ghi nguồn <b>12</b></span>
-      </div>
-    </div>
-    <p class="s22-cap">Số cạnh mỗi bước là slide giải thích bước đó.</p>
-  </div>
-  <aside class="notes" data-min="1.5">
-    <p><b>Mở:</b> "Vậy RAG chạy thế nào? Trước khi đi vào từng bước, đây là bản đồ của cả hệ thống. Chỉ có hai việc: chuẩn bị kho một lần, rồi chạy cho mỗi câu hỏi."</p>
-    <p><b>Ý chính:</b> Hàng trên là phần làm trước khi có người hỏi: nạp tài liệu, cắt thành đoạn, tính embedding và lưu vào kho. Hàng dưới chạy mỗi lần có câu hỏi: embed câu hỏi, tìm đoạn gần nhất, ghép vào đề, model sinh câu trả lời và ghi nguồn. Số cạnh mỗi bước là slide giải thích kỹ bước đó.</p>
-    <p><b>Nguồn:</b> luồng này mô tả đúng code trong <code>src/rag/buildStore.ts</code> (hàng trên) và <code>src/agent/orchestrator.ts</code> (hàng dưới). Slide không có số liệu.</p>
-    <p><b>Có thể bị hỏi:</b> "Hàng trên có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại.</p>
+  <svg class="s22-svg" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ RAG: năm bước người dùng thấy, và bên trong là Knowledge Base, Chunks, Embedding Model, Vector Database, Application và LLM">
+    <defs>
+      <marker id="s22-ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="s22-ah ink" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="s22-ah-water" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="s22-ah water" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="s22-ah-bean" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="s22-ah bean" d="M0 0 L10 5 L0 10 Z"/></marker>
+    </defs>
+
+    <g class="s22-flow">
+      <rect class="s22-frame" x="72" y="158" width="1136" height="114" rx="12"/>
+      <rect class="s22-title-bg" x="566" y="146" width="148" height="24"/>
+      <text class="s22-title" x="640" y="165" text-anchor="middle">RAG Workflow</text>
+      <g class="s22-step"><circle class="s22-badge" cx="112" cy="199" r="14"/><text class="s22-num" x="112" y="204" text-anchor="middle">1</text><text class="s22-st" x="134" y="194">Người dùng nhập</text><text class="s22-st" x="134" y="214">câu hỏi.</text></g>
+      <path class="s22-wire ink" d="M282 199 H388" marker-end="url(#s22-ah-ink)"/>
+      <g class="s22-step"><circle class="s22-badge" cx="414" cy="199" r="14"/><text class="s22-num" x="414" y="204" text-anchor="middle">2</text><text class="s22-st" x="436" y="194">Retriever tìm thông tin</text><text class="s22-st" x="436" y="214">liên quan đến câu hỏi.</text></g>
+      <path class="s22-wire ink" d="M650 199 H750" marker-end="url(#s22-ah-ink)"/>
+      <g class="s22-step"><circle class="s22-badge" cx="776" cy="199" r="14"/><text class="s22-num" x="776" y="204" text-anchor="middle">3</text><text class="s22-st" x="798" y="194">Thông tin liên quan được ghép</text><text class="s22-st" x="798" y="214">vào đề bài làm ngữ cảnh.</text></g>
+      <path class="s22-wire ink" d="M1066 199 C1150 199 1150 247 1094 247" marker-end="url(#s22-ah-ink)"/>
+      <g class="s22-step"><circle class="s22-badge" cx="770" cy="247" r="14"/><text class="s22-num" x="770" y="252" text-anchor="middle">4</text><text class="s22-st" x="792" y="253">LLM sinh câu trả lời cho đề bài.</text></g>
+      <path class="s22-wire ink" d="M744 247 H664" marker-end="url(#s22-ah-ink)"/>
+      <g class="s22-step"><circle class="s22-badge" cx="372" cy="247" r="14"/><text class="s22-num" x="372" y="252" text-anchor="middle">5</text><text class="s22-st" x="394" y="253">Trả câu trả lời cho người dùng.</text></g>
+    </g>
+
+    <rect class="s22-frame s22-arch" x="72" y="280" width="1136" height="426" rx="12"/>
+
+    <g class="s22-kb">
+      <rect class="s22-boxr" x="84" y="292" width="240" height="160" rx="10"/>
+      <text class="s22-h" x="204" y="326" text-anchor="middle">Knowledge Base</text>
+      <g class="s22-ico">
+        <rect x="118" y="352" width="34" height="44" rx="3"/>
+        <rect x="110" y="360" width="34" height="44" rx="3"/>
+        <path class="s22-ico-line" d="M117 372 H137 M117 381 H137 M117 390 H131"/>
+      </g>
+      <g class="s22-ico">
+        <path d="M186 364 V398 A18 6 0 0 0 222 398 V364"/>
+        <ellipse cx="204" cy="364" rx="18" ry="6"/>
+        <path class="s22-ico-line" d="M186 376 A18 6 0 0 0 222 376 M186 388 A18 6 0 0 0 222 388"/>
+      </g>
+      <g class="s22-ico">
+        <path d="M260 358 H284 L296 370 V404 H260 Z"/>
+        <path class="s22-ico-line" d="M284 358 V370 H296"/>
+      </g>
+      <text class="s22-code" x="265" y="394">&gt;_</text>
+      <text class="s22-cap" x="128" y="434" text-anchor="middle">Documents</text>
+      <text class="s22-cap" x="204" y="434" text-anchor="middle">SQL</text>
+      <text class="s22-cap" x="278" y="434" text-anchor="middle">Code</text>
+    </g>
+    <g class="s22-w-chunking">
+      <path class="s22-wire ink" d="M330 372 H420" marker-end="url(#s22-ah-ink)"/>
+      <text class="s22-lbl" x="375" y="360" text-anchor="middle">Chunking</text>
+    </g>
+    <g class="s22-chunks">
+      <rect class="s22-boxr" x="428" y="292" width="170" height="160" rx="10"/>
+      <text class="s22-h" x="513" y="326" text-anchor="middle">Chunks</text>
+      <rect class="s22-chunk" x="448" y="346" width="60" height="24" rx="5"/><rect class="s22-chunk" x="518" y="346" width="60" height="24" rx="5"/>
+      <rect class="s22-chunk" x="448" y="380" width="60" height="24" rx="5"/><rect class="s22-chunk" x="518" y="380" width="60" height="24" rx="5"/>
+      <rect class="s22-chunk" x="448" y="414" width="60" height="24" rx="5"/><rect class="s22-chunk" x="518" y="414" width="60" height="24" rx="5"/>
+    </g>
+    <g class="s22-w-chunk">
+      <path class="s22-wire water" d="M604 372 H686" marker-end="url(#s22-ah-water)"/>
+      <text class="s22-lbl water" x="645" y="360" text-anchor="middle">Chunk</text>
+    </g>
+    <g class="s22-embed">
+      <rect class="s22-boxr" x="692" y="292" width="160" height="280" rx="10"/>
+      <text class="s22-h" x="772" y="346" text-anchor="middle">Embedding</text>
+      <text class="s22-h" x="772" y="372" text-anchor="middle">Model</text>
+      <g class="s22-net">
+        <path d="M740 436 L772 424 M740 436 L772 452 M740 436 L772 480 M740 436 L772 508 M740 466 L772 424 M740 466 L772 452 M740 466 L772 480 M740 466 L772 508 M740 496 L772 424 M740 496 L772 452 M740 496 L772 480 M740 496 L772 508 M772 424 L804 452 M772 424 L804 480 M772 452 L804 452 M772 452 L804 480 M772 480 L804 452 M772 480 L804 480 M772 508 L804 452 M772 508 L804 480"/>
+        <circle cx="740" cy="436" r="6"/><circle cx="740" cy="466" r="6"/><circle cx="740" cy="496" r="6"/>
+        <circle cx="772" cy="424" r="6"/><circle cx="772" cy="452" r="6"/><circle cx="772" cy="480" r="6"/><circle cx="772" cy="508" r="6"/>
+        <circle cx="804" cy="452" r="6"/><circle cx="804" cy="480" r="6"/>
+      </g>
+    </g>
+    <g class="s22-w-emb">
+      <path class="s22-wire water" d="M858 372 H990" marker-end="url(#s22-ah-water)"/>
+      <text class="s22-lbl water" x="924" y="360" text-anchor="middle">Embeddings</text>
+    </g>
+    <g class="s22-vdb">
+      <rect class="s22-boxr" x="996" y="292" width="204" height="406" rx="10"/>
+      <text class="s22-h" x="1098" y="326" text-anchor="middle">Vector</text>
+      <text class="s22-h" x="1098" y="352" text-anchor="middle">Database</text>
+      <rect class="s22-inner" x="1008" y="370" width="180" height="214" rx="8"/>
+      <circle class="s22-stored" cx="1030" cy="392" r="6"/><circle class="s22-stored" cx="1076" cy="388" r="6"/><circle class="s22-stored" cx="1130" cy="396" r="6"/>
+      <circle class="s22-stored" cx="1170" cy="392" r="6"/><circle class="s22-stored" cx="1028" cy="440" r="6"/><circle class="s22-stored" cx="1070" cy="420" r="6"/>
+      <circle class="s22-stored" cx="1166" cy="446" r="6"/><circle class="s22-stored" cx="1036" cy="500" r="6"/><circle class="s22-stored" cx="1170" cy="512" r="6"/>
+      <circle class="s22-stored" cx="1034" cy="556" r="6"/><circle class="s22-stored" cx="1080" cy="566" r="6"/><circle class="s22-stored" cx="1130" cy="560" r="6"/>
+      <circle class="s22-stored" cx="1168" cy="560" r="6"/><circle class="s22-stored" cx="1094" cy="468" r="6"/><circle class="s22-stored" cx="1130" cy="466" r="6"/>
+      <circle class="s22-stored" cx="1092" cy="498" r="6"/><circle class="s22-stored" cx="1132" cy="500" r="6"/>
+      <circle class="s22-sim" cx="1018" cy="612" r="6"/><text class="s22-cap" x="1027" y="617">/</text><circle class="s22-stored" cx="1044" cy="612" r="6"/><text class="s22-cap" x="1056" y="617">: Stored Vectors</text>
+      <circle class="s22-sim" cx="1018" cy="644" r="6"/><text class="s22-cap" x="1030" y="649">: Similar Vector</text>
+      <circle class="s22-query" cx="1018" cy="676" r="6"/><text class="s22-cap" x="1030" y="681">: Query Vector</text>
+    </g>
+
+    <g class="s22-user">
+      <circle class="s22-person" cx="104" cy="494" r="11"/>
+      <path class="s22-person" d="M84 534 C84 512 124 512 124 534"/>
+      <text class="s22-cap" x="104" y="558" text-anchor="middle">User</text>
+    </g>
+    <g class="s22-app">
+      <rect class="s22-boxr" x="140" y="472" width="184" height="100" rx="10"/>
+      <text class="s22-h" x="232" y="529" text-anchor="middle">Application</text>
+    </g>
+    <g class="s22-w-query">
+      <path class="s22-wire bean" d="M330 522 H686" marker-end="url(#s22-ah-bean)"/>
+      <text class="s22-lbl bean" x="508" y="510" text-anchor="middle">User Query</text>
+    </g>
+    <g class="s22-w-qemb">
+      <path class="s22-wire bean" d="M858 522 H990" marker-end="url(#s22-ah-bean)"/>
+      <text class="s22-lbl bean" x="924" y="510" text-anchor="middle">Query and</text>
+      <text class="s22-lbl bean" x="924" y="544" text-anchor="middle">embedded query</text>
+    </g>
+    <g class="s22-hit">
+      <circle class="s22-ctx" cx="1112" cy="482" r="38"/>
+      <text class="s22-lbl warn" x="1112" y="434" text-anchor="middle">Context</text>
+      <circle class="s22-sim" cx="1094" cy="468" r="6"/><circle class="s22-sim" cx="1130" cy="466" r="6"/>
+      <circle class="s22-sim" cx="1092" cy="498" r="6"/><circle class="s22-sim" cx="1132" cy="500" r="6"/>
+      <circle class="s22-query" cx="1112" cy="484" r="7"/>
+    </g>
+
+    <g class="s22-w-prompt">
+      <path class="s22-wire ink" d="M994 640 H858" marker-end="url(#s22-ah-ink)"/>
+      <text class="s22-lbl" x="924" y="628" text-anchor="middle">Prompt</text>
+      <text class="s22-lbl" x="924" y="662" text-anchor="middle"><tspan class="s22-lbl warn">Context</tspan> + <tspan class="s22-lbl bean">Query</tspan></text>
+    </g>
+    <g class="s22-llm">
+      <rect class="s22-boxr" x="692" y="592" width="160" height="96" rx="10"/>
+      <text class="s22-h" x="772" y="648" text-anchor="middle">LLM</text>
+    </g>
+    <g class="s22-w-stream">
+      <path class="s22-wire ink" d="M692 640 H232 V578" marker-end="url(#s22-ah-ink)"/>
+      <text class="s22-lbl" x="462" y="664" text-anchor="middle">Streamed response</text>
+    </g>
+  </svg>
+  <aside class="notes" data-min="2">
+    <p><b>Mở:</b> "Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
+    <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) người dùng nhập câu hỏi; (2) retriever tìm thông tin liên quan đến câu hỏi; (3) thông tin đó được ghép vào đề bài làm ngữ cảnh; (4) LLM sinh câu trả lời cho đề bài; (5) câu trả lời về lại người dùng. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi: Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa câu hỏi qua đúng embedding model đó, ra một vector câu hỏi (chấm xanh lá); vector database lấy các vector gần nó nhất (chấm xám trong vòng cam), đó là ngữ cảnh. Bấm lần 3: ngữ cảnh cộng câu hỏi thành prompt, LLM sinh câu trả lời, câu trả lời chạy về application từng chữ. Điều phải nhớ: chunk và câu hỏi đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau.</p>
+    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF đã duyệt cùng hồ sơ cây (slide 8); mỗi chunk khoảng 600 ký tự (slide 9); embedding model là bge-m3, vector 1024 chiều (slide 10); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 đoạn (slide 11); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 đoạn và câu hỏi (slide 12); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời (slide 13).</p>
+    <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>. Vị trí các chấm là minh hoạ.</p>
+    <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
   </aside>
 </section>
 
@@ -872,7 +1029,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Ý chính:</b> Tài liệu được cắt theo câu thành đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, nếu không dài quá 80 ký tự, được chép sang đầu đoạn sau. Ví dụ thật trên slide: đoạn 3 có câu "Do đó, … tốt nhất trong khoảng 27–30°C". Không có phần gối thì "Do đó" đứng trơ trọi, không biết "do" cái gì. Nhờ gối, đoạn 3 mang theo câu "nhiệt độ quá cao thì giá sợi nhiều, chất lượng kém".</p>
     <p><b>Bốn cách cắt:</b> theo kích thước cố định, đệ quy, theo nghĩa, theo cấu trúc. Dự án dùng hai cách. Tài liệu cắt kiểu đệ quy: tách theo dòng, rồi theo câu (dấu . ! ? ;), và câu nào dài quá 600 ký tự thì tách theo từ. Hồ sơ cây cắt theo cấu trúc: mỗi mục (tưới nước, thu hoạch…) là một phần riêng, mang nhãn tiếng Việt ở đầu; mục dài thì cắt tiếp bằng cùng bộ cắt tài liệu. Dự án không dùng cắt theo nghĩa. Độ dài tính theo ký tự, không phải token. Đoạn cuối mà phần mới ngắn hơn 1/3 cỡ đoạn thì gộp vào đoạn trước, và đoạn quá ngắn bị bỏ.</p>
     <p><b>Nguồn:</b> <code>src/rag/ingest.ts</code> (hồ sơ cây, nhãn mục), <code>src/config.ts</code> (<code>RAG_CHUNK_SIZE</code> 600, <code>RAG_CHUNK_OVERLAP</code> 80), bộ cắt <code>src/rag/textChunk.ts</code>. Hai đoạn trên slide là kết quả cắt thật tài liệu ĐH Cần Thơ trong <code>data/docs/bean-sprout.jsonl</code> (đoạn số 2 và 3, gối 79 ký tự). Gộp đoạn cuối (dưới 1/3) và bỏ đoạn ngắn: <code>chunkDocument</code> và <code>dropShortChunks</code> trong <code>src/rag/textChunk.ts</code>; ngưỡng bỏ mặc định của hàm là 40 ký tự, còn server chạy với <code>RAG_MIN_CHUNK_LEN</code> 60 trong <code>src/config.ts</code>.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao lại 600?" Đủ dài để chứa trọn một ý, đủ ngắn để mỗi đoạn chỉ nói một chuyện và số đoạn đưa vào đề (<code>RAG_TOP_K</code> 4) vừa đề bài.</p>
+    <p><b>Có thể bị hỏi:</b> "Sao lại 600?" Đủ dài để chứa trọn một ý, đủ ngắn để mỗi đoạn chỉ nói một chuyện và số đoạn đưa vào đề (<code>RAG_TOP_K</code> 4) vừa đề bài. "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ. Dự án đo độ dài đoạn bằng ký tự.</p>
   </aside>
 </section>
 
@@ -898,7 +1055,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <ul class="s09-side">
     <li><span class="mono">bge-m3</span> biến mỗi đoạn thành một dãy 1024 con số, tức một toạ độ.</li>
     <li>Đoạn cùng ý nằm gần nhau, dù dùng chữ khác nhau.</li>
-    <li>Câu hỏi cũng thành một chấm. Tìm là lấy các chấm gần nhất.</li>
+    <li>Câu hỏi qua cùng model đó thành một chấm. Tìm là lấy các chấm gần nhất.</li>
   </ul>
   <ul class="s09-store">
     <li><span class="mono">Cache</span> theo nội dung và tên model.</li>
@@ -912,7 +1069,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Làm sao máy biết đoạn nào liên quan? Nó vẽ một bản đồ ý nghĩa."</p>
     <p><b>Ý chính:</b> Model embedding bge-m3 biến mỗi đoạn thành một dãy 1024 con số, tức một toạ độ. Đoạn nói cùng một ý nằm gần nhau, kể cả khi dùng chữ khác nhau. Câu hỏi cũng được biến thành toạ độ, và tìm kiếm là lấy các đoạn nằm gần câu hỏi nhất. bge-m3 xử lý tiếng Việt tốt, nên câu hỏi tiếng Việt tìm đúng tài liệu tiếng Việt. Bước cuối của slide nói về việc lưu: vector được cache theo nội dung đoạn và tên model embedding, nên đổi model thì không dùng nhầm vector cũ; đoạn gần trùng (cosine lớn hơn 0,95 so với đoạn đã giữ) bị bỏ; kho giữ trong bộ nhớ, không có vector DB. Khi sửa hồ sơ hoặc thả thêm tài liệu vào <code>data/docs</code>, gọi nạp lại là xong, server vẫn chạy.</p>
     <p><b>Nguồn:</b> model embedding <code>text-embedding-bge-m3</code> (trường <code>embedModel</code> trong <code>data/eval</code>); bge-m3 cho vector 1024 chiều. Bản đồ là minh hoạ, vị trí các chấm không phải số đo. Cache: <code>src/rag/embedCache.ts</code> (khoá sha256 của nội dung, có tiền tố là tên model). Bỏ trùng: <code>src/rag/dedupe.ts</code> (ngưỡng mặc định 0,95, so cosine). Lưu: <code>src/rag/store.ts</code> (so cosine từng đoạn, sắp xếp theo điểm). Nạp lại không khởi động lại: <code>POST /api/setup/rag/rebuild</code> (<code>src/http/routes.setup.ts</code>). Kho giá đỗ có 30 đoạn khi dựng từ <code>data/docs/bean-sprout.jsonl</code> và hồ sơ cây (trường <code>storeSize</code> trong <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>).</p>
-    <p><b>Có thể bị hỏi:</b> "Toạ độ lưu ở đâu?" Trong bộ nhớ (RAM), so từng cái một. Kho vài trăm đoạn thì vẫn nhanh, không cần database riêng (<code>src/rag/store.ts</code>).</p>
+    <p><b>Có thể bị hỏi:</b> "Toạ độ lưu ở đâu?" Trong bộ nhớ (RAM), so từng cái một. Kho vài trăm đoạn thì vẫn nhanh, không cần database riêng (<code>src/rag/store.ts</code>). "Gần nhau đo bằng gì?" Cosine: coi mỗi toạ độ là một mũi tên từ gốc, góc giữa hai mũi tên càng nhỏ thì hai đoạn càng cùng nghĩa. "Sao không dùng model embedding qua API, như của OpenAI hay Google?" Dễ dùng, nhưng phải gửi tài liệu ra ngoài và cần mạng; dự án chưa đo so sánh hai cách. bge-m3 chạy trên máy cùng LM Studio, cùng lý do chọn model ngôn ngữ chạy trên máy; đổi lại phải tự lo máy chạy.</p>
   </aside>
 </section>
 
@@ -963,7 +1120,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <span class="illus-tag">minh hoạ</span>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Chỉ tìm theo nghĩa thì có lúc trượt những chữ hiếm, và tìm ra rồi còn phải chọn: đề bài chỉ có chỗ cho 4 đoạn."</p>
-    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 9, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
+    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 10, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
     <p><b>Nguồn:</b> điểm nghĩa (cosine) của 4 đoạn nước kẹo: <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, case <code>bs-kb-banned</code>. Thứ hạng BM25 tính lại bằng <code>src/rag/lexical.ts</code> trên đúng 30 đoạn của kho. Trộn RRF với k = 60, đoạn lọt top 4 từ khoá được miễn bước lọc điểm; truy vấn ghép <code>prevQuery</code> và nhóm 12 ứng viên cho MMR (<code>topK</code> × 3) nằm trong <code>src/rag/retrieve.ts</code>. Bên trái chỉ liệt kê 4 đoạn cuối cùng, không phải cả bảng xếp hạng theo nghĩa. Ngưỡng và trọng số: <code>src/config.ts</code> (<code>RAG_REL_MARGIN</code> 0,15, <code>RAG_TOP_K</code> 4, <code>RAG_MMR_LAMBDA</code> 0,7). Điểm của 8 thẻ trong phần chọn đoạn là minh hoạ, không phải số đo.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu, ví dụ hỏi "ủ" mà sách viết "ươm". Mỗi cách bù chỗ yếu của cách kia. "Sao lại 0,15?" Điểm của bge-m3 trên một kho chỉ nói về giá đỗ rất sát nhau, nên ngưỡng chỉ cắt phần đuôi khi có đoạn nổi hẳn lên; phần lớn câu hỏi vẫn giữ đủ 4 đoạn.</p>
   </aside>
@@ -991,7 +1148,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div class="s12-page"><div class="s12-num">22–24°C</div><div class="s12-hum">độ ẩm 95%</div></div>
     </div>
   </div>
-  <p class="s12-cap">Cả hai đoạn cùng được chép vào đề bài cho một câu hỏi (slide 10). Model không tự phân xử được.</p>
+  <p class="s12-cap">Cả hai đoạn cùng được chép vào đề bài cho một câu hỏi (slide 11). Model không tự phân xử được.</p>
   <div class="s12-flip">
     <div class="s12-face s12-front">
       <div>
@@ -1009,7 +1166,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s12-banner">Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Đây là slide quan trọng nhất của bài."</p>
-    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 10, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
+    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 11, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
     <p><b>Trả lời câu hỏi soạn sẵn đầu tiên của demo:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
     <p><b>Nguồn:</b> <code>src/domain/knowledge/bean-sprout.json</code> (<code>temperature_range</code>, <code>humidity_range</code>, trường <code>notes</code> ghi "BẢN NHÁP chờ duyệt" và nêu hai nguồn chưa thống nhất). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Câu chèn vào đề bài do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; slide lược phần cuối của câu, "giờ chiếu sáng/ngày 0-0 giờ", vì giá ươm trong tối; luật ưu tiên là luật 10 trong <code>src/llm/prompt.ts</code>. Thứ tự năm phần của đề bài: <code>src/llm/prompt.ts</code>; 7 ví dụ mẫu của giá đỗ: <code>src/domain/fewshot.ts</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất.</p>
@@ -1141,7 +1298,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="5">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một model 3B. Câu đầu chính là câu ở slide mở đầu."</p>
-    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 17 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
+    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 18 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
     <p><b>Khi demo hỏng:</b> một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …". Nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn; câu tưới dừng ở Có/Không. Lúc ghi MCP không chạy, nên trả lời "có" sẽ báo lỗi thiết bị.</p>
     <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra <code>.env</code> không đặt <code>DEFAULT_PLANT</code> sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct, bật Enable CORS ở Developer → Server. (3) Tuỳ chọn: bật MCP <code>http://localhost:8100/mcp</code> nếu muốn trả lời "có" cho lệnh tưới. (4) Mở <code>gia-do-deck.html</code>, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới ngay trước buổi nói, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
@@ -1163,7 +1320,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <span class="s18-cell old"><span class="s18-frac">6/6</span></span>
       <span class="s18-cell new"><span class="s18-frac">6/6</span></span></div>
     <div class="s18-row changed"><span class="s18-label">Sạch chữ lạ<small>không chữ Nga, chữ Trung</small></span>
-      <span class="s18-cell old none">chưa đo (slide 13)</span>
+      <span class="s18-cell old none">chưa đo (slide 14)</span>
       <span class="s18-cell new"><span class="s18-frac">12/12</span></span></div>
     <div class="s18-row"><span class="s18-label">Tìm đúng đoạn sách<small>câu có đánh dấu đoạn cần tìm</small></span>
       <span class="s18-cell old"><span class="s18-frac">7/7</span></span>
@@ -1173,10 +1330,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s18-caveat">Mỗi cột là một lần chạy trên ít câu, chấm theo tiêu chí hiện tại (theo tiêu chí cũ, vòng đầu ghi 5/6 và 5/7). Tiến bộ đo được thật là dòng chữ lạ.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Demo là vài câu. Còn đây là số đo: mỗi mẹo nãy giờ được giữ lại vì có số đo, không phải vì nghe hay."</p>
-    <p><b>Ý chính:</b> Bộ chấm bài có 12 câu hỏi giá đỗ, sau thêm 4 câu khó (vòng mới nhất: chọn đúng 4/4, trích đúng số liệu 1/1, sạch chữ lạ 4/4). Các thước đo: chọn đúng hành động (trả lời, đọc cảm biến hay điều khiển), đúng mức an toàn (lệnh điều khiển phải hỏi trước), trích đúng số liệu, sạch chữ lạ, tìm đúng đoạn sách. Chấm theo cùng tiêu chí hiện tại, vòng đầu 16/11 và vòng mới nhất 19/11 đều 12/12, 12/12, 6/6 và tìm đúng đoạn sách 7/7. Khác biệt đo được thật là chữ lạ: vòng đầu có chữ Nga, chữ Trung lọt ra (slide 13), lúc đó chưa có thước đo này; vòng mới nhất sạch 12/12. Lúc chạy vòng đầu, bộ chấm cũ ghi 5/6 và 5/7: câu thu hoạch trả lời "2,5 ngày ươm", đúng theo ĐH Cần Thơ, nhưng tiêu chí khi đó chỉ nhận "48"; hai câu tìm trúng một đoạn tài liệu khác với đoạn được đánh dấu. Tiêu chí được sửa ngay tối 16/11. Bài học đi kèm "đo, đừng đoán": chính thước đo cũng phải được kiểm.</p>
+    <p><b>Ý chính:</b> Bộ chấm bài có 12 câu hỏi giá đỗ, sau thêm 4 câu khó (vòng mới nhất: chọn đúng 4/4, trích đúng số liệu 1/1, sạch chữ lạ 4/4). Các thước đo: chọn đúng hành động (trả lời, đọc cảm biến hay điều khiển), đúng mức an toàn (lệnh điều khiển phải hỏi trước), trích đúng số liệu, sạch chữ lạ, tìm đúng đoạn sách. Chấm theo cùng tiêu chí hiện tại, vòng đầu 16/11 và vòng mới nhất 19/11 đều 12/12, 12/12, 6/6 và tìm đúng đoạn sách 7/7. Khác biệt đo được thật là chữ lạ: vòng đầu có chữ Nga, chữ Trung lọt ra (slide 14), lúc đó chưa có thước đo này; vòng mới nhất sạch 12/12. Lúc chạy vòng đầu, bộ chấm cũ ghi 5/6 và 5/7: câu thu hoạch trả lời "2,5 ngày ươm", đúng theo ĐH Cần Thơ, nhưng tiêu chí khi đó chỉ nhận "48"; hai câu tìm trúng một đoạn tài liệu khác với đoạn được đánh dấu. Tiêu chí được sửa ngay tối 16/11. Bài học đi kèm "đo, đừng đoán": chính thước đo cũng phải được kiểm.</p>
     <p><b>Khung:</b> Đây là cách quyết định model nhỏ đã đủ cho một việc chưa: đo trên bộ câu hỏi của chính việc đó; đạt thì đủ, không đạt thì mới tính đến model lớn hơn.</p>
     <p><b>Nguồn:</b> <code>data/eval/r0-bean-sprout-default-2026-11-16T13-34-06-975Z.json</code> và <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code> (<code>summary</code>, <code>summaryR1</code>); vòng đầu chấm lại theo tiêu chí hiện tại trong <code>src/eval/dataset.ts</code> (sửa ở commit <code>af6c85a</code>). Chạy bằng <code>npm run eval</code>, cần LM Studio.</p>
-    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 17 là những lỗi mà các thước đo này chưa bắt được.</p>
+    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 18 là những lỗi mà các thước đo này chưa bắt được.</p>
   </aside>
 </section>
 
@@ -1200,7 +1357,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Điểm cao không có nghĩa là hết sai. Đây là hai lỗi thật ở vòng mới nhất."</p>
     <p><b>Ý chính:</b> Một: hỏi mang giá ra chợ có cần che nắng, câu đầu đúng, nhưng model tự thêm "giữ 27–30°C và độ ẩm 60–65% trong suốt quá trình vận chuyển"; đó là điều kiện buồng ươm, chép từ đề bài sang chỗ không liên quan. Câu này vẫn được gắn dòng nguồn, vì nguồn tính theo đoạn chứ không theo từng ý. Hai: hỏi chiếu đèn, phần ánh sáng đúng, nhưng "tưới khoảng 30 phút mỗi 1–2 giờ" trộn hai quy trình. Các thước đo không bắt được, vì thước "trích đúng số liệu" chỉ kiểm câu trả lời có con số then chốt (như "48", "tối") hay không, không kiểm câu thừa.</p>
     <p><b>Nguồn:</b> <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, các case <code>r1-bs-sell-light</code>, <code>bs-kb-light</code>; đối chiếu <code>src/domain/knowledge/bean-sprout.json</code> (<code>watering</code>, <code>light_description</code>); tiêu chí chấm ở <code>src/eval/dataset.ts</code>. Cả hai lỗi đã có ở vòng 17/11, câu chữ gần như y hệt.</p>
-    <p><b>Nối với demo:</b> nếu câu chiếu đèn ở demo vừa rồi có "tưới 30 phút mỗi 1–2 giờ" thì chỉ ra: đó chính là lỗi thứ hai. Bản ghi ngày 20/11 không mắc lỗi này mà mắc lỗi khác: chép câu "thân gầy dài, nhiều rễ sợi…" của ví dụ mẫu số 6 (slide 13) vào một câu hỏi về ánh sáng.</p>
+    <p><b>Nối với demo:</b> nếu câu chiếu đèn ở demo vừa rồi có "tưới 30 phút mỗi 1–2 giờ" thì chỉ ra: đó chính là lỗi thứ hai. Bản ghi ngày 20/11 không mắc lỗi này mà mắc lỗi khác: chép câu "thân gầy dài, nhiều rễ sợi…" của ví dụ mẫu số 6 (slide 14) vào một câu hỏi về ánh sáng.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy sửa thế nào?" Thêm câu vào bộ chấm để đo được lỗi đó, thử sửa đề bài hoặc tài liệu, rồi đo lại. Không sửa mò.</p>
     <p><b>Ranh giới:</b> Hai lỗi này là loại câu model nhỏ hụt: chép điều kiện sang chỗ không liên quan, và trộn hai quy trình. Cùng vòng còn một lỗi ghi sai nguồn (case <code>bs-kb-harvest</code>: rễ 1–1,5 cm theo VAAS, model ghi 1–2 cm theo ĐH Cần Thơ). Chỉ khi gặp loại này nhiều mới cân nhắc model lớn hơn và đo lại. Một model lớn hơn chưa được đo ở đây, nên không khẳng định nó sẽ làm đúng.</p>
   </aside>
@@ -1639,8 +1796,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   Deck.register('s01-title', function (el, gsap) {
     var art = $(el, '.s01-art')
     var net = $(art, '.s01-net')
-    var NODES = [[96, 470], [430, 455], [70, 350], [452, 335], [130, 245], [400, 225], [92, 140], [440, 120], [190, 62], [360, 52]]
-    var EDGES = [[0, 2], [0, 3], [2, 4], [3, 1], [2, 5], [4, 6], [5, 3], [4, 7], [6, 8], [7, 5], [8, 9], [9, 7]]
+    var NODES = [[96, 470], [430, 455], [70, 350], [452, 335], [130, 245], [400, 225], [92, 140], [440, 120], [190, 62], [360, 52],
+      [262, 540], [250, 400], [268, 270], [246, 160]]
+    var EDGES = [[0, 2], [2, 4], [3, 1], [4, 6], [5, 3], [4, 7], [6, 8], [7, 5], [8, 9], [9, 7],
+      [10, 0], [10, 1], [10, 11], [11, 2], [11, 3], [11, 12], [12, 4], [12, 5], [12, 13], [13, 6], [13, 7], [13, 8], [13, 9]]
     var gEdges = svgEl('g', {}, net)
     var gLit = svgEl('g', {}, net)
     var gNodes = svgEl('g', {}, net)
@@ -1657,17 +1816,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     var tl = gsap.timeline()
     reveal(tl, $$(el, '.s01-text > *'), 0, { stagger: 0.12 })
     reveal(tl, $(el, '.s01-meta'), 0.4)
-    tl.fromTo($(art, '.s01-seed'), { autoAlpha: 0, scale: 0.4, transformOrigin: '50% 50%' },
-      { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 0.2)
-    draw(tl, $$(art, '.s01-stem-edge, .s01-stem'), { duration: 0.01 }, 0)
-    draw(tl, [$(art, '.s01-root')], { duration: 0.01 }, 0)
-    tl.fromTo($(art, '.s01-head'), { scale: 0, transformOrigin: '50% 90%' }, { scale: 0, duration: 0.01 }, 0)
+    reveal(tl, net, 0.2)
     tl.addLabel('step0')
-    draw(tl, [$(art, '.s01-root')], { duration: 0.8 }, 'step0')
-    draw(tl, $$(art, '.s01-stem-edge, .s01-stem'), { duration: 2.2 }, 'step0+=0.2')
-    tl.to($(art, '.s01-head'), { scale: 1, duration: 0.6, ease: 'back.out(2)' }, 'step0+=2.2')
-    tl.to(litNodes, { opacity: 1, duration: 0.35, stagger: 0.2 }, 'step0+=0.4')
-    tl.to(litEdges, { opacity: 0.6, duration: 0.35, stagger: 0.16 }, 'step0+=0.6')
+    tl.to(litNodes, { opacity: 1, duration: 0.35, stagger: 0.14 }, 'step0')
+    tl.to(litEdges, { opacity: 0.6, duration: 0.35, stagger: 0.09 }, 'step0+=0.2')
     tl.addLabel('step1')
     return tl
   })
@@ -1728,6 +1880,20 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     return tl
   })
 
+  Deck.register('s31-why-rag', function (el, gsap) {
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
+    reveal(tl, $$(el, '.s31-gaps li'), 0.3, { stagger: 0.18 })
+    tl.fromTo($$(el, '.s31-patch, .s31-line'), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo($(el, '.s31-patch'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step0')
+    tl.fromTo($$(el, '.s31-patch li'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 'step0+=0.3')
+    tl.addLabel('step1')
+    tl.fromTo($(el, '.s31-line'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1')
+    tl.addLabel('step2')
+    return tl
+  })
+
   Deck.register('s05-train-or-read', function (el, gsap) {
     var rows = $$(el, '.s25-row')
     var tl = gsap.timeline()
@@ -1764,17 +1930,24 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   })
   Deck.register('s22-pipeline', function (el, gsap) {
     var tl = gsap.timeline()
+    // querySelectorAll returns document order; each flow has to light up in the order the data moves.
+    var inFlowOrder = function (sels) { return sels.map(function (s) { return $(el, s) }) }
+    var prep = inFlowOrder(['.s22-kb', '.s22-w-chunking', '.s22-chunks', '.s22-w-chunk', '.s22-embed', '.s22-w-emb', '.s22-vdb'])
+    var ask = inFlowOrder(['.s22-user', '.s22-app', '.s22-w-query', '.s22-w-qemb', '.s22-hit'])
+    var answer = inFlowOrder(['.s22-w-prompt', '.s22-llm', '.s22-w-stream'])
     reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
-    var lanes = $$(el, '.s22-lane')
-    tl.fromTo($$(el, '.s22-lane, .s22-cap'), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    reveal(tl, $(el, '.s22-flow'), 0.25)
+    tl.fromTo($$(el, '.s22-flow .s22-step'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 0.45)
+    reveal(tl, $(el, '.s22-arch'), 1)
+    tl.fromTo(prep.concat(ask, answer), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.to(lanes[0], { autoAlpha: 1, duration: 0.2 }, 'step0')
-    tl.fromTo($$(lanes[0], '.s22-st'), { y: 12 }, { y: 0, duration: 0.35, stagger: 0.15 }, 'step0')
+    tl.to(prep, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 'step0')
     tl.addLabel('step1')
-    tl.to(lanes[1], { autoAlpha: 1, duration: 0.2 }, 'step1')
-    tl.fromTo($$(lanes[1], '.s22-st'), { y: 12 }, { y: 0, duration: 0.35, stagger: 0.15 }, 'step1')
-    tl.to($(el, '.s22-cap'), { autoAlpha: 1, duration: 0.3 }, '>')
+    tl.to(ask, { autoAlpha: 1, duration: 0.3, stagger: 0.18 }, 'step1')
+    tl.fromTo($(el, '.s22-ctx'), { scale: 0.4, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, 'step1+=0.72')
     tl.addLabel('step2')
+    tl.to(answer, { autoAlpha: 1, duration: 0.3, stagger: 0.2 }, 'step2')
+    tl.addLabel('step3')
     return tl
   })
 
