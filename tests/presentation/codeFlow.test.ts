@@ -20,7 +20,7 @@ describe('code-flow diagram', () => {
       ['memory/sessions.ts', 'append('], ['http/sse.ts', 'function writeSseEvent('],
       ['index.ts', 'app.listen('], ['setup/llmConfig.ts', 'function loadLlmConfig('], ['setup/probe.ts', 'function testLlmConnection('],
       ['setup/init.ts', 'function applyLlmConfig('], ['setup/init.ts', 'function runInitPipeline('], ['setup/init.ts', 'function rebuildRag('],
-      ['setup/init.ts', 'new Orchestrator('], ['setup/state.ts', 'setReady('], ['mcp/client.ts', 'listTools('], ['rag/buildStore.ts', 'function ingestAll('],
+      ['setup/impl.ts', 'new Orchestrator('], ['setup/state.ts', 'setReady('], ['mcp/client.ts', 'listTools('], ['rag/buildStore.ts', 'function ingestAll('],
       ['http/routes.setup.ts', "'/api/setup/connect'"], ['http/routes.setup.ts', "'/api/setup/rag/rebuild'"],
     ]
     for (const [file, name] of defined) expect([file, readFileSync(root(`src/${file}`), 'utf8').includes(name)]).toEqual([file, true])

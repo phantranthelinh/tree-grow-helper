@@ -15,12 +15,12 @@ import { bigramDocFreq, withReplyNotes } from '../agent/replyNotes'
 import { config } from '../config'
 import { getFewshot } from '../domain/fewshot'
 import { loadProfile } from '../domain/profiles'
-import { OpenAICompatEngine, type TokenLogprob } from '../llm'
+import type { TokenLogprob } from '../llm'
 import { assembleMessages, buildSystemPrompt, knowledgeLabel } from '../llm/prompt'
 import { KNOWN_TOOLS } from '../mcp/knownTools'
 import { classifyTool } from '../mcp/policy'
 import { ingestAll } from '../rag/buildStore'
-import { retrieve } from '../rag/retrieve'
+import { createEngine, createRetriever, describeImpl } from '../setup/impl'
 import { InMemoryVectorStore } from '../rag/store'
 import { loadLlmConfig } from '../setup/llmConfig'
 import { evalCasesFor, type EvalExpect } from './dataset'
@@ -65,7 +65,21 @@ async function main(): Promise<void> {
   const EVAL_CASES = evalCasesFor(profile.plant)
   const saved = loadLlmConfig(config.setup.configPath)
   const embedModel = saved?.embedModel ?? config.llmDefaults.embedModel
-  const llm = new OpenAICompatEngine({ ...config.llmDefaults, embedModel })
+  const llm = createEngine(config.impl.llm, { ...config.llmDefaults, embedModel })
+  const gatedRetriever = createRetriever(config.impl.rag, llm, {
+    topK: config.rag.topK,
+    minScore: config.rag.minScore,
+    relMargin: config.rag.relMargin,
+    mmrLambda: config.rag.mmrLambda,
+    hybrid: config.rag.hybrid,
+  })
+  const rawRetriever = createRetriever(config.impl.rag, llm, {
+    topK: config.rag.topK,
+    minScore: 0,
+    relMargin: 0,
+    mmrLambda: 1,
+    hybrid: config.rag.hybrid,
+  })
   const system = buildSystemPrompt({ profile, tools: KNOWN_TOOLS, fewshot: getFewshot(profile) })
   const store = config.rag.disabled
     ? new InMemoryVectorStore()
@@ -76,7 +90,7 @@ async function main(): Promise<void> {
 
   const dimNote = store.size() === 0 ? ' (RAG off/empty)' : store.uniformDims() ? '' : ' ⚠ MIXED DIMS'
   console.log(
-    `Eval: ${EVAL_CASES.length} cases | model=${config.llmDefaults.model} | embed=${embedModel} | plant=${profile.plant} | store=${store.size()} chunks${dimNote}\n`,
+    `Eval: ${EVAL_CASES.length} cases | model=${config.llmDefaults.model} | embed=${embedModel} | plant=${profile.plant} | impl=${describeImpl(config.impl)} | store=${store.size()} chunks${dimNote}\n`,
   )
 
   const results: CaseResult[] = []
@@ -84,11 +98,7 @@ async function main(): Promise<void> {
     const startedAt = Date.now()
     let recall: number | null = null
     let recallGated: number | null = null
-    const rag = await retrieve(store, llm, c.message, config.rag.topK, config.rag.minScore, {
-      relMargin: config.rag.relMargin,
-      mmrLambda: config.rag.mmrLambda,
-      hybrid: config.rag.hybrid,
-    })
+    const rag = await gatedRetriever.retrieve(store, c.message)
     const messages = assembleMessages({
       system,
       history: [],
@@ -98,7 +108,7 @@ async function main(): Promise<void> {
     })
     // Ungated pass (no thresholds, no MMR) so the score distribution is the raw
     // cosine signal RAG_MIN_SCORE / RAG_REL_MARGIN would be tuned against.
-    const raw = await retrieve(store, llm, c.message, config.rag.topK, 0, { hybrid: config.rag.hybrid })
+    const raw = await rawRetriever.retrieve(store, c.message)
     const top1 = raw.chunks.reduce((m, h) => Math.max(m, h.score), -Infinity)
     let retrievalNote = ''
     if (c.expectChunks && c.expectChunks.length > 0) {
@@ -218,6 +228,7 @@ Round-0 cases (${r0.length}):`)
     model: config.llmDefaults.model,
     embedModel,
     plant: profile.plant,
+    impl: config.impl,
     storeSize: store.size(),
     rag: {
       topK: config.rag.topK,

@@ -70,4 +70,11 @@ describe('HTTP API', () => {
     expect(res.json()).toMatchObject({ status: 'ok' })
     await app.close()
   })
+
+  it('GET /health reports the impl switches', async () => {
+    const app = makeApp(llm, mcp)
+    const res = await app.inject({ method: 'GET', url: '/health' })
+    expect(res.json().impl).toEqual({ llm: 'native', mcp: 'native', rag: 'native', agent: 'native' })
+    await app.close()
+  })
 })

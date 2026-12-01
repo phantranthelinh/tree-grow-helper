@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { config } from '../config'
 import type { AppState } from '../setup/state'
 import { ChatRequestSchema } from './dto'
 import { startHeartbeat, startSse, writeSseEvent } from './sse'
@@ -70,11 +71,26 @@ export function registerChatRoutes(app: FastifyInstance, state: AppState): void 
         tags: ['system'],
         summary: 'Health check',
         response: {
-          200: { type: 'object', properties: { status: { type: 'string' }, phase: { type: 'string' } } },
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'string' },
+              phase: { type: 'string' },
+              impl: {
+                type: 'object',
+                properties: {
+                  llm: { type: 'string' },
+                  mcp: { type: 'string' },
+                  rag: { type: 'string' },
+                  agent: { type: 'string' },
+                },
+              },
+            },
+          },
         },
       },
     },
-    async () => ({ status: 'ok', phase: state.phase }),
+    async () => ({ status: 'ok', phase: state.phase, impl: config.impl }),
   )
 
   app.post(

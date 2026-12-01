@@ -1,13 +1,15 @@
-import { Orchestrator } from '../agent/orchestrator'
-import type { Config } from '../config'
+import { config, type Config } from '../config'
+import type { OrchestratorDeps } from '../agent/types'
 import { getFewshot, hasPlantFewshot } from '../domain/fewshot'
 import { loadProfile } from '../domain/profiles'
-import { OpenAICompatEngine, type LlmEngine } from '../llm'
-import { PlantMcpClient, type McpGateway, type McpTool } from '../mcp/client'
+import type { LlmEngine } from '../llm'
+import type { McpGateway, McpTool } from '../mcp/client'
 import { KNOWN_TOOLS } from '../mcp/knownTools'
 import { SessionStore } from '../memory/sessions'
 import { ingestAll } from '../rag/buildStore'
+import { ragOptionsOf } from '../rag/retriever'
 import { InMemoryVectorStore } from '../rag/store'
+import { createAgent, createEngine, createMcp, createRetriever, describeImpl } from './impl'
 import type { LlmConfig } from './llmConfig'
 import { saveLlmConfig } from './llmConfig'
 import { loadMcpConfig, saveMcpConfig } from './mcpConfig'
@@ -26,13 +28,13 @@ export function defaultSetupDeps(): SetupDeps {
   return {
     probe: testLlmConnection,
     buildEngine: (cfg) =>
-      new OpenAICompatEngine({
+      createEngine(config.impl.llm, {
         baseURL: cfg.baseURL,
         apiKey: cfg.apiKey,
         model: cfg.model,
         embedModel: cfg.embedModel,
       }),
-    buildMcp: (url) => new PlantMcpClient(url),
+    buildMcp: (url) => createMcp(config.impl.mcp, url),
   }
 }
 
@@ -139,7 +141,7 @@ async function runInitPipeline(
       `[setup] chưa có ví dụ mẫu riêng cho cây "${profile.plant}" — dùng bộ trung tính (chỉ dạy định dạng). Thêm bộ riêng trong src/domain/fewshot.ts.`,
     )
   }
-  const orch = new Orchestrator({
+  const agentDeps: OrchestratorDeps = {
     llm,
     mcp,
     store,
@@ -156,9 +158,12 @@ async function runInitPipeline(
     decisionTemp: appCfg.llm.decisionTemp,
     replyTemp: appCfg.llm.replyTemp,
     decisionMaxTokens: appCfg.llm.decisionMaxTokens,
-  })
+  }
+  agentDeps.retriever = createRetriever(appCfg.impl.rag, llm, ragOptionsOf(agentDeps))
+  const orch = createAgent(appCfg.impl.agent, agentDeps)
 
   state.setReady(orch)
+  console.log(`[setup] impl ${describeImpl(appCfg.impl)}`)
   console.log(`[setup] sẵn sàng — provider=${cfg.provider} model=${cfg.model}`)
 }
 

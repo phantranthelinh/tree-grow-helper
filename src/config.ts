@@ -12,7 +12,34 @@ export function boolEnv(value: string | undefined, fallback: boolean): boolean {
   return fallback
 }
 
+export type Impl = 'native' | 'langchain'
+
+export interface ImplConfig {
+  llm: Impl
+  mcp: Impl
+  rag: Impl
+  agent: Impl
+}
+
+/** AI_IMPL sets all four layers; AI_IMPL_<LAYER> wins over it. Anything but native/langchain fails at startup. */
+export function parseImpl(env: NodeJS.ProcessEnv): ImplConfig {
+  const read = (name: string, fallback: Impl): Impl => {
+    const raw = env[name]
+    if (raw === undefined || raw === '') return fallback
+    if (raw === 'native' || raw === 'langchain') return raw
+    throw new Error(`${name}="${raw}" không hợp lệ — chỉ nhận "native" hoặc "langchain".`)
+  }
+  const all = read('AI_IMPL', 'native')
+  return {
+    llm: read('AI_IMPL_LLM', all),
+    mcp: read('AI_IMPL_MCP', all),
+    rag: read('AI_IMPL_RAG', all),
+    agent: read('AI_IMPL_AGENT', all),
+  }
+}
+
 export const config = {
+  impl: parseImpl(process.env),
   port: num(process.env.PORT, 8787),
   // Defaults used ONLY to prefill the setup form — never to auto-connect.
   llmDefaults: {

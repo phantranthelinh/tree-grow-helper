@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { boolEnv } from '../src/config'
+import { boolEnv, parseImpl } from '../src/config'
 
 describe('boolEnv', () => {
   it('reads "1"/"0" and falls back for anything else', () => {
@@ -55,5 +55,23 @@ describe('config.defaultPlant', () => {
     vi.stubEnv('DEFAULT_PLANT', 'strawberry')
     vi.resetModules()
     expect((await import('../src/config')).config.defaultPlant).toBe('strawberry')
+  })
+})
+
+describe('parseImpl', () => {
+  it('defaults every layer to native', () => {
+    expect(parseImpl({})).toEqual({ llm: 'native', mcp: 'native', rag: 'native', agent: 'native' })
+  })
+  it('AI_IMPL sets all layers and a layer variable overrides it', () => {
+    expect(parseImpl({ AI_IMPL: 'langchain', AI_IMPL_MCP: 'native' })).toEqual({
+      llm: 'langchain',
+      mcp: 'native',
+      rag: 'langchain',
+      agent: 'langchain',
+    })
+  })
+  it('rejects an unknown value and names the variable', () => {
+    expect(() => parseImpl({ AI_IMPL_RAG: 'lc' })).toThrow(/AI_IMPL_RAG.*lc/)
+    expect(() => parseImpl({ AI_IMPL: 'x' })).toThrow(/AI_IMPL.*x/)
   })
 })
