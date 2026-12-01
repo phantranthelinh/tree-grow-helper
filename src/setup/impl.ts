@@ -1,3 +1,4 @@
+import { GraphOrchestrator } from '../agent/graph'
 import { Orchestrator } from '../agent/orchestrator'
 import type { ChatAgent, OrchestratorDeps } from '../agent/types'
 import type { Impl, ImplConfig } from '../config'
@@ -9,8 +10,6 @@ import { LangChainRetriever } from '../rag/langchainRetriever'
 import { type KnowledgeRetriever, NativeRetriever, type RagOptions } from '../rag/retriever'
 
 /** The one place a layer's implementation is chosen; init and eval both come through here. */
-const notInstalled = (layer: string): Error => new Error(`AI_IMPL_${layer}=langchain chưa được cài đặt`)
-
 export function createEngine(impl: Impl, opts: EngineOptions): LlmEngine {
   if (impl === 'langchain') return new LangChainEngine(opts)
   return new OpenAICompatEngine(opts)
@@ -27,7 +26,7 @@ export function createRetriever(impl: Impl, llm: LlmEngine, opts: RagOptions): K
 }
 
 export function createAgent(impl: Impl, deps: OrchestratorDeps): ChatAgent {
-  if (impl === 'langchain') throw notInstalled('AGENT')
+  if (impl === 'langchain') return new GraphOrchestrator(deps)
   return new Orchestrator(deps)
 }
 

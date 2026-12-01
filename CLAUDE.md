@@ -234,6 +234,42 @@ ends with one more `token` frame carrying them (no `reset`), so streamed and buf
 Pre-stream failures (400/503) stay plain JSON; smoke-test streaming with
 `curl -N -X POST localhost:8787/chat/stream -H 'content-type: application/json' -d '{"userId":"u1","sessionId":"s1","message":"..."}'`.
 
+### LangChain implementations (branch `langchain`)
+
+Each of the four AI layers has a native and a LangChain implementation, chosen per layer by env
+(`AI_IMPL_LLM`, `AI_IMPL_MCP`, `AI_IMPL_RAG`, `AI_IMPL_AGENT`; `AI_IMPL` sets all four, a layer variable
+wins; values `native` (default) | `langchain`, anything else fails at startup). With nothing set the
+server behaves exactly like `main`. The choice is made only in [src/setup/impl.ts](src/setup/impl.ts)
+(`createEngine`/`createMcp`/`createRetriever`/`createAgent`), used by init and by `npm run eval`;
+`GET /health` and the startup log show the active combination. Design and rationale:
+[docs/superpowers/specs/2026-12-01-langchain-branch-design.md](docs/superpowers/specs/2026-12-01-langchain-branch-design.md);
+measurements: [docs/langchain-comparison.md](docs/langchain-comparison.md).
+
+| Layer | Native | LangChain |
+|---|---|---|
+| LLM | `OpenAICompatEngine` | [src/llm/langchain.ts](src/llm/langchain.ts) `LangChainEngine` (`ChatOpenAI`, `OpenAIEmbeddings`) |
+| MCP | `PlantMcpClient` | [src/mcp/langchain.ts](src/mcp/langchain.ts) `LangChainMcpGateway` (`MultiServerMCPClient`) |
+| RAG | `NativeRetriever` → `retrieve` | [src/rag/langchainRetriever.ts](src/rag/langchainRetriever.ts) `LangChainRetriever` (`MemoryVectorStore`, `EnsembleRetriever`, own BM25 retriever) |
+| Agent | `Orchestrator` | [src/agent/graph.ts](src/agent/graph.ts) `GraphOrchestrator` (LangGraph `StateGraph`) |
+
+- The agent seam is `ChatAgent` ([src/agent/types.ts](src/agent/types.ts)); retrieval is the
+  `KnowledgeRetriever` dependency ([src/rag/retriever.ts](src/rag/retriever.ts)). Rules both agents
+  must share (decision parsing, repair, foreign-script check, `emitRemainder`, MCP read calls) live in
+  [src/agent/shared.ts](src/agent/shared.ts) — change them there, never in one implementation.
+- `LangChainEngine` passes the raw `response_format` per call, never `withStructuredOutput`, so the
+  `MESSAGE_PATTERN` reaches LM Studio untouched; embeddings use `stripNewLines: false` and
+  `encodingFormat: 'float'` so query vectors match the embed cache.
+- `LangChainRetriever` deliberately lacks the native margin cut, BM25 rescue, previous-turn query
+  variant, MMR after RRF and trace — that gap is what the eval comparison measures. Its BM25 side wraps
+  `Bm25Index`: `@langchain/community` (home of `BM25Retriever`) is deprecated and its non-optional
+  `stagehand` peer needs `openai@^4`; forcing it with `legacy-peer-deps` makes npm drop `vite`.
+- `GraphOrchestrator` keeps pending actions and history in `SessionStore`, not in a LangGraph
+  checkpointer, and does not use `interrupt()`: a checkpointer would hold a second copy of session state
+  without the disk persistence, TTL and OpenAI-facade seeding `SessionStore` has. Stream events leave the
+  graph through `config.writer` (`streamMode: 'custom'`).
+- Tests run both implementations of each layer (`describe.each` over `native`/`langchain`).
+- LangChain packages are pinned exactly; never enable LangSmith tracing env vars.
+
 ## Testing conventions
 
 Tests run with **no external services** because the app is built around DI seams: `LlmEngine`,
