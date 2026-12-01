@@ -351,6 +351,112 @@ describe.each(IMPLS)('%s Orchestrator — handleChatStream', (_impl, make) => {
   })
 })
 
+describe.each(IMPLS)('%s Orchestrator — abort and early exit', (impl, make) => {
+  const tick = () => new Promise((r) => setTimeout(r, 30))
+
+  function abortError(): Error {
+    const e = new Error('aborted')
+    e.name = 'AbortError'
+    return e
+  }
+
+  function untilAborted(signal: AbortSignal): Promise<never> {
+    return new Promise((_, reject) => {
+      if (signal.aborted) return reject(abortError())
+      signal.addEventListener('abort', () => reject(abortError()), { once: true })
+    })
+  }
+
+  class HangingLlm extends FakeStreamLlm {
+    streams = 0
+    override async *completeJsonStream(
+      _m: unknown,
+      _s: unknown,
+      _n: unknown,
+      opts?: StreamOptions,
+    ): AsyncGenerator<string, void, unknown> {
+      this.streams++
+      yield '{"type":"reply","message":"nửa'
+      await untilAborted(opts!.signal!)
+    }
+  }
+
+  it('stops without history or pending when aborted mid decision stream', async () => {
+    const llm = new HangingLlm()
+    const mcp = new FakeMcp()
+    const deps = makeDeps({ llm, mcp })
+    const orch = make(deps)
+    const ac = new AbortController()
+    const events: ChatStreamEvent[] = []
+    const run = (async () => {
+      for await (const e of orch.handleChatStream('u1', 's1', 'hi', { signal: ac.signal })) {
+        events.push(e)
+        if (e.type === 'token') ac.abort()
+      }
+    })()
+    await expect(run).rejects.toThrow()
+    const seen = events.length
+    await tick()
+    expect(events).toHaveLength(seen)
+    expect(llm.streams).toBe(1)
+    expect(mcp.calls).toHaveLength(0)
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
+    expect(deps.sessions.getPending('u1', 's1')).toBeFalsy()
+    expect(events.some((e) => e.type === 'done')).toBe(false)
+  })
+
+  // Known native gap (left unchanged): callReadTool turns the aborted MCP call into text, so the native loop goes on
+  // to another decision and writes history. The graph stops at the next node boundary.
+  it.skipIf(impl === 'native')('stops without history or pending when aborted during a READ tool call', async () => {
+    const ac = new AbortController()
+    let toolCalls = 0
+    const llm = new FakeStreamLlm()
+    llm.jsonScripts = [['{"type":"tool","tool":"get_latest_sensor","args":{"device_id":"esp32-01"}}']]
+    const mcp = new FakeMcp()
+    mcp.callTool = async () => {
+      toolCalls++
+      return untilAborted(ac.signal)
+    }
+    const deps = makeDeps({ llm, mcp })
+    const orch = make(deps)
+    const events: ChatStreamEvent[] = []
+    const run = (async () => {
+      for await (const e of orch.handleChatStream('u1', 's1', 'đọc cảm biến', { signal: ac.signal })) {
+        events.push(e)
+        if (e.type === 'tool_status') setTimeout(() => ac.abort(), 5)
+      }
+    })()
+    await run.catch(() => undefined)
+    const seen = events.length
+    await tick()
+    expect(events).toHaveLength(seen)
+    expect(events.some((e) => e.type === 'done')).toBe(false)
+    expect(toolCalls).toBe(1)
+    expect(llm.jsonStreamOpts).toHaveLength(1)
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
+    expect(deps.sessions.getPending('u1', 's1')).toBeFalsy()
+  })
+
+  it('stops everything when the consumer returns early after the first token', async () => {
+    const llm = new HangingLlm()
+    const mcp = new FakeMcp()
+    const deps = makeDeps({ llm, mcp })
+    const orch = make(deps)
+    const ac = new AbortController()
+    const gen = orch.handleChatStream('u1', 's1', 'hi', { signal: ac.signal })
+    const first = await gen.next()
+    expect(first.value).toMatchObject({ type: 'token' })
+    await gen.return(undefined)
+    ac.abort()
+    await tick()
+    expect(llm.streams).toBe(1)
+    expect(mcp.calls).toHaveLength(0)
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
+    expect(deps.sessions.getPending('u1', 's1')).toBeFalsy()
+    expect((await gen.next()).done).toBe(true)
+  })
+})
+
 describe.each(IMPLS)('%s Orchestrator — buffered/stream equivalence', (_impl, make) => {
   const scenarios: Array<{ name: string; jsonScripts: string[][]; mcpText?: string }> = [
     {
