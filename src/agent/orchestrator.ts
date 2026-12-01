@@ -1,8 +1,8 @@
-import { type PlantProfile, plantDisplayName } from '../domain/profiles'
+import type { PlantProfile } from '../domain/profiles'
 import type { ChatMessage, LlmEngine } from '../llm'
 import { assembleMessages, buildSystemPrompt, knowledgeLabel } from '../llm/prompt'
 import { classifyTool, confirmsBeforeRead } from '../mcp/policy'
-import type { PendingAction, SessionStore } from '../memory/sessions'
+import type { SessionStore } from '../memory/sessions'
 import type { InMemoryVectorStore } from '../rag/store'
 import type { RetrievedChunk } from '../rag/retrieve'
 import { NativeRetriever, ragOptionsOf } from '../rag/retriever'
@@ -12,15 +12,17 @@ import {
   EXHAUSTED_FALLBACK,
   FALLBACK_REPLY,
   PROSE_ANSWER_INSTRUCTION,
-  READ_SUMMARY_FALLBACK,
+  anchorReadOffer,
   callReadTool,
   decideBuffered,
   decideStreaming,
   emitRemainder,
+  executeReadPendingEvents,
   hasForeignScript,
   isTruncatedReply,
   remember,
   replyTextOf,
+  runConfirmedAction,
   sanitizeToolArgs,
   toView,
 } from './shared'
@@ -78,7 +80,7 @@ export class Orchestrator implements ChatAgent {
       remember(this.deps.sessions, userId, sessionId, `[huỷ] ${pending.summary}`, reply)
       return { reply, pendingAction: null }
     }
-    const text = await this.runConfirmedAction(userId, sessionId, pending)
+    const text = await runConfirmedAction(this.deps, userId, sessionId, pending)
     remember(this.deps.sessions, userId, sessionId, `[xác nhận] ${pending.summary}`, text)
     return { reply: text, pendingAction: null }
   }
@@ -112,88 +114,6 @@ export class Orchestrator implements ChatAgent {
   }
 
   /**
-   * Run a confirmed pending action and return the Vietnamese reply. A control
-   * action executes the device command; a user-facing read runs the sensor tool
-   * then summarizes the result through one LLM turn.
-   */
-  private async runConfirmedAction(userId: string, sessionId: string, pending: PendingAction): Promise<string> {
-    if (pending.kind === 'read') {
-      return this.executeReadPending(userId, sessionId, pending)
-    }
-    const exec = await executeAction(this.deps.mcp, pending)
-    return exec.text
-  }
-
-  /** Anchor a user-facing sensor read as a pending offer and build the (Có/Không) prompt. */
-  private anchorReadOffer(
-    userId: string,
-    sessionId: string,
-    tool: string,
-    args: Record<string, unknown>,
-    message?: string,
-  ): { reply: string; view: PendingActionView } {
-    const pending = createPendingAction(tool, args, 'read')
-    this.deps.sessions.setPending(userId, sessionId, pending)
-    const lead = message ? `${message}\n\n` : ''
-    return { reply: `${lead}Bạn có muốn mình ${pending.summary} không? (Có/Không)`, view: toView(pending) }
-  }
-
-  /** Prompt for turning a raw sensor result into a Vietnamese answer (shared by both read paths). */
-  private buildReadSummaryMessages(
-    userId: string,
-    sessionId: string,
-    pending: PendingAction,
-    resultText: string,
-  ): ChatMessage[] {
-    const { sessions, profile, tools, fewshot } = this.deps
-    const system = buildSystemPrompt({ profile, tools, fewshot })
-    const history = sessions.getHistory(userId, sessionId)
-    return [
-      { role: 'system', content: system },
-      ...history,
-      {
-        role: 'user',
-        content: `[Kết quả ${pending.tool}]\n${resultText}\nHãy tóm tắt và trả lời người dùng bằng tiếng Việt, ngắn gọn, so với khoảng tối ưu của ${plantDisplayName(profile)} nếu phù hợp.`,
-      },
-    ]
-  }
-
-  /** Execute a confirmed sensor read and turn the raw result into a Vietnamese answer. */
-  private async executeReadPending(userId: string, sessionId: string, pending: PendingAction): Promise<string> {
-    const toolCall = await callReadTool(this.deps.mcp, pending.tool, pending.args)
-    if (toolCall.routeError) return toolCall.text
-    const messages = this.buildReadSummaryMessages(userId, sessionId, pending, toolCall.text)
-    const text = await this.deps.llm.complete(messages, { temperature: this.deps.replyTemp })
-    return text || READ_SUMMARY_FALLBACK
-  }
-
-  /** Streaming twin of executeReadPending: yields summary tokens, returns the final text. */
-  private async *executeReadPendingEvents(
-    userId: string,
-    sessionId: string,
-    pending: PendingAction,
-    signal?: AbortSignal,
-  ): AsyncGenerator<ChatStreamEvent, string, unknown> {
-    const toolCall = await callReadTool(this.deps.mcp, pending.tool, pending.args)
-    if (toolCall.routeError) {
-      // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
-      yield { type: 'token', text: toolCall.text }
-      return toolCall.text
-    }
-    const messages = this.buildReadSummaryMessages(userId, sessionId, pending, toolCall.text)
-    let text = ''
-    for await (const delta of this.deps.llm.completeStream(messages, { temperature: this.deps.replyTemp, signal })) {
-      text += delta
-      yield { type: 'token', text: delta }
-    }
-    if (!text) {
-      text = READ_SUMMARY_FALLBACK
-      yield { type: 'token', text }
-    }
-    return text
-  }
-
-  /**
    * One chat turn as an event stream — the single core behind both public
    * paths. Buffered mode keeps the original non-streaming LLM calls so
    * POST /chat behavior is unchanged at the provider level; only 'stream'
@@ -218,9 +138,9 @@ export class Orchestrator implements ChatAgent {
         let text: string
         if (mode === 'stream' && pending.kind === 'read') {
           yield { type: 'tool_status', tool: pending.tool, note: `Đang đọc cảm biến (${pending.tool})…` }
-          text = yield* this.executeReadPendingEvents(userId, sessionId, pending, signal)
+          text = yield* executeReadPendingEvents(this.deps, userId, sessionId, pending, signal)
         } else {
-          text = await this.runConfirmedAction(userId, sessionId, pending)
+          text = await runConfirmedAction(this.deps, userId, sessionId, pending)
           yield { type: 'token', text }
         }
         sessions.clearPending(userId, sessionId)
@@ -290,7 +210,7 @@ export class Orchestrator implements ChatAgent {
             decision.message && !isTruncatedReply(decision.message)
               ? this.withNotes(decision.message, step, question, ragChunks)
               : decision.message
-          const offer = this.anchorReadOffer(userId, sessionId, decision.tool, args, advice)
+          const offer = anchorReadOffer(sessions, userId, sessionId, decision.tool, args, advice)
           finalReply = offer.reply
           pendingView = offer.view
           // The streamed message is a prefix of the offer reply; the notes and the

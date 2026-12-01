@@ -5,6 +5,14 @@ import type { LlmEngine, StreamOptions } from '../src/llm'
 import type { McpGateway, McpToolResult } from '../src/mcp/client'
 import { SessionStore } from '../src/memory/sessions'
 import { InMemoryVectorStore } from '../src/rag/store'
+import { GraphOrchestrator } from '../src/agent/graph'
+import type { ChatAgent } from '../src/agent/types'
+
+// Every behaviour below must hold for both agent loops.
+const IMPLS: Array<[string, (deps: OrchestratorDeps) => ChatAgent]> = [
+  ['native', (deps) => new Orchestrator(deps)],
+  ['langchain', (deps) => new GraphOrchestrator(deps)],
+]
 
 const FALLBACK = 'Xin lỗi, mình chưa xử lý được yêu cầu. Bạn nói rõ hơn giúp mình nhé.'
 
@@ -112,17 +120,17 @@ function doneOf(events: ChatStreamEvent[]): Extract<ChatStreamEvent, { type: 'do
   return last
 }
 
-describe('Orchestrator — handleChatStream', () => {
+describe.each(IMPLS)('%s Orchestrator — handleChatStream', (_impl, make) => {
   let llm: FakeStreamLlm
   let mcp: FakeMcp
   let deps: OrchestratorDeps
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeStreamLlm()
     mcp = new FakeMcp()
     deps = makeDeps({ llm, mcp })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
   })
 
   it('streams a plain reply token-by-token and finishes with done', async () => {
@@ -337,13 +345,13 @@ describe('Orchestrator — handleChatStream', () => {
     }
     const aborting = new AbortingLlm()
     deps = makeDeps({ llm: aborting, mcp })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
     await expect(collect(orch.handleChatStream('u1', 's1', 'hi'))).rejects.toThrow('aborted')
     expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
   })
 })
 
-describe('Orchestrator — buffered/stream equivalence', () => {
+describe.each(IMPLS)('%s Orchestrator — buffered/stream equivalence', (_impl, make) => {
   const scenarios: Array<{ name: string; jsonScripts: string[][]; mcpText?: string }> = [
     {
       name: 'plain reply',
@@ -378,14 +386,14 @@ describe('Orchestrator — buffered/stream equivalence', () => {
 
       const mcpA = new FakeMcp()
       if (scenario.mcpText) mcpA.result = { text: scenario.mcpText, isError: false }
-      const streamOrch = new Orchestrator(makeDeps({ llm, mcp: mcpA }))
+      const streamOrch = make(makeDeps({ llm, mcp: mcpA }))
       const events = await collect(streamOrch.handleChatStream('u1', 's1', 'câu hỏi'))
       const streamed = doneOf(events)
 
       llm.rewind()
       const mcpB = new FakeMcp()
       if (scenario.mcpText) mcpB.result = { text: scenario.mcpText, isError: false }
-      const bufferedOrch = new Orchestrator(makeDeps({ llm, mcp: mcpB }))
+      const bufferedOrch = make(makeDeps({ llm, mcp: mcpB }))
       const buffered = await bufferedOrch.handleChat('u1', 's1', 'câu hỏi')
 
       expect(streamed.reply).toBe(buffered.reply)
@@ -398,7 +406,7 @@ describe('Orchestrator — buffered/stream equivalence', () => {
   }
 })
 
-describe('Orchestrator — handleChatStream reply notes and token cap', () => {
+describe.each(IMPLS)('%s Orchestrator — handleChatStream reply notes and token cap', (_impl, make) => {
   const URL = 'https://ngheandost.gov.vn/quy-trinh'
   const REPLY = 'Khi dâu ra hoa, bổ sung acid Boric vào dung dịch dinh dưỡng từ 0,7 - 0,9 ppm.'
   const QUESTION = 'Nên bón phân gì cho dâu khi cây ra hoa?'
@@ -418,7 +426,7 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
   it('streams the message, then sends the notes as one more token frame', async () => {
     const llm = new FakeStreamLlm()
     llm.jsonScripts = [['{"type":"reply","message":"Khi dâu ra hoa, bổ sung acid Boric ', 'vào dung dịch dinh dưỡng từ 0,7 - 0,9 ppm."}']]
-    const events = await collect(new Orchestrator(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
+    const events = await collect(make(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
     const frames = events.filter((e): e is Extract<ChatStreamEvent, { type: 'token' }> => e.type === 'token').map((e) => e.text)
     expect(frames.at(-1)).toBe('\n\nNguồn tham khảo: ngheandost.gov.vn.')
     expect(frames.slice(0, -1).join('')).toBe(REPLY)
@@ -437,7 +445,7 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
         'vào dung dịch dinh dưỡng từ 0,7 - 0,9 ppm.","tool":"get_latest_sensor","args":{"device_id":"esp32-01"}}',
       ],
     ]
-    const events = await collect(new Orchestrator(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
+    const events = await collect(make(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
     const frames = frameTexts(events)
     const last = frames.at(-1) ?? ''
     expect(frames.slice(0, -1).join('')).toBe(REPLY)
@@ -451,7 +459,7 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
     const llm = new FakeStreamLlm()
     llm.jsonScripts = [['{"type":"reply","message":"Các nguyên nhân gồm:"}']]
     llm.streamScripts = [[REPLY]]
-    const events = await collect(new Orchestrator(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
+    const events = await collect(make(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION))
     const reset = events.findIndex((e) => e.type === 'reset')
     expect(reset).toBeGreaterThan(-1)
     const after = frameTexts(events.slice(reset + 1))
@@ -462,9 +470,9 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
   it('gives the same noted reply through both paths', async () => {
     const llm = new FakeStreamLlm()
     llm.jsonScripts = [[JSON.stringify({ type: 'reply', message: REPLY })]]
-    const streamed = doneOf(await collect(new Orchestrator(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION)))
+    const streamed = doneOf(await collect(make(makeDeps({ llm, store: store() })).handleChatStream('u1', 's1', QUESTION)))
     llm.rewind()
-    const buffered = await new Orchestrator(makeDeps({ llm, store: store() })).handleChat('u1', 's1', QUESTION)
+    const buffered = await make(makeDeps({ llm, store: store() })).handleChat('u1', 's1', QUESTION)
     expect(streamed.reply).toBe(buffered.reply)
     expect(buffered.reply).toContain('Nguồn tham khảo: ngheandost.gov.vn.')
   })
@@ -472,7 +480,7 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
   it('passes the cap to every streamed decision attempt', async () => {
     const llm = new FakeStreamLlm()
     llm.jsonScripts = [['{"type":"reply","message":"nửa chừng'], ['{"type":"reply","message":"ok"}']]
-    await collect(new Orchestrator(makeDeps({ llm, decisionMaxTokens: 400 })).handleChatStream('u1', 's1', 'hi'))
+    await collect(make(makeDeps({ llm, decisionMaxTokens: 400 })).handleChatStream('u1', 's1', 'hi'))
     expect(llm.jsonStreamOpts.map((o) => o?.maxTokens)).toEqual([400, 400])
   })
 
@@ -480,7 +488,7 @@ describe('Orchestrator — handleChatStream reply notes and token cap', () => {
     const llm = new FakeStreamLlm()
     const capped = ['{"type":"reply","message":"Rệp hại dâu, nên luân phiên ', 'các hoạt chất để tránh kháng sinh;} <|im_start|> ', 'userório usuário não não']
     llm.jsonScripts = [capped, capped]
-    const events = await collect(new Orchestrator(makeDeps({ llm, decisionMaxTokens: 400 })).handleChatStream('u1', 's1', 'rệp?'))
+    const events = await collect(make(makeDeps({ llm, decisionMaxTokens: 400 })).handleChatStream('u1', 's1', 'rệp?'))
     expect(events.filter((e) => e.type === 'reset')).toHaveLength(2)
     const lastReset = events.map((e) => e.type).lastIndexOf('reset')
     expect(tokens(events.slice(lastReset + 1))).toBe(FALLBACK)

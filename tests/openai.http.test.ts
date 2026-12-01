@@ -8,6 +8,14 @@ import type { McpGateway, McpToolResult } from '../src/mcp/client'
 import { SessionStore } from '../src/memory/sessions'
 import { InMemoryVectorStore } from '../src/rag/store'
 import { AppState } from '../src/setup/state'
+import { GraphOrchestrator } from '../src/agent/graph'
+import type { ChatAgent, OrchestratorDeps } from '../src/agent/types'
+
+// The HTTP/SSE contract must hold for both agent loops.
+const IMPLS: Array<[string, (deps: OrchestratorDeps) => ChatAgent]> = [
+  ['native', (deps) => new Orchestrator(deps)],
+  ['langchain', (deps) => new GraphOrchestrator(deps)],
+]
 
 class FakeLlm implements LlmEngine {
   jsonQueue: string[] = []
@@ -42,8 +50,8 @@ class FakeMcp implements McpGateway {
   }
 }
 
-function makeApp(llm: FakeLlm, mcp: FakeMcp) {
-  const orch = new Orchestrator({
+function makeApp(llm: FakeLlm, mcp: FakeMcp, make: (deps: OrchestratorDeps) => ChatAgent) {
+  const orch = make({
     llm,
     mcp,
     store: new InMemoryVectorStore(),
@@ -56,7 +64,7 @@ function makeApp(llm: FakeLlm, mcp: FakeMcp) {
   return buildServer({ state: AppState.ready(orch), config })
 }
 
-describe('OpenAI-compatible API (buffered)', () => {
+describe.each(IMPLS)('%s OpenAI-compatible API (buffered)', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
   beforeEach(() => {
@@ -65,7 +73,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('GET /v1/models lists the synthetic model', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({ method: 'GET', url: '/v1/models' })
     expect(res.statusCode).toBe(200)
     expect(res.json().data[0].id).toBe('plant-assistant')
@@ -85,7 +93,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('returns 400 OpenAI-error on an invalid body', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({ method: 'POST', url: '/v1/chat/completions', payload: { model: 'm' } })
     expect(res.statusCode).toBe(400)
     expect(res.json().error.type).toBe('invalid_request_error')
@@ -93,7 +101,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('returns 400 when the last message is not a user message', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -105,7 +113,7 @@ describe('OpenAI-compatible API (buffered)', () => {
 
   it('returns a chat.completion for a plain reply, ignoring the caller system message', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"Chào bạn!"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -127,7 +135,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('control round-trip: turn 1 offers a tool_call, turn 2 (echo + "có") executes', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"d1","on":true}}']
     const turn1 = await app.inject({
       method: 'POST',
@@ -157,7 +165,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('read-offer round-trip: reply-carried sensor read → "có" runs and summarizes', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     mcp.result = { text: 'soil_moisture=70', isError: false }
     llm.jsonQueue = [
       '{"type":"reply","message":"Lá vàng có thể do úng nước.","tool":"get_latest_sensor","args":{"device_id":"d1"}}',
@@ -189,7 +197,7 @@ describe('OpenAI-compatible API (buffered)', () => {
 
   it('Orchestrator exposes its session store via a getter', () => {
     const sessions = new SessionStore()
-    const orch = new Orchestrator({
+    const orch = make({
       llm,
       mcp,
       store: new InMemoryVectorStore(),
@@ -203,7 +211,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 
   it('exposes X-Session-Id to browsers via CORS', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'GET',
       url: '/v1/models',
@@ -214,7 +222,7 @@ describe('OpenAI-compatible API (buffered)', () => {
   })
 })
 
-describe('OpenAI-compatible API (session memory)', () => {
+describe.each(IMPLS)('%s OpenAI-compatible API (session memory)', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
   beforeEach(() => {
@@ -223,7 +231,7 @@ describe('OpenAI-compatible API (session memory)', () => {
   })
 
   it('remembers earlier turns server-side across requests with the same session_id', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     llm.jsonQueue = [
       '{"type":"reply","message":"Dâu cần đất ẩm."}',
       '{"type":"reply","message":"Tưới 2 lần mỗi ngày."}',
@@ -247,7 +255,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('generates a session_id when none is given and returns it (header + body)', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"Chào!"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -262,7 +270,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('mints a distinct session_id per request when none is given', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"a"}', '{"type":"reply","message":"b"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const r1 = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -279,7 +287,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('echoes a caller-provided session_id in header + body', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"ok"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -292,7 +300,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('treats a blank session_id as absent and generates one', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"ok"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -306,7 +314,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('seeds a brand-new session from the caller thread (legacy full-history clients)', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"ok"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -329,7 +337,7 @@ describe('OpenAI-compatible API (session memory)', () => {
 
   it('ignores caller-supplied history once the session already has memory', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"đầu tiên"}', '{"type":"reply","message":"thứ hai"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     await app.inject({
       method: 'POST',
       url: '/v1/chat/completions',
@@ -357,7 +365,7 @@ describe('OpenAI-compatible API (session memory)', () => {
   })
 
   it('confirms a control action server-side: "có" on a later request executes it', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"d1","on":true}}']
     const turn1 = await app.inject({
       method: 'POST',

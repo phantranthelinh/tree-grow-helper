@@ -1,4 +1,6 @@
+import { plantDisplayName } from '../domain/profiles'
 import type { ChatMessage, LlmEngine } from '../llm'
+import { buildSystemPrompt } from '../llm/prompt'
 import { sanitizeArgs } from '../mcp/args'
 import type { McpGateway, McpTool } from '../mcp/client'
 import { describeMcpError, isRouteErrorText } from '../mcp/errors'
@@ -9,8 +11,9 @@ import {
   AgentDecisionSchema,
   type AgentDecision,
 } from './decision'
+import { createPendingAction, executeAction } from './confirmation'
 import { JsonStringFieldStreamer } from './streamParser'
-import type { ChatStreamEvent, PendingActionView } from './types'
+import type { ChatStreamEvent, OrchestratorDeps, PendingActionView } from './types'
 
 /** What a decision turn produced: the parsed decision plus the text already sent to the client. */
 export interface DecisionOutcome {
@@ -245,4 +248,96 @@ async function* streamDecisionAttempt(
     }
   }
   return { decision: parseDecision(scanner.raw()), emittedText }
+}
+
+/** Anchor a user-facing sensor read as a pending offer and build the (Có/Không) prompt. */
+export function anchorReadOffer(
+  sessions: SessionStore,
+  userId: string,
+  sessionId: string,
+  tool: string,
+  args: Record<string, unknown>,
+  message?: string,
+): { reply: string; view: PendingActionView } {
+  const pending = createPendingAction(tool, args, 'read')
+  sessions.setPending(userId, sessionId, pending)
+  const lead = message ? `${message}\n\n` : ''
+  return { reply: `${lead}Bạn có muốn mình ${pending.summary} không? (Có/Không)`, view: toView(pending) }
+}
+
+/** Prompt for turning a raw sensor result into a Vietnamese answer (shared by both read paths). */
+export function buildReadSummaryMessages(
+  deps: OrchestratorDeps,
+  userId: string,
+  sessionId: string,
+  pending: PendingAction,
+  resultText: string,
+): ChatMessage[] {
+  const { sessions, profile, tools, fewshot } = deps
+  const system = buildSystemPrompt({ profile, tools, fewshot })
+  const history = sessions.getHistory(userId, sessionId)
+  return [
+    { role: 'system', content: system },
+    ...history,
+    {
+      role: 'user',
+      content: `[Kết quả ${pending.tool}]\n${resultText}\nHãy tóm tắt và trả lời người dùng bằng tiếng Việt, ngắn gọn, so với khoảng tối ưu của ${plantDisplayName(profile)} nếu phù hợp.`,
+    },
+  ]
+}
+
+/** Execute a confirmed sensor read and turn the raw result into a Vietnamese answer. */
+export async function executeReadPending(
+  deps: OrchestratorDeps,
+  userId: string,
+  sessionId: string,
+  pending: PendingAction,
+): Promise<string> {
+  const toolCall = await callReadTool(deps.mcp, pending.tool, pending.args)
+  if (toolCall.routeError) return toolCall.text
+  const messages = buildReadSummaryMessages(deps, userId, sessionId, pending, toolCall.text)
+  const text = await deps.llm.complete(messages, { temperature: deps.replyTemp })
+  return text || READ_SUMMARY_FALLBACK
+}
+
+/** Streaming twin of executeReadPending: yields summary tokens, returns the final text. */
+export async function* executeReadPendingEvents(
+  deps: OrchestratorDeps,
+  userId: string,
+  sessionId: string,
+  pending: PendingAction,
+  signal?: AbortSignal,
+): AsyncGenerator<ChatStreamEvent, string, unknown> {
+  const toolCall = await callReadTool(deps.mcp, pending.tool, pending.args)
+  if (toolCall.routeError) {
+    // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
+    yield { type: 'token', text: toolCall.text }
+    return toolCall.text
+  }
+  const messages = buildReadSummaryMessages(deps, userId, sessionId, pending, toolCall.text)
+  let text = ''
+  for await (const delta of deps.llm.completeStream(messages, { temperature: deps.replyTemp, signal })) {
+    text += delta
+    yield { type: 'token', text: delta }
+  }
+  if (!text) {
+    text = READ_SUMMARY_FALLBACK
+    yield { type: 'token', text }
+  }
+  return text
+}
+
+/**
+ * Run a confirmed pending action and return the Vietnamese reply. A control action executes the device
+ * command; a user-facing read runs the sensor tool then summarizes the result through one LLM turn.
+ */
+export async function runConfirmedAction(
+  deps: OrchestratorDeps,
+  userId: string,
+  sessionId: string,
+  pending: PendingAction,
+): Promise<string> {
+  if (pending.kind === 'read') return executeReadPending(deps, userId, sessionId, pending)
+  const exec = await executeAction(deps.mcp, pending)
+  return exec.text
 }
