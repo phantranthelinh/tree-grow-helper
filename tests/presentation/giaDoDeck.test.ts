@@ -54,7 +54,7 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
-  ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 3, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 5],
+  ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 3, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 10],
 ]
 
 describe('gia-do deck shell', () => {
@@ -125,6 +125,7 @@ describe('gia-do deck shell', () => {
       's22-pipeline': [pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s10-hybrid')],
+      's19-demo': [pos('s12-profile'), pos('s20-still-wrong'), pos('s08-chunk'), pos('s10-hybrid'), pos('s12-profile')],
     })
   })
 
@@ -207,7 +208,6 @@ describe('gia-do deck shell', () => {
     expect(rec).toHaveProperty('left')
     expect(rec).toHaveProperty('right')
     expect(text('s19-demo')).toMatch(/RAG/)
-    expect(text('s19-demo')).toMatch(/hồ sơ/)
     expect(text('s19-demo')).toMatch(/ví dụ mẫu/)
   })
 
@@ -226,7 +226,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(20)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(25)
+    expect(total).toBe(30)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -272,7 +272,7 @@ describe('gia-do deck makes a general point', () => {
 describe('gia-do deck names only what it explains', () => {
   it('labels the full brain without guardrails, which no slide covers any more', () => {
     expect(html).not.toMatch(/[Ll]an can|rào chắn/)
-    expect(text('s19-demo')).toContain('RAG + hồ sơ cây + ví dụ mẫu')
+    expect(text('s19-demo')).toContain('Cùng LLM, có RAG + ví dụ mẫu')
   })
 })
 

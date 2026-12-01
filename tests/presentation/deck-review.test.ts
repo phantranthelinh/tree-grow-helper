@@ -20,6 +20,8 @@ describe('small review follow-ups', () => {
   it('s19 demo prep checks that .env does not override the plant', () => {
     expect(notes('s19-demo')).toContain('DEFAULT_PLANT')
     expect(notes('s19-demo')).toContain('.env')
+    for (const s of ['Ngâm đỗ xanh làm giá bao lâu', 'http://localhost:8787/lab', 'rag-lab-demo.html', '6-BAP là gì?', 'Live Server', 'Bấm P', 'Share → Window', 'bge-m3'])
+      expect(notes('s19-demo')).toContain(s)
   })
 
   it('the six-part bar keeps one line: small, no wrap, ellipsis', () => {
