@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ tay demo RAG Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a sticky table of contents beside one reading column; stacks to a single column on phones. */
+  :root {
+    --bg: #f6f8f3;
+    --card: #ffffff;
+    --fg: #1b2118;
+    --muted: #5b6556;
+    --line: #dce2d5;
+    --soft: #edf1e8;
+    --accent: #2e7a33;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3f0df;
+    --say: #1f5c8f;
+    --say-soft: #e4eef7;
+    --cut: #b93a26;
+    --ov: #fbe7a1;
+    --ov-ink: #5c4307;
+    --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11140f; --card: #181c15; --fg: #e3e8de; --muted: #9ba596; --line: #2a3125; --soft: #1e231a;
+      --accent: #6dbf72; --accent-ink: #0d140c; --accent-soft: #1d2a1b; --say: #8cc2ee; --say-soft: #162534;
+      --cut: #f08a78; --ov: #5a4812; --ov-ink: #fbe7a1; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11140f; --card: #181c15; --fg: #e3e8de; --muted: #9ba596; --line: #2a3125; --soft: #1e231a;
+    --accent: #6dbf72; --accent-ink: #0d140c; --accent-soft: #1d2a1b; --say: #8cc2ee; --say-soft: #162534;
+    --cut: #f08a78; --ov: #5a4812; --ov-ink: #fbe7a1; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 96px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+  @media (max-width: 880px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+  h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 1.4rem; font-weight: 700; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  code, .mono { font-family: var(--font-mono); font-size: .86em; }
+  code { background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: .92rem; }
+  nav.toc .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  nav.toc a { color: var(--fg); text-decoration: none; padding: 5px 10px; border-radius: 8px; border-left: 2px solid transparent; }
+  nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); border-left-color: var(--accent); outline: none; }
+  @media (max-width: 880px) {
+    nav.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    nav.toc .label { width: 100%; margin-bottom: 0; }
+    nav.toc a { border: 1px solid var(--line); background: var(--card); padding: 3px 10px; border-radius: 999px; font-size: .85rem; }
+  }
+
+  main { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+  header.top { display: flex; flex-direction: column; gap: 10px; }
+  header.top .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: .85rem; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+  .chip b { color: var(--fg); font-weight: 600; }
+  .lead { font-size: 1.08rem; max-width: 66ch; }
+
+  section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 20px; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .sec-head .tag { font-family: var(--font-mono); font-size: .78rem; color: var(--accent); font-weight: 500; }
+  .prose { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
+  ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .flow .node { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 150px; }
+  .flow .node b { font-size: .92rem; }
+  .flow .node span { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); overflow-wrap: anywhere; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 1.1rem; }
+  .flow .node.hl { border-color: var(--accent); background: var(--accent-soft); }
+
+  .say { background: var(--say-soft); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; max-width: 70ch; }
+  .say .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--say); font-weight: 700; }
+  .say p { font-style: italic; }
+
+  .script { list-style: none; margin: 0; padding: 0; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+  .script li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .script li::before { content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: .9rem; }
+  .script .do { font-weight: 600; }
+  .script .sayline { color: var(--say); font-style: italic; margin-top: 4px; }
+
+  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { background: var(--soft); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td.num, .num { font-variant-numeric: tabular-nums; }
+  td .loc { display: block; margin-top: 2px; }
+
+  .loc { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .step .name { font-weight: 700; color: var(--accent); }
+  .step .name small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
+  .step .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .formula { font-family: var(--font-mono); font-size: .82rem; background: var(--soft); border-radius: 6px; padding: 4px 8px; overflow-x: auto; white-space: nowrap; }
+  @media (max-width: 520px) { .step { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+  .demo-chunk { border: 1px solid var(--line); border-left: 3px solid var(--cut); border-radius: 8px; background: var(--card); padding: 8px 10px; font-size: .88rem; max-width: 70ch; }
+  .demo-chunk.ok { border-left-color: var(--line); }
+  mark.ov { background: var(--ov); color: var(--ov-ink); border-radius: 3px; padding: 0 2px; }
+  .cut { color: var(--cut); font-weight: 700; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; max-width: 76ch; }
+  details + details { margin-top: -6px; }
+  summary { cursor: pointer; font-weight: 600; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  details p { margin-top: 8px; }
+
+  .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .checklist li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
+  .checklist input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+  .checklist li.done .what { text-decoration: line-through; color: var(--muted); }
+  .checklist .what { font-weight: 600; }
+  .cmd { display: flex; align-items: center; gap: 8px; margin-top: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .cmd code { background: none; border: 0; padding: 0; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; }
+  .cmd button { font: inherit; font-size: .76rem; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 6px; padding: 2px 10px; cursor: pointer; flex: none; }
+  .cmd button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row-actions { display: flex; justify-content: flex-end; }
+  .row-actions button { font: inherit; font-size: .82rem; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+
+  footer { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Mục lục">
+    <span class="label">Mục lục</span>
+    <a href="#kich-ban">Kịch bản 5 bước</a>
+    <a href="#tong-quan">Bức tranh chung</a>
+    <a href="#chunking">1 · Chunking</a>
+    <a href="#retrieval">2 · Retrieval &amp; re-rank</a>
+    <a href="#rag">3 · Trước / sau RAG</a>
+    <a href="#chat">Chat thật</a>
+    <a href="#hoi-dap">Câu hỏi hay gặp</a>
+    <a href="#su-co">Khi demo hỏng</a>
+    <a href="#checklist">Checklist</a>
+  </nav>
+
+  <main>
+    <header class="top">
+      <h1>Sổ tay demo RAG Lab</h1>
+      <p class="lead">Đọc code theo đúng thứ tự bạn sẽ bấm trên <code>http://localhost:8787/lab</code>: mỗi phần trên trang ứng với file nào, chạy ra sao, và nên nói gì với người nghe.</p>
+      <div class="meta">
+        <span class="chip">cây <b>giá đỗ</b></span>
+        <span class="chip">LLM <b>qwen2.5-3b-instruct</b></span>
+        <span class="chip">embedding <b>bge-m3 · 1024 chiều</b></span>
+        <span class="chip">code tại <b>main @ 5ccf4e3</b></span>
+      </div>
+    </header>
+
+    <section id="kich-ban">
+      <div class="sec-head"><h2>Kịch bản 5 bước</h2><span class="tag">khoảng 5–7 phút</span></div>
+      <ol class="script">
+        <li><div><p class="do">Mở /lab, chỉ chấm xanh "LLM sẵn sàng" ở góc phải.</p><p class="sayline">"Trang này không mô phỏng gì: chunker, hàm retrieve và cách ghép prompt đều là code thật của server."</p></div></li>
+        <li><div><p class="do">Phần 1: A = Recursive, B = Fixed-size, chọn tab ctu.edu.vn. Chỉ các dấu ✂ bên B, phần vàng (overlap) ở chunk #4 bên A. Đổi B sang Semantic, chỉ "ngưỡng cosine".</p><p class="sayline">"Cùng một tài liệu, bốn cách cắt cho ra bốn bộ chunk khác nhau."</p></div></li>
+        <li><div><p class="do">Phần 2: bấm câu soạn sẵn "6-BAP là gì?". Đi dọc bảng từ trái sang: Dense, BM25, RRF, rồi cột Kết quả.</p><p class="sayline">"Dòng 'BM25 cứu': theo nghĩa thì chunk này kém, nhưng nó chứa đúng từ khoá nên vẫn được giữ."</p></div></li>
+        <li><div><p class="do">Tắt rồi bật lại Hybrid hoặc MMR. Bảng chạy lại ngay.</p><p class="sayline">"Mỗi bước re-rank đổi được kết quả, nên mới cần đo."</p></div></li>
+        <li><div><p class="do">Phần 3: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM. So ba cột, mở "Xem prompt gửi cho LLM".</p><p class="sayline">"RAG chỉ tốt bằng các chunk nó tìm được. Hệ thống thật còn có hồ sơ cây chốt con số."</p></div></li>
+      </ol>
+    </section>
+
+    <section id="tong-quan">
+      <div class="sec-head"><h2>Bức tranh chung</h2></div>
+      <div class="flow" role="img" aria-label="Trình duyệt gọi routes.lab.ts, rồi RagLab, rồi chunkers, retrieve và LLM engine; LLM engine gọi LM Studio">
+        <div class="node"><b>Trình duyệt</b><span>src/lab/page.ts</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node"><b>API /api/lab/*</b><span>src/http/routes.lab.ts</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node hl"><b>RagLab</b><span>src/lab/lab.ts</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node"><b>chunkers · retrieve · LLM engine</b><span>src/lab/chunkers.ts · src/rag/retrieve.ts</span></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="node"><b>LM Studio</b><span>localhost:1234</span></div>
+      </div>
+      <ul class="plain">
+        <li>Trang <code>/lab</code> là một file HTML có sẵn JS. Nó chỉ hiển thị; mọi phép tính chạy trên server.</li>
+        <li><code>RagLab</code> dùng lại LLM engine của server (<code>state.orchestrator.engine</code>, <span class="loc">lab.ts:405</span>). LM Studio phải đang chạy và <code>/setup</code> phải kết nối xong thì Search và Hỏi LLM mới chạy.</li>
+        <li>Lab không đụng tới chat thật: phần trace chỉ chạy khi lab yêu cầu, và vector mới ghi vào file cache riêng <code>data/cache/lab-embeddings.jsonl</code>.</li>
+      </ul>
+    </section>
+
+    <section id="chunking">
+      <div class="sec-head"><h2>1 · Chunking</h2><span class="tag">POST /api/lab/chunks</span></div>
+      <p class="prose">Đổi lựa chọn hoặc bấm <b>Chunk</b> thì gọi <code>RagLab.chunk</code> <span class="loc">lab.ts:195</span>. Hàm <code>chunkDoc</code> <span class="loc">lab.ts:280</span> chọn một trong bốn cách. Mặc định: chunk size 600 ký tự, overlap 80, bỏ chunk ngắn hơn 60 ký tự.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Cách</th><th>Làm gì</th><th>Điểm để nói</th><th class="num">Số chunk (3 tài liệu)</th></tr></thead>
+          <tbody>
+            <tr><td><b>Fixed-size</b><span class="loc">chunkers.ts:18</span></td><td>Cắt đúng mỗi N ký tự; chunk sau lùi lại <code>overlap</code> ký tự.</td><td>Gần như chunk nào cũng bị ✂ giữa câu.</td><td class="num">21</td></tr>
+            <tr><td><b>Recursive</b><span class="loc">textChunk.ts:71</span></td><td>Dòng → câu (<code>. ! ? ;</code>, <span class="loc">textChunk.ts:30</span>) → gom câu tới gần 600 ký tự; câu dài hơn 600 thì tách theo từ.</td><td>Production đang dùng cách này cho tài liệu.</td><td class="num">19</td></tr>
+            <tr><td><b>Structure</b><span class="loc">chunkers.ts:44</span></td><td>Mỗi đoạn văn một chunk; heading ngắn ("2.1.1 …") gộp vào đoạn sau; đoạn dài cắt tiếp kiểu recursive.</td><td>Hồ sơ cây cũng được chunking theo kiểu này.</td><td class="num">32</td></tr>
+            <tr><td><b>Semantic</b><span class="loc">chunkers.ts:89</span></td><td>Embedding từng câu bằng bge-m3; cắt ở 20% chỗ hai câu liền nhau giống nhau ít nhất, và khi chunk vượt 600 ký tự.</td><td>Cách duy nhất cần gọi LLM ngay từ bước chunking.</td><td class="num">26</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h3>Overlap của recursive</h3>
+        <p>Chunk sau chép lại <b>cả câu</b> cuối của chunk trước, nhưng chỉ khi câu đó dài tối đa 80 ký tự (<code>overlapTail</code>, <span class="loc">textChunk.ts:17</span>). Tài liệu khoa học nhiều câu dài, nên có chunk có overlap (chunk #4 của ctu.edu.vn: 79 ký tự) và có chunk không.</p>
+        <div class="demo-chunk ok"><mark class="ov">Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém.</mark> Do đó, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. …</div>
+        <p class="muted">Nhờ phần vàng, chữ "Do đó" vẫn biết đang nói về điều gì.</p>
+        <h3>Dấu ✂ và phần tô vàng trên trang</h3>
+        <p><code>annotateChunks</code> <span class="loc">chunkers.ts:140</span> tìm đoạn đầu chunk trùng với đoạn cuối chunk trước (tô vàng). Chunk bắt đầu bằng chữ thường hoặc kết thúc không có dấu câu bị đánh dấu "cắt giữa câu".</p>
+        <div class="demo-chunk"><span class="cut">✂</span>u, chất lượng kém. Do đó, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. Khi nhiệt độ cao, các mầm phát triển nhanh hơn nhưng mầm đậu xanh sẽ<span class="cut">✂</span></div>
+        <p class="muted">Ví dụ một chunk fixed-size: bắt đầu giữa chữ "kém", kết thúc giữa câu.</p>
+      </div>
+      <div class="say"><span class="k">Nên nói</span><p>"Model không đọc nguyên cuốn sách mà đọc từng mảnh. Cắt sai chỗ thì mảnh đó mất nghĩa, và retrieval sẽ tìm sai."</p></div>
+    </section>
+
+    <section id="retrieval">
+      <div class="sec-head"><h2>2 · Retrieval &amp; re-rank</h2><span class="tag">POST /api/lab/search</span></div>
+      <div class="prose">
+        <p>Bấm <b>Search</b> thì gọi <code>RagLab.search</code> <span class="loc">lab.ts:214</span>.</p>
+        <p><b>Chuẩn bị:</b> mỗi cấu hình chunking có một vector store riêng (<code>corpus</code> <span class="loc">lab.ts:309</span>, <code>buildCorpus</code> <span class="loc">lab.ts:334</span>), gồm chunk tài liệu, hồ sơ cây và bệnh như production. Vector được cache theo nội dung nên mở lại cùng cấu hình gần như tức thì. Lab giữ 8 store dùng gần nhất.</p>
+        <p><b>Sau đó gọi hàm <code>retrieve</code> thật của production</b> <span class="loc">retrieve.ts:135</span>. Mỗi bước ứng với một cột của bảng:</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="name">Dense<small>retrieve.ts:147</small></div><div class="body"><p>Embedding câu hỏi, tính cosine với <b>mọi</b> chunk. Vector store chỉ là một mảng trong RAM, so từng chunk một.</p><p class="muted">Cột: Dense (điểm, hạng)</p></div></div>
+        <div class="step"><div class="name">BM25<small>retrieve.ts:176</small></div><div class="body"><p>Chấm theo từ khoá khớp. Mạnh với thuật ngữ chính xác: "6-BAP", "EC", "pH".</p><p class="muted">Cột: BM25 (điểm, hạng) · tắt bằng công tắc Hybrid</p></div></div>
+        <div class="step"><div class="name">RRF<small>retrieve.ts:189</small></div><div class="body"><p>Gộp hai bảng xếp hạng thành một.</p><p class="formula">điểm = 1/(60 + hạng dense) + 1/(60 + hạng BM25)</p><p class="muted">Cột: RRF (hạng sau khi gộp)</p></div></div>
+        <div class="step"><div class="name">Margin<small>retrieve.ts:205</small></div><div class="body"><p>Bỏ chunk có dense kém top-1 hơn 0.15, <b>trừ khi</b> BM25 xếp nó trong top-4.</p><p class="muted">Kết quả: "✗ margin" · "BM25 cứu"</p></div></div>
+        <div class="step"><div class="name">MMR<small>retrieve.ts:109</small></div><div class="body"><p>Trong 12 chunk đầu (top-K × 3), chọn từng chunk một: vừa sát câu hỏi, vừa không trùng ý chunk đã chọn.</p><p class="formula">giá trị = 0.7 × độ liên quan − 0.3 × độ giống chunk đã chọn</p><p class="muted">Kết quả: "✓ chọn #n" · "✗ MMR · trùng ý X (0.83)" · tắt bằng công tắc MMR</p></div></div>
+      </div>
+      <div class="prose">
+        <p>Cột Kết quả ghi được chunk nào trùng ý vì có <code>onTrace</code> <span class="loc">retrieve.ts:215</span>: phần này chỉ chạy khi lab yêu cầu, production không gọi. Bốn chunk được chọn đi qua <code>formatContextText</code> <span class="loc">retrieve.ts:82</span> thành khối <code>[nhãn · nguồn] nội dung</code> cho prompt.</p>
+        <h3>Câu nên demo: "6-BAP là gì?"</h3>
+        <p>Một câu hiện đủ mọi bước. Lần chạy thử (Recursive, đủ hồ sơ cây và bệnh): top-1 dense chỉ 0.414, vài chunk bị margin loại, vài chunk bị MMR bỏ vì trùng ý, và chunk "hồ sơ cây · thu hoạch" được chọn nhờ BM25.</p>
+      </div>
+      <div class="say"><span class="k">Nên nói</span><p>"Với tài liệu cùng một chủ đề, điểm cosine của bge-m3 nằm sát nhau, khoảng 0.62–0.70. Chỉ dùng dense thì chưa đủ, nên mới thêm BM25 và MMR."</p></div>
+    </section>
+
+    <section id="rag">
+      <div class="sec-head"><h2>3 · Trước / sau RAG</h2><span class="tag">POST /api/lab/answer · SSE</span></div>
+      <ul class="plain">
+        <li>Bấm <b>Hỏi LLM</b>: trang chạy lại Search trước, rồi lần lượt gọi từng cột qua <code>RagLab.answer</code> <span class="loc">lab.ts:242</span>.</li>
+        <li>Mọi cột dùng chung một system prompt (<code>labSystemPrompt</code> <span class="loc">lab.ts:138</span>). Cột có RAG thêm khối <code>[Tri thức tham khảo về cây giá đỗ]</code> bằng <code>assembleMessages</code> <span class="loc">prompt.ts:93</span> của production.</li>
+        <li><code>normalizeHourUnits</code> <span class="loc">prompt.ts:88</span> đổi "4 h" thành "4 giờ", vì gặp chữ "h" model 3B hay trả lời lẫn sang tiếng Nga hoặc tiếng Trung.</li>
+        <li>Gọi <code>completeStream</code> với temperature 0.1, tối đa 400 token. Server trả về các frame <code>prompt</code> → <code>token</code>… → <code>done</code> qua <code>startSse</code> <span class="loc">sse.ts:36</span>. Nút "Xem prompt gửi cho LLM" hiện đúng frame <code>prompt</code>.</li>
+      </ul>
+      <h3>Kết quả thật với "Ủ giá đỗ cần nhiệt độ bao nhiêu?"</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Cột</th><th>Câu trả lời</th><th>Vì sao</th></tr></thead>
+          <tbody>
+            <tr><td><b>Không RAG</b></td><td class="num">25–30°C (có lần 20–30°C)</td><td>Model tự đoán, con số chung chung.</td></tr>
+            <tr><td><b>RAG · Recursive</b></td><td>"ngâm 35°C, 4 giờ"</td><td>Lấy chunk về nhiệt độ ngâm hạt, lạc sang bước khác.</td></tr>
+            <tr><td><b>RAG · Semantic</b></td><td class="num">22–24°C</td><td>Lấy câu "22–24°C trong 3–5 ngày" của vaas.vn.</td></tr>
+            <tr><td><b>RAG · Fixed-size</b></td><td class="num">30–35°C</td><td>Chunk bị cắt nửa câu, model ghép nhầm hai con số.</td></tr>
+            <tr><td><b>Chat thật</b></td><td class="num">27–30°C</td><td>Hồ sơ cây và dòng ghi chú của server chốt con số.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted prose">Temperature 0.1 nên câu trả lời khá ổn định, nhưng vẫn có thể lệch một chút giữa các lần chạy.</p>
+      <div class="say"><span class="k">Nên nói</span><p>"RAG chỉ tốt bằng các chunk nó tìm được." Kéo lên bảng ở phần 2, chỉ chunk chứa "27–30°C" bị MMR bỏ. Rồi nối sang slide "hồ sơ cây chốt số": chat thật còn có khoảng tối ưu từ hồ sơ cây, few-shot và dòng "Khoảng tối ưu chung…" do server thêm (<span class="loc">src/agent/replyNotes.ts</span>).</p></div>
+    </section>
+
+    <section id="chat">
+      <div class="sec-head"><h2>Chat thật (slide demo trong deck)</h2><span class="tag">POST /chat/stream</span></div>
+      <p class="prose"><code>Orchestrator.chatEvents</code> <span class="loc">orchestrator.ts:332</span> chạy theo thứ tự:</p>
+      <ol class="script">
+        <li><div><p class="do">Lệnh đang chờ xác nhận <span class="loc">:342</span></p><p>"có" thì chạy, "không" thì huỷ, câu khác thì coi là yêu cầu mới.</p></div></li>
+        <li><div><p class="do">Retrieval <span class="loc">:378</span></p><p>Đúng hàm <code>retrieve</code> ở phần 2.</p></div></li>
+        <li><div><p class="do">Ghép prompt đầy đủ <span class="loc">:389</span></p><p>Luật, khoảng tối ưu của hồ sơ cây, danh sách tool, few-shot, 4 chunk và câu hỏi.</p></div></li>
+        <li><div><p class="do">Vòng quyết định, tối đa 3 bước <span class="loc">:402</span></p><p>Mỗi bước model trả về một JSON: <code>reply</code> hoặc <code>tool</code>. Tool đọc dữ liệu chạy ngay <span class="loc">:482</span>; tool điều khiển chỉ tạo lệnh chờ và hỏi "Có/Không" <span class="loc">:466</span>.</p></div></li>
+      </ol>
+      <div class="prose">
+        <h3>Lỗi body rỗng vừa sửa</h3>
+        <p>Trước đây route lắng nghe <code>close</code> của <b>request</b>. Từ Node 18, sự kiện này bắn ngay sau khi đọc xong body, nên lời gọi LLM bị huỷ trước chữ đầu tiên và người gọi nhận body rỗng. <code>startSse</code> <span class="loc">sse.ts:36</span> giờ lắng nghe <code>close</code> của <b>response</b> và giữ lại header CORS. Vì vậy cột phải của slide demo giờ stream từng chữ, không còn hiện "Server trả cả câu một lần".</p>
+      </div>
+    </section>
+
+    <section id="hoi-dap">
+      <div class="sec-head"><h2>Câu hỏi hay gặp</h2></div>
+      <details><summary>Sao không dùng LangChain?</summary><p>Model 3B cần kiểm soát prompt rất chặt: thứ tự field trong JSON, grammar <code>pattern</code> chặn chữ Nga và chữ Trung, bước sinh lại câu trả lời. Tool calling của LangChain thay định dạng đó nên các quy tắc đã đo sẽ mất. Những phần LangChain làm hộ (gọi LLM, MCP, vector store) ở đây đã rất nhỏ.</p></details>
+      <details><summary>Vector database ở đâu?</summary><p>Chỉ là một mảng trong RAM (<span class="loc">src/rag/store.ts</span>). Vài chục tới vài trăm chunk thì so từng cái vẫn nhanh; kho rất lớn mới cần vector database riêng.</p></details>
+      <details><summary>Có model re-rank không?</summary><p>Không. Re-rank ở đây là RRF, margin và MMR. Model re-rank (bge-reranker) thì LM Studio không chạy được, phải dựng thêm một server riêng.</p></details>
+      <details><summary>Sao chunk size tính bằng ký tự, không phải token?</summary><p>Đơn giản và dễ kiểm tra bằng mắt; cấu hình qua <code>RAG_CHUNK_SIZE</code>. Trên trang có thể đổi số này ngay và xem số chunk thay đổi.</p></details>
+      <details><summary>Có RAG rồi sao vẫn trả lời sai?</summary><p>Retrieval có thể chọn sai chunk (phần 3 cho thấy điều đó). Vì vậy hệ thống thật thêm khoảng tối ưu từ hồ sơ cây vào prompt, và server tự ghi thêm dòng "Khoảng tối ưu chung…" khi câu hỏi hỏi về khoảng.</p></details>
+      <details><summary>Đổi embedding model thì sao?</summary><p>Phải embedding lại cả kho. Cache vector ghi kèm tên model, nên không dùng nhầm vector cũ (<span class="loc">src/rag/embedCache.ts</span>).</p></details>
+      <details><summary>Dữ liệu lấy từ đâu?</summary><p>Ba tài liệu PDF đã duyệt (vaas.vn, ctu.edu.vn, ninhbinh.gov.vn) cùng hồ sơ cây. Luồng nạp: scrape vào <code>data/staging</code>, người duyệt, rồi mới chép sang <code>data/docs</code>.</p></details>
+      <details><summary>Lab có làm chat thật chậm hay sai đi không?</summary><p>Không. <code>onTrace</code> chỉ chạy khi lab truyền vào, và lab ghi vector vào file cache riêng. Production vẫn dùng đúng code và cache cũ.</p></details>
+    </section>
+
+    <section id="su-co">
+      <div class="sec-head"><h2>Khi demo hỏng</h2></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Thấy gì</th><th>Nghĩa là</th><th>Làm gì</th></tr></thead>
+          <tbody>
+            <tr><td>Chấm đỏ "Chưa kết nối LLM"</td><td>Server chưa kết nối LM Studio.</td><td>Bật LM Studio, mở <code>/setup</code> bấm kết nối. Trong lúc chờ vẫn demo được chunking fixed-size, recursive, structure.</td></tr>
+            <tr><td>"Chưa cấu hình LLM — mở /setup trước."</td><td>Lỗi 503 từ Search hoặc Hỏi LLM.</td><td>Như trên.</td></tr>
+            <tr><td>"Gọi LLM thất bại: …"</td><td>LM Studio trả lỗi, thường do model chưa nạp.</td><td>Chạy lại lệnh <code>lms load</code> ở Checklist.</td></tr>
+            <tr><td>Cột trả lời đứng ở "Đang chờ LLM…" lâu</td><td>Model đang nạp lần đầu.</td><td>Đợi khoảng 10–20 giây; lần sau sẽ nhanh (1–2 giây).</td></tr>
+            <tr><td>Bảng mờ, có dòng "Cấu hình đã đổi"</td><td>Đã đổi cách chunking sau lần Search trước.</td><td>Bấm Search lại.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="checklist">
+      <div class="sec-head"><h2>Checklist trước giờ demo</h2><span class="tag">đánh dấu được, lưu trên trình duyệt này</span></div>
+      <ul class="checklist" id="checklist">
+        <li><input type="checkbox" id="ck-lms" aria-labelledby="ck-lms-t"><div><p class="what" id="ck-lms-t">Bật LM Studio và nạp hai model</p>
+          <div class="cmd"><code>lms server start</code><button type="button" data-copy>Chép</button></div>
+          <div class="cmd"><code>lms load qwen2.5-3b-instruct --context-length 8192 -y</code><button type="button" data-copy>Chép</button></div>
+          <div class="cmd"><code>lms load text-embedding-bge-m3 -y</code><button type="button" data-copy>Chép</button></div>
+          <p class="muted">Nếu <code>lms</code> báo timeout trong terminal của VS Code, chạy trước: <code>Remove-Item Env:ELECTRON_RUN_AS_NODE</code></p></div></li>
+        <li><input type="checkbox" id="ck-start" aria-labelledby="ck-start-t"><div><p class="what" id="ck-start-t">Chạy server trong d:\workspace\ai-server</p>
+          <div class="cmd"><code>npm start</code><button type="button" data-copy>Chép</button></div>
+          <p class="muted">Đợi <code>/setup</code> báo ready. MCP báo "failed" thì không sao, lab không cần MCP.</p></div></li>
+        <li><input type="checkbox" id="ck-open" aria-labelledby="ck-open-t"><div><p class="what" id="ck-open-t">Mở trang lab, thấy chấm xanh "LLM sẵn sàng"</p>
+          <div class="cmd"><code>http://localhost:8787/lab</code><button type="button" data-copy>Chép</button></div></div></li>
+        <li><input type="checkbox" id="ck-warm" aria-labelledby="ck-warm-t"><div><p class="what" id="ck-warm-t">Chạy thử một lượt để làm nóng model và cache (khoảng 30 giây)</p>
+          <p class="muted">Chọn B = Semantic, bấm "6-BAP là gì?", rồi bấm Hỏi LLM.</p></div></li>
+        <li><input type="checkbox" id="ck-curl" aria-labelledby="ck-curl-t"><div><p class="what" id="ck-curl-t">Không test API bằng curl trên Windows</p>
+          <p class="muted">curl làm hỏng chữ tiếng Việt trong <code>-d</code>. Dùng trình duyệt, Postman hoặc <code>fetch</code> của Node.</p></div></li>
+        <li><input type="checkbox" id="ck-stop" aria-labelledby="ck-stop-t"><div><p class="what" id="ck-stop-t">Sau demo: tắt server và LM Studio</p>
+          <div class="cmd"><code>Stop-Process -Id (Get-NetTCPConnection -LocalPort 8787 -State Listen).OwningProcess</code><button type="button" data-copy>Chép</button></div>
+          <div class="cmd"><code>lms unload --all; lms server stop</code><button type="button" data-copy>Chép</button></div></div></li>
+      </ul>
+      <div class="row-actions"><button type="button" id="ck-reset">Bỏ hết dấu tích</button></div>
+    </section>
+
+    <footer>Số dòng code (ví dụ <span class="loc">retrieve.ts:135</span>) tính theo nhánh main tại commit 5ccf4e3. Các con số kết quả lấy từ lần chạy thật với qwen2.5-3b-instruct và bge-m3 trên LM Studio.</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var KEY = 'so-tay-demo-rag-lab:checklist';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checklist input[type=checkbox]'));
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function save(state) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: ticks just won't persist */ } }
+  function paint(box) { box.closest('li').classList.toggle('done', box.checked); }
+  var state = load();
+  boxes.forEach(function (box) {
+    box.checked = !!state[box.id];
+    paint(box);
+    box.addEventListener('change', function () { state[box.id] = box.checked; save(state); paint(box); });
+  });
+  document.getElementById('ck-reset').addEventListener('click', function () {
+    state = {}; save(state);
+    boxes.forEach(function (box) { box.checked = false; paint(box); });
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.parentElement.querySelector('code');
+      var text = code.textContent;
+      function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = 'Chép'; }, 1400); }
+      function selectFallback() {
+        var range = document.createRange(); range.selectNodeContents(code);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done('Đã chọn, bấm Ctrl+C');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('Đã chép'); }, selectFallback);
+      } else {
+        selectFallback();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
