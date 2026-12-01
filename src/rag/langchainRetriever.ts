@@ -138,6 +138,8 @@ export class LangChainRetriever implements KnowledgeRetriever {
     })
     view.memoryVectors = idx.vectors.memoryVectors
 
+    // Native drops chunks below the floor before taking the top-K, so rank a wider pool and cut after the floor.
+    const floor = minScore > 0
     let docs: Document[]
     if (hybrid) {
       const k = topK * POOL_FACTOR
@@ -145,7 +147,7 @@ export class LangChainRetriever implements KnowledgeRetriever {
         retrievers: [new PrecomputedVectorRetriever(view, queryVector, k), new Bm25LangChainRetriever(idx.bm25Docs, k)],
         weights: [0.5, 0.5],
       })
-      docs = (await ensemble.invoke(query)).slice(0, topK)
+      docs = (await ensemble.invoke(query)).slice(0, floor ? k : topK)
     } else if (mmrLambda < 1) {
       docs = (await view.maxMarginalRelevanceSearch(query, {
         k: topK,
@@ -153,7 +155,8 @@ export class LangChainRetriever implements KnowledgeRetriever {
         lambda: Math.max(0, mmrLambda),
       })) as Document[]
     } else {
-      docs = (await view.similaritySearchVectorWithScore(queryVector, topK)).map(([d]) => d)
+      const pool = floor ? topK * POOL_FACTOR : topK
+      docs = (await view.similaritySearchVectorWithScore(queryVector, pool)).map(([d]) => d)
     }
 
     const chunks: RetrievedChunk[] = []
@@ -161,7 +164,8 @@ export class LangChainRetriever implements KnowledgeRetriever {
       const id = str(d.metadata.id)
       const emb = id === undefined ? undefined : idx.embeddingById.get(id)
       const score = emb ? cosineSimilarity(queryVector, emb) : 0
-      if (minScore > 0 && score < minScore) continue
+      if (floor && score < minScore) continue
+      if (chunks.length >= topK) break
       chunks.push({
         id,
         text: d.pageContent,

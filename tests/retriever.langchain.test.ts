@@ -87,6 +87,23 @@ describe('LangChainRetriever', () => {
     expect(res.chunks.map((c) => c.id)).toEqual(['a', 'b'])
   })
 
+  it('minScore filters before the top-K cut: hybrid top ranks below the floor are replaced', async () => {
+    const st = storeOf([
+      ['l1', 'xyzterm xyzterm', [0, 0, 1]],
+      ['l2', 'xyzterm', [0, 0, 1]],
+      ['h1', 'chunk một', [1, 0, 0]],
+      ['h2', 'chunk hai', [0.9, 0.1, 0]],
+      ['h3', 'chunk ba', [0.8, 0.2, 0]],
+    ])
+    const res = await new LangChainRetriever(new CountingLlm() as never, {
+      ...opts,
+      hybrid: true,
+      topK: 2,
+      minScore: 0.5,
+    }).retrieve(st, 'xyzterm')
+    expect(res.chunks.map((c) => c.id)).toEqual(['h1', 'h2'])
+  })
+
   it('rebuilds its indexes for a new store', async () => {
     const r = new LangChainRetriever(new CountingLlm() as never, opts)
     await r.retrieve(store(), 'q')

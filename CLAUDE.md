@@ -265,6 +265,10 @@ measurements: [docs/langchain-comparison.md](docs/langchain-comparison.md).
   variant, MMR after RRF and trace — that gap is what the eval comparison measures. Its BM25 side wraps
   `Bm25Index`: `@langchain/community` (home of `BM25Retriever`) is deprecated and its non-optional
   `stagehand` peer needs `openai@^4`; forcing it with `legacy-peer-deps` makes npm drop `vite`.
+  Other intentional retrieval gaps: `prevQuery` is ignored (one query embedding); there is no
+  `relMargin` and no BM25 rescue; MMR is not applied when hybrid is on (the default; it only runs for
+  dense-only retrieval); `EnsembleRetriever` merges chunks with identical text into one. `minScore` is
+  applied like native (floor first, then top-K, from a `topK * 3` candidate pool).
 - `GraphOrchestrator` keeps pending actions and history in `SessionStore`, not in a LangGraph
   checkpointer, and does not use `interrupt()`: a checkpointer would hold a second copy of session state
   without the disk persistence, TTL and OpenAI-facade seeding `SessionStore` has. Stream events leave the
