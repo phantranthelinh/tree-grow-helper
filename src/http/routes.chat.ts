@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { AppState } from '../setup/state'
 import { ChatRequestSchema } from './dto'
-import { startHeartbeat, writeSseEvent, writeSseHead } from './sse'
+import { startHeartbeat, startSse, writeSseEvent } from './sse'
 
 const SSE_ERROR_MESSAGE = 'Có lỗi xảy ra, bạn thử lại giúp mình nhé.'
 const HEARTBEAT_MS = 15_000
@@ -110,23 +110,10 @@ export function registerChatRoutes(app: FastifyInstance, state: AppState): void 
       const { userId, sessionId, message } = parsed.data
 
       // From here on the response is a raw SSE stream — Fastify hands it off.
-      reply.hijack()
-      const raw = reply.raw
-      writeSseHead(raw)
+      const { raw, signal, finish } = startSse(reply)
       const stopHeartbeat = startHeartbeat(raw, HEARTBEAT_MS)
-      const abort = new AbortController()
-      let finished = false
-      // 'close' also fires after a normal end — the flag keeps that a no-op.
-      req.raw.on('close', () => {
-        if (!finished) abort.abort()
-      })
-      // A client socket reset mid-write would otherwise surface as an unhandled
-      // 'error' event and crash the process; absorb it and stop streaming.
-      raw.on('error', () => {
-        if (!finished) abort.abort()
-      })
       try {
-        for await (const event of orch.handleChatStream(userId, sessionId, message, { signal: abort.signal })) {
+        for await (const event of orch.handleChatStream(userId, sessionId, message, { signal })) {
           switch (event.type) {
             case 'token':
               writeSseEvent(raw, 'token', { text: event.text })
@@ -149,14 +136,13 @@ export function registerChatRoutes(app: FastifyInstance, state: AppState): void 
           }
         }
       } catch (err) {
-        if (!abort.signal.aborted) {
+        if (!signal.aborted) {
           req.log.error(err)
           writeSseEvent(raw, 'error', { message: SSE_ERROR_MESSAGE })
         }
       } finally {
-        finished = true
         stopHeartbeat()
-        if (!raw.writableEnded) raw.end()
+        finish()
       }
     },
   )

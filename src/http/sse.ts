@@ -1,4 +1,5 @@
 import type { ServerResponse } from 'node:http'
+import type { FastifyReply } from 'fastify'
 
 /**
  * Minimal Server-Sent Events plumbing for the hijacked /chat/stream response.
@@ -15,6 +16,47 @@ export function writeSseHead(raw: ServerResponse, extraHeaders?: Record<string, 
   })
   // light-my-request's mock response has no flushHeaders.
   if (typeof raw.flushHeaders === 'function') raw.flushHeaders()
+}
+
+export interface SseStream {
+  raw: ServerResponse
+  /** Aborts when the client disconnects. */
+  signal: AbortSignal
+  /** Ends the response; a disconnect after this no longer aborts. */
+  finish: () => void
+}
+
+/**
+ * Take over `reply` as a raw SSE stream. Two things a bare `reply.hijack()` gets wrong are handled here:
+ * - Headers that hooks already set on the reply (the CORS headers) are written too; hijacking skips Fastify's own
+ *   header flush, and a browser page on another origin could not read the stream without them.
+ * - The disconnect signal listens on the response. The request emits 'close' as soon as its body has been read
+ *   (Node 18+), so listening there aborted every stream before its first token.
+ */
+export function startSse(reply: FastifyReply, extraHeaders?: Record<string, string>): SseStream {
+  const inherited: Record<string, string> = {}
+  for (const [name, value] of Object.entries(reply.getHeaders())) {
+    if (value !== undefined) inherited[name] = Array.isArray(value) ? value.join(', ') : String(value)
+  }
+  reply.hijack()
+  const raw = reply.raw
+  writeSseHead(raw, { ...inherited, ...extraHeaders })
+  const abort = new AbortController()
+  let finished = false
+  const onGone = () => {
+    if (!finished) abort.abort()
+  }
+  raw.on('close', onGone)
+  // A socket reset mid-write would otherwise surface as an unhandled 'error' and crash the process.
+  raw.on('error', onGone)
+  return {
+    raw,
+    signal: abort.signal,
+    finish: () => {
+      finished = true
+      if (!raw.writableEnded) raw.end()
+    },
+  }
 }
 
 /** One `event: <name>` + single-line JSON `data:` frame. */
