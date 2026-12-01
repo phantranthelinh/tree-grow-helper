@@ -461,13 +461,13 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 
 /* 18 · eval */
-#s18-eval .s18-table { position: absolute; left: 72px; right: 72px; top: 168px; display: grid; gap: 6px; }
-.s18-row { display: grid; grid-template-columns: 420px 1fr 1fr; align-items: center; gap: 24px; min-height: 56px; border-bottom: 1px solid var(--line); }
+#s18-eval .s18-table { position: absolute; left: 72px; right: 72px; top: 196px; display: grid; gap: 6px; }
+.s18-row { display: grid; grid-template-columns: 420px 1fr 1fr; align-items: center; gap: 24px; min-height: 88px; border-bottom: 1px solid var(--line); }
 .s18-row.head { min-height: 0; padding-bottom: 6px; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.04em; color: var(--ink-soft); }
-.s18-label { font-size: 21px; line-height: 1.25; }
-.s18-label small { display: block; font-size: 15px; color: var(--ink-soft); }
+.s18-label { font-size: 24px; line-height: 1.25; }
+.s18-label small { display: block; font-size: 17px; color: var(--ink-soft); }
 .s18-cell { display: block; }
-.s18-frac { font-family: var(--font-mono); font-size: 22px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
+.s18-frac { font-family: var(--font-mono); font-size: 26px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
 .s18-cell.none { font-family: var(--font-mono); font-size: 16px; color: var(--warn); }
 .s18-row.changed .s18-cell.new .s18-frac { color: var(--bean); }
 .s18-big { font-family: var(--font-mono); font-size: 26px; font-weight: 600; color: var(--bean); }
@@ -675,7 +675,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 <section class="slide" id="s05-train-or-read" data-part="rag" data-steps="3">
   <p class="eyebrow">Fine-tune hay RAG</p>
   <h2 class="slide-title">Cho model đọc sách, đừng train lại</h2>
-  <p class="lead">Cùng tài liệu, cùng một model 3B: nên nạp bằng cách nào?</p>
+  <p class="lead">Cùng tài liệu, cùng một LLM: nên nạp bằng cách nào?</p>
   <svg class="s05-fork" viewBox="0 0 1280 720" aria-hidden="true">
     <path class="s05-path" d="M744 254 C 700 272, 600 262, 565 282"/>
     <path class="s05-path read" d="M824 254 C 868 272, 968 262, 1003 282"/>
@@ -702,7 +702,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s05-verdict">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án không train, chỉ dùng RAG và ví dụ mẫu. Phần sau đi sâu vào RAG.</p>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Vừa xem hai cách nạp tài liệu; giờ đặt chúng cạnh nhau để chọn: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. Dự án này không train."</p>
-    <p><b>Ý chính:</b> Model là qwen2.5-3b-instruct, khoảng 3 tỷ tham số, chạy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
+    <p><b>Ý chính:</b> LLM chạy trên máy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Chuyển:</b> "Dự án chọn RAG. Trước khi đi từng bước, nhìn toàn cảnh một lượt."</p>
     <p><b>Nguồn:</b> tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện hay khởi động lại server; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (server gắn dòng "Nguồn tham khảo" sau câu trả lời). "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
@@ -847,7 +847,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Dự án chọn RAG. Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
     <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi: Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau.</p>
-    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF cùng hồ sơ cây và danh mục bệnh, và tài liệu chỉ vào kho sau khi người duyệt: máy đọc PDF ra chữ, để ở khu chờ; người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo (46.414 ký tự còn 9.952) rồi mới chép vào kho; mỗi chunk khoảng 600 ký tự (slide 7); embedding model là bge-m3, vector 1024 chiều (slide 8); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 9); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 10); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
+    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF cùng hồ sơ cây và danh mục bệnh, và tài liệu chỉ vào kho sau khi người duyệt: máy đọc PDF ra chữ, để ở khu chờ; người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo (46.414 ký tự còn 9.952) rồi mới chép vào kho; mỗi chunk khoảng 600 ký tự (slide 7); embedding model là bge-m3, vector 1024 chiều (slide 8); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 9); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 10); LLM chạy trên máy qua LM Studio, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
     <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành đoạn thế nào."</p>
     <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>; duyệt tài liệu: khu chờ <code>data/staging/bean-sprout-docs.raw.jsonl</code>, kho <code>data/docs/bean-sprout.jsonl</code>, PDF đọc bằng <code>src/rag/scrape/pdf.ts</code>; commit f23bf40 ghi lại lượt duyệt: chỉ xoá, không viết thêm. Vị trí các chấm là minh hoạ.</p>
     <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Sao không để máy tự lọc tài liệu?" Rác vào thì rác ra: một tóm tắt tiếng Anh hay danh sách tài liệu tham khảo lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
@@ -1056,7 +1056,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <div class="s19-presets" id="s19-presets"><span class="lbl">Câu soạn sẵn</span></div>
   <div class="s19-panels">
     <div class="s19-panel bare" id="s19-left">
-      <div class="s19-head"><h3>Bộ não trần</h3><span class="sub">Cùng model 3B, chỉ một câu dặn, không sách</span><span class="s19-light" data-state="idle"><i></i><span class="txt">LM Studio</span></span></div>
+      <div class="s19-head"><h3>Bộ não trần</h3><span class="sub">Cùng LLM, chỉ một câu dặn, không sách</span><span class="s19-light" data-state="idle"><i></i><span class="txt">LM Studio</span></span></div>
       <div class="s19-body" aria-live="polite"><p class="s19-empty">Chọn một câu soạn sẵn hoặc gõ câu hỏi.</p></div>
     </div>
     <div class="s19-panel full" id="s19-right">
@@ -1080,7 +1080,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <div class="row"><button class="s19-btn s19-primary" type="button" id="s19-save">Lưu và kiểm tra</button><button class="s19-btn" type="button" id="s19-defaults">Về mặc định</button></div>
   </div>
   <aside class="notes" data-min="5">
-    <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một model 3B. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
+    <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một LLM. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
     <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong prompt chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 13 quay lại.</p>
     <p><b>Khi demo hỏng:</b> một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …". Nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn.</p>
@@ -1091,15 +1091,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s18-eval" data-part="do-demo" data-steps="2">
   <p class="eyebrow">Eval</p>
-  <h2 class="slide-title">Vòng mới nhất, model 3B đạt mọi tiêu chí</h2>
+  <h2 class="slide-title">Vòng mới nhất, model nhỏ đạt mọi tiêu chí</h2>
   <div class="s18-table">
     <div class="s18-row head"><span>Thước đo · 12 câu hỏi mẫu</span><span>Vòng đầu · 16/11</span><span>Vòng mới nhất · 19/11</span></div>
-    <div class="s18-row"><span class="s18-label">Chọn đúng hành động<small>trả lời, đọc cảm biến hay điều khiển</small></span>
-      <span class="s18-cell old"><span class="s18-frac">12/12</span></span>
-      <span class="s18-cell new"><span class="s18-frac">12/12</span></span></div>
-    <div class="s18-row"><span class="s18-label">Đúng mức an toàn<small>lệnh điều khiển phải hỏi trước</small></span>
-      <span class="s18-cell old"><span class="s18-frac">12/12</span></span>
-      <span class="s18-cell new"><span class="s18-frac">12/12</span></span></div>
     <div class="s18-row"><span class="s18-label">Trích đúng số liệu<small>câu hỏi kiến thức có số</small></span>
       <span class="s18-cell old"><span class="s18-frac">6/6</span></span>
       <span class="s18-cell new"><span class="s18-frac">6/6</span></span></div>
@@ -1114,11 +1108,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s18-caveat">Mỗi cột là một lần chạy trên ít câu, chấm theo tiêu chí hiện tại (theo tiêu chí cũ, vòng đầu ghi 5/6 và 5/7). Tiến bộ đo được thật là dòng chữ lạ.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Demo là vài câu. Còn đây là số đo: mỗi mẹo nãy giờ được giữ lại vì có số đo, không phải vì nghe hay."</p>
-    <p><b>Ý chính:</b> Bộ chấm bài có 12 câu hỏi giá đỗ, sau thêm 4 câu khó (vòng mới nhất: chọn đúng 4/4, trích đúng số liệu 1/1, sạch chữ lạ 4/4). Các thước đo: chọn đúng hành động (trả lời, đọc cảm biến hay điều khiển), đúng mức an toàn (lệnh điều khiển phải hỏi trước), trích đúng số liệu, sạch chữ lạ, tìm đúng đoạn sách. Chấm theo cùng tiêu chí hiện tại, vòng đầu 16/11 và vòng mới nhất 19/11 đều 12/12, 12/12, 6/6 và tìm đúng đoạn sách 7/7. Khác biệt đo được thật là chữ lạ: vòng đầu có chữ Nga, chữ Trung lọt ra, lúc đó chưa có thước đo này; vòng mới nhất sạch 12/12. Lúc chạy vòng đầu, bộ chấm cũ ghi 5/6 và 5/7: câu thu hoạch trả lời "2,5 ngày ươm", đúng theo ĐH Cần Thơ, nhưng tiêu chí khi đó chỉ nhận "48"; hai câu tìm trúng một đoạn tài liệu khác với đoạn được đánh dấu. Tiêu chí được sửa ngay tối 16/11. Bài học đi kèm "đo, đừng đoán": chính thước đo cũng phải được kiểm.</p>
+    <p><b>Ý chính:</b> Bộ chấm bài có 12 câu hỏi giá đỗ, sau thêm 4 câu khó (vòng mới nhất: trích đúng số liệu 1/1, sạch chữ lạ 4/4). Ba thước đo trên slide: trích đúng số liệu, sạch chữ lạ, tìm đúng đoạn sách. Chấm theo cùng tiêu chí hiện tại, vòng đầu 16/11 và vòng mới nhất 19/11 đều trích đúng số liệu 6/6 và tìm đúng đoạn sách 7/7. Khác biệt đo được thật là chữ lạ: vòng đầu có chữ Nga, chữ Trung lọt ra, lúc đó chưa có thước đo này; vòng mới nhất sạch 12/12. Lúc chạy vòng đầu, bộ chấm cũ ghi 5/6 và 5/7: câu thu hoạch trả lời "2,5 ngày ươm", đúng theo ĐH Cần Thơ, nhưng tiêu chí khi đó chỉ nhận "48"; hai câu tìm trúng một đoạn tài liệu khác với đoạn được đánh dấu. Tiêu chí được sửa ngay tối 16/11. Bài học đi kèm "đo, đừng đoán": chính thước đo cũng phải được kiểm.</p>
     <p><b>Khung:</b> Đây là cách quyết định model nhỏ đã đủ cho một việc chưa: đo trên bộ câu hỏi của chính việc đó; đạt thì đủ, không đạt thì mới tính đến model lớn hơn.</p>
     <p><b>Chuyển:</b> "Nhưng điểm cao không có nghĩa là hết sai."</p>
     <p><b>Nguồn:</b> <code>data/eval/r0-bean-sprout-default-2026-11-16T13-34-06-975Z.json</code> và <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code> (<code>summary</code>, <code>summaryR1</code>); vòng đầu chấm lại theo tiêu chí hiện tại trong <code>src/eval/dataset.ts</code> (sửa ở commit <code>af6c85a</code>). Chạy bằng <code>npm run eval</code>, cần LM Studio.</p>
-    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 13 là những lỗi mà các thước đo này chưa bắt được.</p>
+    <p><b>Có thể bị hỏi:</b> "Bộ chấm chỉ đo ba thứ này?" Không: nó còn đo chọn đúng hành động và lệnh thiết bị có hỏi trước không (cả hai vòng 12/12), phần đó thuộc việc điều khiển thiết bị nên không đưa lên slide. "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 13 là những lỗi mà các thước đo này chưa bắt được.</p>
   </aside>
 </section>
 

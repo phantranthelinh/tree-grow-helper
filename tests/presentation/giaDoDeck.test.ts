@@ -92,7 +92,7 @@ describe('gia-do deck shell', () => {
 
   it('slides 1-5 carry their pinned facts', () => {
     expect(text('s05-train-or-read')).toMatch(/không train/i)
-    expect(text('s05-train-or-read')).toContain('3B')
+    expect(text('s05-train-or-read')).toContain('cùng một LLM')
   })
 
   it('slides 6-9 carry their pinned facts', () => {
@@ -381,7 +381,7 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
     for (const id of ['s01-title', 's21-recap']) expect(text(id)).not.toMatch(/giá đỗ/i)
     expect(html).not.toContain('id="s02-question"')
     expect(html).not.toContain("Deck.register('s02-question'")
-    expect(text('s18-eval')).toContain('Vòng mới nhất, model 3B đạt mọi tiêu chí')
+    expect(text('s18-eval')).toContain('Vòng mới nhất, model nhỏ đạt mọi tiêu chí')
     expect(text('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
     expect(notes('s19-demo')).toContain('Ủ giá đỗ cần nhiệt độ bao nhiêu?')
   })
@@ -449,7 +449,7 @@ describe('gia-do deck maps the pipeline once', () => {
     for (const wire of ['s22-w-chunk', 's22-w-query']) expect([wire, embedLeft - end(wire)]).toEqual([wire, 6])
     expect(notes('s22-pipeline')).toContain('chunk và query đi qua cùng một embedding model')
     expect(text('s09-embed')).toContain('Câu hỏi qua cùng model đó')
-    for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'qwen2.5 3B']) expect(notes('s22-pipeline')).toContain(s)
+    for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'LM Studio']) expect(notes('s22-pipeline')).toContain(s)
   })
 
   it('reveals the prep flow on click 1, the question on click 2 and the answer on click 3', () => {
