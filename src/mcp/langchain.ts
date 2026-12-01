@@ -1,4 +1,4 @@
-import { MultiServerMCPClient } from '@langchain/mcp-adapters'
+import { MultiServerMCPClient, ToolException } from '@langchain/mcp-adapters'
 import type { McpGateway, McpTool, McpToolResult } from './client'
 
 const SERVER = 'plant'
@@ -26,6 +26,8 @@ function contentText(content: unknown): string {
  */
 export class LangChainMcpGateway implements McpGateway {
   private mcp: MultiServerMCPClient | null = null
+  /** The adapter's tool list, fetched once per connection; reset() drops it with the connection. */
+  private tools: ReturnType<MultiServerMCPClient['getTools']> | null = null
 
   constructor(private readonly url: string) {}
 
@@ -41,6 +43,7 @@ export class LangChainMcpGateway implements McpGateway {
   private async reset(): Promise<void> {
     const m = this.mcp
     this.mcp = null
+    this.tools = null
     await m?.close().catch(() => {})
   }
 
@@ -56,23 +59,36 @@ export class LangChainMcpGateway implements McpGateway {
     }
   }
 
+  /** Call a tool on the underlying client, so the server (not the adapter) answers, exactly as native does. */
+  private async rawCall(name: string, args: Record<string, unknown>): Promise<McpToolResult> {
+    const raw = await this.client().getClient(SERVER)
+    if (!raw) throw new Error(`Unable to connect to MCP server at ${this.url}`)
+    const res = await raw.callTool({ name, arguments: args })
+    return {
+      text: contentText(res.content),
+      structured: (res as { structuredContent?: unknown }).structuredContent,
+      isError: Boolean((res as { isError?: boolean }).isError),
+    }
+  }
+
   async callTool(name: string, args: Record<string, unknown>): Promise<McpToolResult> {
     try {
       const mcp = this.client()
-      const tool = (await mcp.getTools()).find((t) => t.name === name)
-      if (!tool) {
-        // Unknown tool: let the server answer exactly as it does for the native client.
-        const raw = await mcp.getClient(SERVER)
-        if (!raw) throw new Error(`Unable to connect to MCP server at ${this.url}`)
-        const res = await raw.callTool({ name, arguments: args })
-        return {
-          text: contentText(res.content),
-          structured: (res as { structuredContent?: unknown }).structuredContent,
-          isError: Boolean((res as { isError?: boolean }).isError),
+      const tools = await (this.tools ??= mcp.getTools())
+      const tool = tools.find((t) => t.name === name)
+      // Unknown tool: let the server answer exactly as it does for the native client.
+      if (!tool) return await this.rawCall(name, args)
+      try {
+        const msg = (await tool.invoke({ type: 'tool_call', id: 'call', name, args })) as ToolMessageLike
+        return { text: contentText(msg.content), isError: msg.status === 'error' }
+      } catch (err) {
+        // The adapter rejected the arguments against the tool's input schema before any request: the connection is
+        // fine, so keep it and let the server judge the call like it does for native.
+        if (err instanceof ToolException && err.message.startsWith('Invalid arguments for MCP tool')) {
+          return await this.rawCall(name, args)
         }
+        throw err
       }
-      const msg = (await tool.invoke({ type: 'tool_call', id: 'call', name, args })) as ToolMessageLike
-      return { text: contentText(msg.content), isError: msg.status === 'error' }
     } catch (err) {
       await this.reset()
       throw err
