@@ -50,8 +50,8 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s03-local', 'mo-dau', 2, 1],
-  ['s31-why-rag', 'rag', 2, 1], ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
+  ['s01-title', 'mo-dau', 1, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
+  ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
   ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
   ['s29-decision', 'he-thong', 4, 2],
@@ -475,35 +475,39 @@ describe('gia-do deck credits no video and draws no bean sprout on the title sli
 })
 
 describe('gia-do deck says why RAG exists before comparing it with fine-tuning', () => {
-  it('sits between the local-model slide and the fine-tuning slides', () => {
-    expect(pos('s31-why-rag')).toBe(pos('s03-local') + 1)
-    expect(pos('s32-finetune')).toBe(pos('s31-why-rag') + 1)
+  it('opens the talk right after the title, before the local-model slide and the two ways to load documents', () => {
+    expect(pos('s31-why-rag')).toBe(pos('s01-title') + 1)
+    expect(pos('s03-local')).toBe(pos('s31-why-rag') + 1)
+    expect(pos('s32-finetune')).toBe(pos('s03-local') + 1)
   })
 
   it('names the three gaps, the paste-a-file workaround and its limits', () => {
     for (const s of ['Model chỉ biết những gì có lúc train', 'Kiến thức dừng ở ngày train', 'Tài liệu riêng không có ở đâu', 'Không biết vẫn đoán', 'ảo giác',
-      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Đề bài có giới hạn', 'train lại model', '(RAG)'])
+      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Đề bài có giới hạn', 'cần đưa tài liệu vào model một cách tự động'])
       expect(text('s31-why-rag')).toContain(s)
     expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
     for (const s of ['knowledge cutoff', 'src/mcp/knownTools.ts', 'bs-kb-temp', 'không phải số đo của dự án']) expect(notes('s31-why-rag')).toContain(s)
   })
 })
 
-describe('gia-do deck explains fine-tuning before comparing it with RAG', () => {
+describe('gia-do deck shows both ways to load documents before comparing them', () => {
   it('comes right before the comparison slide', () => {
     expect(pos('s05-train-or-read')).toBe(pos('s32-finetune') + 1)
   })
 
-  it('shows the base model and example pairs, the training loop, the new model, and the two ways to do it', () => {
-    for (const s of ['Fine-tuning', 'Train tiếp model bằng ví dụ của mình', 'Model gốc', 'qwen2.5 3B', 'Dữ liệu mẫu', 'cặp hỏi–đáp',
-      'Ngâm đỗ xanh bao lâu?', 'Ngâm 4 giờ ở 35°C.', 'Huấn luyện', 'Model đoán câu đáp', 'So với đáp án mẫu', 'Chỉnh trọng số', 'Lặp nhiều vòng',
-      'Model mới', 'Full fine-tune', 'LoRA', 'Giữ nguyên model gốc', 'soạn lại dữ liệu rồi train lại'])
+  it('sends one document down the two ways to load it: a fine-tuning lane and a RAG lane', () => {
+    for (const s of ['Hai cách nạp tài liệu vào model', 'Tài liệu của mình', 'Fine-tuning', 'nạp vào trọng số', 'Soạn thành cặp hỏi–đáp',
+      'Ngâm đỗ xanh bao lâu?', 'Ngâm 4 giờ ở 35°C.', 'Train trên GPU', 'chỉnh trọng số', 'Ra model mới', 'Đổi tài liệu là train lại',
+      'RAG', 'đưa vào đề bài', 'Cắt đoạn, cất vào kho', 'Tìm đoạn liên quan', 'Model gốc đọc rồi trả lời', 'LLM giữ nguyên trọng số'])
       expect(text('s32-finetune')).toContain(s)
-    expect(section('s32-finetune').split('<aside')[0]?.split('s32-ways')[1]?.match(/class="s32-row"/g)?.length).toBe(2)
+    const slide = section('s32-finetune').split('<aside')[0] ?? ''
+    expect(slide.match(/class="s32-lane (ft|rag)"/g)).toEqual(['class="s32-lane ft"', 'class="s32-lane rag"'])
+    for (const lane of slide.split('class="s32-lane').slice(1)) expect(lane.match(/class="s32-step\b/g)?.length).toBe(3)
+    for (const s of ['full fine-tune', 'LoRA', 'src/rag/buildStore.ts', 'src/rag/retrieve.ts']) expect(notes('s32-finetune')).toContain(s)
   })
 
   it('puts only numbers the repo backs on the slide', () => {
-    expect(text('s32-finetune').match(/\d+(?:[.,]\d+)?/g)).toEqual(['2.5', '3', '4', '35'])
+    expect(text('s32-finetune').match(/\d+(?:[.,]\d+)?/g)).toEqual(['35', '4', '4', '35'])
     for (const s of ['src/domain/knowledge/bean-sprout.json', 'data/eval/', 'src/domain/fewshot.ts']) expect(notes('s32-finetune')).toContain(s)
   })
 

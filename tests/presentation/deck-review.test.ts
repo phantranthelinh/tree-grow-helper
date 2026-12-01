@@ -9,9 +9,9 @@ describe('notes say what the merged deck and the code do', () => {
     for (const s of ['tool_status', 'done']) expect(notes('s29-decision')).toContain(s)
   })
 
-  it('s03 hands over to why the bare model was wrong', () => {
+  it('s03 hands over to the two ways to load documents', () => {
     expect(notes('s03-local')).not.toMatch(/tên và file model/)
-    expect(notes('s03-local')).toContain('Slide tiếp theo: vì sao model trần lại trả lời sai.')
+    expect(notes('s03-local')).toContain('Chuyển: "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."')
   })
 
   it('s01 lists the system part in the agenda', () => {

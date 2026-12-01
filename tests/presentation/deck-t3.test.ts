@@ -15,7 +15,7 @@ describe('document loading and chunking slides', () => {
     expect(notes('s08-chunk')).toContain('src/rag/textChunk.ts')
     expect(notes('s08-chunk')).toContain('src/rag/ingest.ts')
     expect(notes('s08-chunk')).toContain('Do đó')
-    expect(section('s08-chunk')).toContain('<p class="eyebrow">Chunking</p>')
+    expect(section('s08-chunk')).toContain('<p class="eyebrow">Chuẩn bị · Chunking</p>')
   })
 
   it('s08 text is 15px or more and its builder is registered before s09', () => {
@@ -29,7 +29,7 @@ describe('document loading and chunking slides', () => {
 
   it('s07 names the loaders and shows the real record without a date', () => {
     for (const s of ['opendataloader', 'Crawl4AI', 'source_url', 'category', 'grow', 'HỆ THỐNG ƯƠM RAU MẦM SẠCH TỰ ĐỘNG', '30oC']) expect(text('s07-ingest')).toContain(s)
-    expect(section('s07-ingest')).toContain('<p class="eyebrow">Document loading</p>')
+    expect(section('s07-ingest')).toContain('<p class="eyebrow">Chuẩn bị · Document loading</p>')
     expect(text('s07-ingest')).not.toMatch(/\bdate\b/)
     expect(notes('s07-ingest')).toContain('date')
     expect(notes('s07-ingest')).toContain('src/rag/scrape/markdown.ts')
