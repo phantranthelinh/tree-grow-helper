@@ -1,4 +1,4 @@
-import type { Orchestrator } from '../agent/orchestrator'
+import type { ChatAgent } from '../agent/types'
 import type { LlmConfig } from './llmConfig'
 
 export type SetupPhase = 'waiting_config' | 'connecting' | 'initializing' | 'ready' | 'error'
@@ -46,7 +46,7 @@ function freshSteps(): InitStep[] {
  * runtime re-configure keeps serving the old orchestrator until the new one is ready.
  */
 export class AppState {
-  orchestrator: Orchestrator | null = null
+  orchestrator: ChatAgent | null = null
   /** Set by applyLlmConfig; awaited by startup/tests to know when init settles. */
   initPromise: Promise<void> | null = null
 
@@ -109,7 +109,7 @@ export class AppState {
   }
 
   /** Atomically swap in the newly built orchestrator and mark ready. */
-  setReady(orch: Orchestrator): void {
+  setReady(orch: ChatAgent): void {
     this.orchestrator = orch
     this._phase = 'ready'
     this.error = null
@@ -146,7 +146,7 @@ export class AppState {
   }
 
   /** Test/startup helper: an AppState already in the ready phase with an orchestrator. */
-  static ready(orch: Orchestrator): AppState {
+  static ready(orch: ChatAgent): AppState {
     const state = new AppState()
     state.steps = state.steps.map((s) => ({ ...s, status: 'done' as StepStatus }))
     state.setReady(orch)

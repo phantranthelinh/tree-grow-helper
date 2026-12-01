@@ -1,164 +1,36 @@
 import { type PlantProfile, plantDisplayName } from '../domain/profiles'
 import type { ChatMessage, LlmEngine } from '../llm'
 import { assembleMessages, buildSystemPrompt, knowledgeLabel } from '../llm/prompt'
-import { sanitizeArgs } from '../mcp/args'
-import type { McpGateway, McpTool } from '../mcp/client'
-import { describeMcpError, isRouteErrorText } from '../mcp/errors'
 import { classifyTool, confirmsBeforeRead } from '../mcp/policy'
 import type { PendingAction, SessionStore } from '../memory/sessions'
 import type { InMemoryVectorStore } from '../rag/store'
-import { type RetrievedChunk, retrieve } from '../rag/retrieve'
-import {
-  AGENT_DECISION_JSON_SCHEMA,
-  AGENT_DECISION_SCHEMA_NAME,
-  AgentDecisionSchema,
-  type AgentDecision,
-} from './decision'
+import type { RetrievedChunk } from '../rag/retrieve'
+import { NativeRetriever, ragOptionsOf } from '../rag/retriever'
 import { createPendingAction, detectConfirmation, executeAction } from './confirmation'
 import { bigramDocFreq, withReplyNotes } from './replyNotes'
-import { JsonStringFieldStreamer } from './streamParser'
+import {
+  EXHAUSTED_FALLBACK,
+  FALLBACK_REPLY,
+  PROSE_ANSWER_INSTRUCTION,
+  READ_SUMMARY_FALLBACK,
+  callReadTool,
+  decideBuffered,
+  decideStreaming,
+  emitRemainder,
+  hasForeignScript,
+  isTruncatedReply,
+  remember,
+  replyTextOf,
+  sanitizeToolArgs,
+  toView,
+} from './shared'
+import type { ChatAgent, ChatResult, ChatStreamEvent, OrchestratorDeps, PendingActionView } from './types'
 
-export interface PendingActionView {
-  id: string
-  summary: string
-  tool: string
-  args: Record<string, unknown>
-}
+// Kept importable from here: tests and callers predate the shared module.
+export { hasForeignScript, isTruncatedReply, replyTextOf }
+export type { ChatAgent, ChatResult, ChatStreamEvent, OrchestratorDeps, PendingActionView }
 
-export interface ChatResult {
-  reply: string
-  pendingAction: PendingActionView | null
-}
-
-/** One chat turn as an incremental event stream (SSE-friendly). */
-export type ChatStreamEvent =
-  | { type: 'token'; text: string }
-  | { type: 'tool_status'; tool: string; note: string }
-  | { type: 'reset' }
-  | { type: 'done'; reply: string; pendingAction: PendingActionView | null }
-
-/** What a decision turn produced: the parsed decision plus the text already sent to the client. */
-interface DecisionOutcome {
-  decision: AgentDecision | null
-  emittedText: string
-}
-
-export interface OrchestratorDeps {
-  llm: LlmEngine
-  mcp: McpGateway
-  store: InMemoryVectorStore
-  sessions: SessionStore
-  profile: PlantProfile
-  tools: McpTool[]
-  fewshot?: string
-  maxToolSteps: number
-  ragTopK: number
-  /** Drop retrieved chunks below this cosine score. Defaults to 0 (off) when unset. */
-  ragMinScore?: number
-  /** Drop retrieved chunks scoring below top1 - margin. Defaults to off when unset. */
-  ragRelMargin?: number
-  /** MMR relevance weight for the final top-K. Defaults to 1 (plain top-K) when unset. */
-  ragMmrLambda?: number
-  /** Fuse BM25 with dense ranking. Defaults to off when unset. */
-  ragHybrid?: boolean
-  /** Temperature for the JSON decision call. Defaults to 0.1 when unset. */
-  decisionTemp?: number
-  /** Temperature for the free-text fallback answer. Defaults to 0.3 when unset. */
-  replyTemp?: number
-  /**
-   * Token cap on each decision call; unset or 0 = none. A message string the model never closes otherwise runs to
-   * the context limit, and in stream mode every token of it reaches the client before the parse fails.
-   */
-  decisionMaxTokens?: number
-}
-
-const FALLBACK_REPLY = 'Xin lỗi, mình chưa xử lý được yêu cầu. Bạn nói rõ hơn giúp mình nhé.'
-const READ_SUMMARY_FALLBACK = 'Mình đã đọc số liệu nhưng chưa tóm tắt được, bạn thử lại giúp mình nhé.'
-const EXHAUSTED_FALLBACK = 'Mình đã xem dữ liệu nhưng chưa thể kết luận, bạn hỏi cụ thể hơn nhé.'
-const RETRY_NUDGE = 'Chỉ trả về đúng MỘT JSON hợp lệ theo schema, không thêm chữ nào khác.'
-const PROSE_ANSWER_INSTRUCTION =
-  'Lần này KHÔNG trả JSON. Hãy viết câu trả lời cho người dùng bằng tiếng Việt thành MỘT đoạn văn liền mạch, ' +
-  'ngắn gọn (2-5 câu), KHÔNG dùng gạch đầu dòng hay danh sách, và KHÔNG kết thúc bằng dấu hai chấm.'
-
-/**
- * True when a reply decision's `message` shows the documented small-model
- * failure: the model crammed the whole answer into the JSON string and
- * abandoned it — empty, or a dangling-colon lead-in ("… gồm:") with no body
- * (finish_reason=stop, not a token cutoff). The prompt's prose rule asks the
- * model not to do this; this is the structural net for when it does anyway, so
- * the fix does not depend on any one model honoring that rule. Such a reply is
- * regenerated as unconstrained prose instead of being shipped.
- */
-export function isTruncatedReply(message: string): boolean {
-  const t = message.trim()
-  if (t === '') return true
-  return t.endsWith(':') || t.endsWith('：')
-}
-
-/**
- * True when text contains Cyrillic, CJK, kana or Hangul. The 3B sometimes
- * code-switches mid-sentence (typically at an hour quantity); Vietnamese
- * diacritics and unit symbols (°, µ, –, ×, ²) sit outside these ranges.
- */
-export function hasForeignScript(text: string): boolean {
-  return /[\u0400-\u04FF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(text)
-}
-
-/**
- * Emit whatever part of the final reply the live stream didn't already cover.
- * The streamed text is normally a strict prefix of the reply (or empty in
- * buffered mode); anything else means the stream diverged, so tell the client
- * to start over with the authoritative text.
- */
-function* emitRemainder(target: string, emitted: string): Generator<ChatStreamEvent> {
-  if (emitted === target) return
-  if (emitted && target.startsWith(emitted)) {
-    yield { type: 'token', text: target.slice(emitted.length) }
-    return
-  }
-  if (emitted) yield { type: 'reset' }
-  yield { type: 'token', text: target }
-}
-
-function extractJson(raw: string): string {
-  const start = raw.indexOf('{')
-  const end = raw.lastIndexOf('}')
-  return start >= 0 && end > start ? raw.slice(start, end + 1) : raw
-}
-
-function parseDecision(raw: string): AgentDecision | null {
-  try {
-    const parsed = AgentDecisionSchema.safeParse(JSON.parse(extractJson(raw)))
-    return parsed.success ? parsed.data : null
-  } catch {
-    return null
-  }
-}
-
-/**
- * The user-facing text of a regenerated answer. The repair call shares the decision system prompt, which
- * demands JSON, so the model sometimes answers with a decision object anyway; ship its message, never the JSON.
- * Anything that looks like JSON but does not parse (concatenated objects, a truncated one) yields its first
- * "message" string or '' — the caller then ships the fallback. A tool decision yields '' because no action
- * is pending, so its lead-in ("Mình sẽ bật bơm.") would promise something that will not happen.
- */
-export function replyTextOf(raw: string): string {
-  const decision = parseDecision(raw)
-  if (decision) return decision.type === 'reply' ? decision.message.trim() : ''
-  if (!raw.includes('{"')) return raw.trim()
-  const scanner = new JsonStringFieldStreamer()
-  let message = ''
-  for (const event of scanner.push(raw)) {
-    if (event.kind === 'message') message += event.text
-  }
-  return message.trim()
-}
-
-function toView(p: PendingAction): PendingActionView {
-  return { id: p.id, summary: p.summary, tool: p.tool, args: p.args }
-}
-
-export class Orchestrator {
+export class Orchestrator implements ChatAgent {
   private docFreq?: Map<string, number>
 
   constructor(private readonly deps: OrchestratorDeps) {}
@@ -203,11 +75,11 @@ export class Orchestrator {
     sessions.clearPending(userId, sessionId)
     if (!approved) {
       const reply = `Đã hủy: ${pending.summary}.`
-      this.remember(userId, sessionId, `[huỷ] ${pending.summary}`, reply)
+      remember(this.deps.sessions, userId, sessionId, `[huỷ] ${pending.summary}`, reply)
       return { reply, pendingAction: null }
     }
     const text = await this.runConfirmedAction(userId, sessionId, pending)
-    this.remember(userId, sessionId, `[xác nhận] ${pending.summary}`, text)
+    remember(this.deps.sessions, userId, sessionId, `[xác nhận] ${pending.summary}`, text)
     return { reply: text, pendingAction: null }
   }
 
@@ -288,7 +160,7 @@ export class Orchestrator {
 
   /** Execute a confirmed sensor read and turn the raw result into a Vietnamese answer. */
   private async executeReadPending(userId: string, sessionId: string, pending: PendingAction): Promise<string> {
-    const toolCall = await this.callReadTool(pending.tool, pending.args)
+    const toolCall = await callReadTool(this.deps.mcp, pending.tool, pending.args)
     if (toolCall.routeError) return toolCall.text
     const messages = this.buildReadSummaryMessages(userId, sessionId, pending, toolCall.text)
     const text = await this.deps.llm.complete(messages, { temperature: this.deps.replyTemp })
@@ -302,7 +174,7 @@ export class Orchestrator {
     pending: PendingAction,
     signal?: AbortSignal,
   ): AsyncGenerator<ChatStreamEvent, string, unknown> {
-    const toolCall = await this.callReadTool(pending.tool, pending.args)
+    const toolCall = await callReadTool(this.deps.mcp, pending.tool, pending.args)
     if (toolCall.routeError) {
       // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
       yield { type: 'token', text: toolCall.text }
@@ -336,7 +208,7 @@ export class Orchestrator {
     mode: 'buffered' | 'stream',
     signal?: AbortSignal,
   ): AsyncGenerator<ChatStreamEvent, void, unknown> {
-    const { llm, store, sessions, profile, tools, fewshot, maxToolSteps, ragTopK, ragMinScore, ragRelMargin, ragMmrLambda, ragHybrid } = this.deps
+    const { llm, store, sessions, profile, tools, fewshot, maxToolSteps } = this.deps
 
     // 1) Resolve any pending confirmation via free-text yes/no.
     const pending = sessions.getPending(userId, sessionId)
@@ -352,14 +224,14 @@ export class Orchestrator {
           yield { type: 'token', text }
         }
         sessions.clearPending(userId, sessionId)
-        this.remember(userId, sessionId, message, text)
+        remember(this.deps.sessions, userId, sessionId, message, text)
         yield { type: 'done', reply: text, pendingAction: null }
         return
       }
       if (intent === 'negate') {
         sessions.clearPending(userId, sessionId)
         const reply = `Đã hủy: ${pending.summary}.`
-        this.remember(userId, sessionId, message, reply)
+        remember(this.deps.sessions, userId, sessionId, message, reply)
         yield { type: 'token', text: reply }
         yield { type: 'done', reply, pendingAction: null }
         return
@@ -375,12 +247,8 @@ export class Orchestrator {
     let ragContext = ''
     let ragChunks: RetrievedChunk[] = []
     try {
-      const rag = await retrieve(store, llm, message, ragTopK, ragMinScore, {
-        prevQuery: typeof prevQuery === 'string' ? prevQuery : undefined,
-        relMargin: ragRelMargin,
-        mmrLambda: ragMmrLambda,
-        hybrid: ragHybrid,
-      })
+      const retriever = this.deps.retriever ?? new NativeRetriever(llm, ragOptionsOf(this.deps))
+      const rag = await retriever.retrieve(store, message, typeof prevQuery === 'string' ? prevQuery : undefined)
       ragContext = rag.contextText
       ragChunks = rag.chunks
     } catch (err) {
@@ -402,8 +270,8 @@ export class Orchestrator {
     for (let step = 0; step < maxToolSteps; step++) {
       const { decision, emittedText } =
         mode === 'stream'
-          ? yield* this.decideStreaming(messages, signal)
-          : { decision: await this.decide(messages), emittedText: '' }
+          ? yield* decideStreaming(this.deps, messages, signal)
+          : { decision: await decideBuffered(this.deps, messages), emittedText: '' }
       if (!decision) {
         finalReply = FALLBACK_REPLY
         yield* emitRemainder(finalReply, emittedText)
@@ -416,7 +284,7 @@ export class Orchestrator {
         // "có" runs it deterministically. Only sensor reads are anchored this way —
         // a control tool named on a reply is ignored (never executed from a reply).
         if (decision.tool && confirmsBeforeRead(decision.tool)) {
-          const args = this.sanitizeToolArgs(decision.tool, decision.args ?? {})
+          const args = sanitizeToolArgs(this.deps.tools, decision.tool, decision.args ?? {})
           // A cut-off lead-in ("… gồm:") must not be followed by a sources line as if it were an answer.
           const advice =
             decision.message && !isTruncatedReply(decision.message)
@@ -461,7 +329,7 @@ export class Orchestrator {
       }
 
       const toolName = decision.tool
-      const args = this.sanitizeToolArgs(toolName, decision.args ?? {})
+      const args = sanitizeToolArgs(this.deps.tools, toolName, decision.args ?? {})
 
       if (classifyTool(toolName) === 'control') {
         const pending = createPendingAction(toolName, args, 'control')
@@ -479,7 +347,7 @@ export class Orchestrator {
       // attaches them to a reply decision (handled above); a direct request for
       // the data IS the user's consent, so we don't gate it behind a confirm.
       yield { type: 'tool_status', tool: toolName, note: `Đang đọc dữ liệu (${toolName})…` }
-      const toolCall = await this.callReadTool(toolName, args)
+      const toolCall = await callReadTool(this.deps.mcp, toolName, args)
       if (toolCall.routeError) {
         // MCP route/URL sai hoặc tool không tồn tại: báo thẳng cho người dùng,
         // đừng để LLM diễn giải che mất lỗi.
@@ -517,130 +385,7 @@ export class Orchestrator {
       }
     }
 
-    this.remember(userId, sessionId, message, finalReply)
+    remember(this.deps.sessions, userId, sessionId, message, finalReply)
     yield { type: 'done', reply: finalReply, pendingAction: pendingView }
-  }
-
-  private async decide(messages: ChatMessage[]): Promise<AgentDecision | null> {
-    const opts = { temperature: this.deps.decisionTemp, maxTokens: this.deps.decisionMaxTokens }
-    const raw = await this.deps.llm.completeJson(messages, AGENT_DECISION_JSON_SCHEMA, AGENT_DECISION_SCHEMA_NAME, opts)
-    const decision = parseDecision(raw)
-    if (decision) return decision
-    // one retry with a stricter nudge
-    const raw2 = await this.deps.llm.completeJson(
-      [...messages, { role: 'user', content: RETRY_NUDGE }],
-      AGENT_DECISION_JSON_SCHEMA,
-      AGENT_DECISION_SCHEMA_NAME,
-      opts,
-    )
-    return parseDecision(raw2)
-  }
-
-  /**
-   * Streaming twin of decide(): same two attempts and nudge, but tokens of the
-   * decision's message field go out live. A failed attempt that already
-   * emitted text is undone with a `reset` before the next attempt (or the
-   * fallback) speaks.
-   */
-  private async *decideStreaming(
-    messages: ChatMessage[],
-    signal?: AbortSignal,
-  ): AsyncGenerator<ChatStreamEvent, DecisionOutcome, unknown> {
-    const first = yield* this.streamDecisionAttempt(messages, signal)
-    if (first.decision) return first
-    if (first.emittedText) yield { type: 'reset' }
-    const second = yield* this.streamDecisionAttempt([...messages, { role: 'user', content: RETRY_NUDGE }], signal)
-    if (second.decision) return second
-    if (second.emittedText) yield { type: 'reset' }
-    return { decision: null, emittedText: '' }
-  }
-
-  /**
-   * One streamed decision attempt. Message text is held back until the
-   * scanner reports the decision's `type`: a reply streams live, anything
-   * else stays off the wire (the parsed decision still carries it). If the
-   * scanner never sees `type` (e.g. the provider buffers the whole JSON into
-   * one delta), nothing is emitted here and emitRemainder sends the full
-   * reply afterwards.
-   */
-  private async *streamDecisionAttempt(
-    messages: ChatMessage[],
-    signal?: AbortSignal,
-  ): AsyncGenerator<ChatStreamEvent, DecisionOutcome, unknown> {
-    const scanner = new JsonStringFieldStreamer()
-    let emittedText = ''
-    let held = ''
-    let gate: 'pending' | 'open' | 'closed' = 'pending'
-    const stream = this.deps.llm.completeJsonStream(messages, AGENT_DECISION_JSON_SCHEMA, AGENT_DECISION_SCHEMA_NAME, {
-      temperature: this.deps.decisionTemp,
-      maxTokens: this.deps.decisionMaxTokens,
-      signal,
-    })
-    for await (const delta of stream) {
-      for (const event of scanner.push(delta)) {
-        if (event.kind === 'message') {
-          if (gate === 'open') {
-            emittedText += event.text
-            yield { type: 'token', text: event.text }
-          } else if (gate === 'pending') {
-            held += event.text
-          }
-        } else if (event.kind === 'field' && event.key === 'type' && gate === 'pending') {
-          if (event.value === 'reply') {
-            gate = 'open'
-            if (held) {
-              emittedText += held
-              yield { type: 'token', text: held }
-              held = ''
-            }
-          } else {
-            gate = 'closed'
-            held = ''
-          }
-        }
-      }
-    }
-    return { decision: parseDecision(scanner.raw()), emittedText }
-  }
-
-  /** Drop model-hallucinated args not declared by the tool's schema before it reaches the MCP. */
-  private sanitizeToolArgs(toolName: string, args: Record<string, unknown>): Record<string, unknown> {
-    return sanitizeArgs(
-      this.deps.tools.find((t) => t.name === toolName),
-      args,
-    )
-  }
-
-  private async callReadTool(
-    toolName: string,
-    args: Record<string, unknown>,
-  ): Promise<{ text: string; routeError: boolean }> {
-    try {
-      const res = await this.deps.mcp.callTool(toolName, args)
-      if (res.isError) {
-        const detail = res.text || 'thiết bị báo lỗi'
-        const routeError = isRouteErrorText(detail)
-        return {
-          text: routeError
-            ? `⚠️ MCP không tìm thấy/route sai khi gọi "${toolName}": ${detail}`
-            : `Lỗi: ${detail}`,
-          routeError,
-        }
-      }
-      return { text: res.text || '(không có dữ liệu)', routeError: false }
-    } catch (err) {
-      const info = describeMcpError(err)
-      const hint = info.route ? ' — kiểm tra lại route/URL MCP hoặc tên tool.' : ''
-      return { text: `⚠️ Không gọi được MCP tool "${toolName}": ${info.message}${hint}`, routeError: info.route }
-    }
-  }
-
-  private remember(userId: string, sessionId: string, userMessage: string, assistantReply: string): void {
-    this.deps.sessions.append(
-      userId,
-      sessionId,
-      { role: 'user', content: userMessage },
-      { role: 'assistant', content: assistantReply },
-    )
   }
 }

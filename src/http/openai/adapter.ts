@@ -1,5 +1,5 @@
 import { createPendingAction } from '../../agent/confirmation'
-import type { ChatResult, PendingActionView } from '../../agent/orchestrator'
+import type { ChatResult, PendingActionView } from '../../agent/types'
 import type { ChatMessage } from '../../llm'
 import type { PendingAction } from '../../memory/sessions'
 import { confirmsBeforeRead } from '../../mcp/policy'
