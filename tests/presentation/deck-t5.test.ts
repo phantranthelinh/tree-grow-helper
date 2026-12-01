@@ -16,7 +16,7 @@ describe('task 5: retrieval, augmentation, sources', () => {
   it('s12 explains augmentation as instruction, context and query, then the conflict', () => {
     const s = slides.find((x) => x.id === 's12-profile')!
     expect([s.part, s.steps]).toEqual(['tim-ghep', 4])
-    for (const t of ['Augmentation: ghép chunk vào prompt', 'Instruction', 'Context · top-K chunk', 'Query', 'nói không biết', 'nguồn đã duyệt']) expect(text('s12-profile')).toContain(t)
+    for (const t of ['Augmentation: ghép chunk vào prompt', 'Instruction', 'Context · top-K chunk', 'Query', 'nói không biết', 'nguồn do người chọn']) expect(text('s12-profile')).toContain(t)
     expect(text('s12-profile')).not.toMatch(/°C|Cần Thơ|VAAS|giá đỗ/)
     for (const t of ['27–30°C', '22–24°C', 'ĐH Cần Thơ', 'VAAS', 'bản nháp', '7 ví dụ mẫu', 'summarizeRanges']) expect(notes('s12-profile')).toContain(t)
     expect(builder('s12-profile')).toContain("addLabel('step4')")
