@@ -7,6 +7,14 @@ import type { McpGateway, McpToolResult } from '../src/mcp/client'
 import { KNOWN_TOOLS } from '../src/mcp/knownTools'
 import { SessionStore } from '../src/memory/sessions'
 import { InMemoryVectorStore } from '../src/rag/store'
+import { GraphOrchestrator } from '../src/agent/graph'
+import type { ChatAgent } from '../src/agent/types'
+
+// Every behaviour below must hold for both agent loops.
+const IMPLS: Array<[string, (deps: OrchestratorDeps) => ChatAgent]> = [
+  ['native', (deps) => new Orchestrator(deps)],
+  ['langchain', (deps) => new GraphOrchestrator(deps)],
+]
 
 class FakeLlm implements LlmEngine {
   jsonQueue: string[] = []
@@ -83,17 +91,17 @@ function makeDeps(overrides?: Partial<OrchestratorDeps>): OrchestratorDeps {
   }
 }
 
-describe('Orchestrator', () => {
+describe.each(IMPLS)('%s Orchestrator', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
   let deps: OrchestratorDeps
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeLlm()
     mcp = new FakeMcp()
     deps = makeDeps({ llm, mcp })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
   })
 
   it('returns a plain reply without touching the MCP', async () => {
@@ -116,7 +124,7 @@ describe('Orchestrator', () => {
 
   it('forwards the configured decision temperature to completeJson', async () => {
     deps = makeDeps({ llm, mcp, decisionTemp: 0.05 })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
     llm.jsonQueue = ['{"type":"reply","message":"ok"}']
     await orch.handleChat('u1', 's1', 'câu hỏi')
     expect(llm.lastJsonOpts?.temperature).toBe(0.05)
@@ -245,6 +253,17 @@ describe('Orchestrator', () => {
     expect(orch.engine).toBe(llm)
   })
 
+  it('concurrent sessions do not share graph state', async () => {
+    llm.jsonQueue = ['{"type":"reply","message":"Một"}', '{"type":"reply","message":"Hai"}']
+    const [a, b] = await Promise.all([orch.handleChat('u1', 's1', 'câu một'), orch.handleChat('u1', 's2', 'câu hai')])
+    expect(new Set([a.reply, b.reply])).toEqual(new Set(['Một', 'Hai']))
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(2)
+    expect(deps.sessions.getHistory('u1', 's2')).toHaveLength(2)
+    // each session remembers its own question, not the other's
+    expect(deps.sessions.getHistory('u1', 's1')[0]?.content).toBe('câu một')
+    expect(deps.sessions.getHistory('u1', 's2')[0]?.content).toBe('câu hai')
+  })
+
   it('withRag returns a new Orchestrator that carries the swapped store', () => {
     const store = new InMemoryVectorStore()
     store.add([{ id: 'x', text: 'ngưỡng ẩm đất dâu tây 75-80%', embedding: [1, 0, 0] }])
@@ -254,17 +273,17 @@ describe('Orchestrator', () => {
   })
 })
 
-describe('Orchestrator — arg sanitization against the tool schema', () => {
+describe.each(IMPLS)('%s Orchestrator — arg sanitization against the tool schema', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
   let deps: OrchestratorDeps
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeLlm()
     mcp = new FakeMcp()
     deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
   })
 
   it('drops undeclared args (leaked decision message) from a control pending action', async () => {
@@ -300,17 +319,17 @@ describe('Orchestrator — arg sanitization against the tool schema', () => {
   })
 })
 
-describe('Orchestrator — user-facing sensor reads (run direct, offer on reply)', () => {
+describe.each(IMPLS)('%s Orchestrator — user-facing sensor reads (run direct, offer on reply)', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
   let deps: OrchestratorDeps
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeLlm()
     mcp = new FakeMcp()
     deps = makeDeps({ llm, mcp })
-    orch = new Orchestrator(deps)
+    orch = make(deps)
   })
 
   /**
@@ -490,16 +509,16 @@ describe('replyTextOf', () => {
   })
 })
 
-describe('Orchestrator — truncated reply repair', () => {
+describe.each(IMPLS)('%s Orchestrator — truncated reply repair', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeLlm()
     mcp = new FakeMcp()
     llm.completeReturn = 'Câu trả lời hoàn chỉnh bằng văn xuôi.'
-    orch = new Orchestrator(makeDeps({ llm, mcp, replyTemp: 0.3 }))
+    orch = make(makeDeps({ llm, mcp, replyTemp: 0.3 }))
   })
 
   it('regenerates a dangling-colon reply as unconstrained prose at replyTemp', async () => {
@@ -588,15 +607,15 @@ function boricStore(): InMemoryVectorStore {
   return store
 }
 
-describe('Orchestrator — reply notes', () => {
+describe.each(IMPLS)('%s Orchestrator — reply notes', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
-  let orch: Orchestrator
+  let orch: ChatAgent
 
   beforeEach(() => {
     llm = new FakeLlm()
     mcp = new FakeMcp()
-    orch = new Orchestrator(makeDeps({ llm, mcp, store: boricStore() }))
+    orch = make(makeDeps({ llm, mcp, store: boricStore() }))
   })
 
   it('appends the source of the chunk a knowledge reply drew on', async () => {
@@ -606,7 +625,7 @@ describe('Orchestrator — reply notes', () => {
   })
 
   it("states the profile's range when a general range question is answered without it", async () => {
-    orch = new Orchestrator(makeDeps({ llm, mcp }))
+    orch = make(makeDeps({ llm, mcp }))
     llm.jsonQueue = ['{"type":"reply","message":"Dâu tây thích hợp ở 15 - 26°C."}']
     const res = await orch.handleChat('u1', 's1', 'Cây dâu tây thích hợp nhiệt độ khoảng bao nhiêu?')
     expect(res.reply).toBe(
@@ -669,14 +688,14 @@ describe('Orchestrator — reply notes', () => {
   })
 })
 
-describe('Orchestrator — decision token cap', () => {
+describe.each(IMPLS)('%s Orchestrator — decision token cap', (_impl, make) => {
   // The shape a capped decision arrives in: the message string never closed (a stray "}" inside it included).
   const CAPPED_REPLY = '{"type":"reply","message":"Rệp hại dâu, nên luân phiên các hoạt chất để tránh kháng sinh;} <|im_start|> userório usuário não não'
   const CAPPED_TOOL = '{"type":"tool","message":"Mình sẽ bật bơm tưới cho esp32-01","tool":"set_pu'
 
   it('passes the cap to decision calls and not to free-text calls', async () => {
     const llm = new FakeLlm()
-    const orch = new Orchestrator(makeDeps({ llm, decisionMaxTokens: 400 }))
+    const orch = make(makeDeps({ llm, decisionMaxTokens: 400 }))
     llm.jsonQueue = ['{"type":"reply","message":"Các nguyên nhân gồm:"}']
     await orch.handleChat('u1', 's1', 'vì sao lá vàng?')
     expect(llm.lastJsonOpts?.maxTokens).toBe(400)
@@ -686,7 +705,7 @@ describe('Orchestrator — decision token cap', () => {
   it('falls back when both attempts are cut off by the cap', async () => {
     const llm = new FakeLlm()
     const mcp = new FakeMcp()
-    const orch = new Orchestrator(makeDeps({ llm, mcp, decisionMaxTokens: 400 }))
+    const orch = make(makeDeps({ llm, mcp, decisionMaxTokens: 400 }))
     llm.jsonQueue = [CAPPED_REPLY, CAPPED_TOOL]
     const res = await orch.handleChat('u1', 's1', 'rệp hại dâu xử lý sao?')
     expect(res.reply).toBe('Xin lỗi, mình chưa xử lý được yêu cầu. Bạn nói rõ hơn giúp mình nhé.')

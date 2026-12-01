@@ -8,6 +8,14 @@ import type { McpGateway, McpToolResult } from '../src/mcp/client'
 import { SessionStore } from '../src/memory/sessions'
 import { InMemoryVectorStore } from '../src/rag/store'
 import { AppState } from '../src/setup/state'
+import { GraphOrchestrator } from '../src/agent/graph'
+import type { ChatAgent, OrchestratorDeps } from '../src/agent/types'
+
+// The HTTP/SSE contract must hold for both agent loops.
+const IMPLS: Array<[string, (deps: OrchestratorDeps) => ChatAgent]> = [
+  ['native', (deps) => new Orchestrator(deps)],
+  ['langchain', (deps) => new GraphOrchestrator(deps)],
+]
 
 class FakeLlm implements LlmEngine {
   jsonQueue: string[] = []
@@ -48,8 +56,8 @@ class FakeMcp implements McpGateway {
   }
 }
 
-function makeApp(llm: FakeLlm, mcp: FakeMcp) {
-  const orch = new Orchestrator({
+function makeApp(llm: FakeLlm, mcp: FakeMcp, make: (deps: OrchestratorDeps) => ChatAgent) {
+  const orch = make({
     llm,
     mcp,
     store: new InMemoryVectorStore(),
@@ -88,7 +96,7 @@ function tokensOf(frames: SseFrame[]): string {
     .join('')
 }
 
-describe('POST /chat/stream', () => {
+describe.each(IMPLS)('%s POST /chat/stream', (_impl, make) => {
   let llm: FakeLlm
   let mcp: FakeMcp
 
@@ -111,7 +119,7 @@ describe('POST /chat/stream', () => {
   })
 
   it('returns plain JSON 400 on an invalid body', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({ method: 'POST', url: '/chat/stream', payload: { userId: 'u1' } })
     expect(res.statusCode).toBe(400)
     expect(res.headers['content-type']).toContain('application/json')
@@ -121,7 +129,7 @@ describe('POST /chat/stream', () => {
 
   it('streams token frames and finishes with a done frame', async () => {
     llm.jsonQueue = ['{"type":"reply","message":"Chào bạn!"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/chat/stream',
@@ -139,7 +147,7 @@ describe('POST /chat/stream', () => {
 
   it('carries the pendingAction of a control tool through the done frame', async () => {
     llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"d1","on":true}}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/chat/stream',
@@ -158,7 +166,7 @@ describe('POST /chat/stream', () => {
     // The scanner may emit a token ending in a lone high surrogate; well-formed
     // JSON.stringify must escape it so no U+FFFD ever reaches the client.
     llm.deltas = ['{"type":"reply","message":"Dâu \\ud83c', '\\udf53!"}']
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/chat/stream',
@@ -173,7 +181,7 @@ describe('POST /chat/stream', () => {
 
   it('ends with a terminal error frame when the stream blows up mid-flight', async () => {
     llm.failStream = true
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'POST',
       url: '/chat/stream',
@@ -188,7 +196,7 @@ describe('POST /chat/stream', () => {
   })
 
   it('answers a CORS preflight for a browser chat app on another origin', async () => {
-    const app = makeApp(llm, mcp)
+    const app = makeApp(llm, mcp, make)
     const res = await app.inject({
       method: 'OPTIONS',
       url: '/chat/stream',
