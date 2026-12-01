@@ -267,7 +267,7 @@ export class Orchestrator implements ChatAgent {
       // attaches them to a reply decision (handled above); a direct request for
       // the data IS the user's consent, so we don't gate it behind a confirm.
       yield { type: 'tool_status', tool: toolName, note: `Đang đọc dữ liệu (${toolName})…` }
-      const toolCall = await callReadTool(this.deps.mcp, toolName, args)
+      const toolCall = await callReadTool(this.deps.mcp, toolName, args, signal)
       if (toolCall.routeError) {
         // MCP route/URL sai hoặc tool không tồn tại: báo thẳng cho người dùng,
         // đừng để LLM diễn giải che mất lỗi.

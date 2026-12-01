@@ -120,9 +120,7 @@ describe.each<[string, (u: string) => Closable]>([
     }
   })
 
-  // PlantMcpClient connects lazily without a lock, so concurrent first calls collide; only the LangChain gateway
-  // promises this.
-  it.skipIf(_n === 'native')('two concurrent callTools both succeed', async () => {
+  it('two concurrent callTools both succeed', async () => {
     const res = await withGw(url, (g) =>
       Promise.all([g.callTool('get_latest_sensor', {}), g.callTool('get_latest_sensor', {})]),
     )

@@ -352,7 +352,7 @@ export class GraphOrchestrator implements ChatAgent {
     const write = config.writer as Write
     const { name, args } = s.toolCall!
     write({ type: 'tool_status', tool: name, note: `Đang đọc dữ liệu (${name})…` })
-    const result = await callReadTool(this.deps.mcp, name, args)
+    const result = await callReadTool(this.deps.mcp, name, args, config.signal)
     if (result.routeError) {
       // MCP route/URL sai hoặc tool không tồn tại: báo thẳng, đừng để LLM diễn giải che mất lỗi.
       write({ type: 'token', text: result.text })

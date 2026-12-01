@@ -20,6 +20,19 @@ function contentText(content: unknown): string {
 }
 
 /**
+ * The MCP no longer knows our session (it restarted). The spec answers 404 before handling the request, so the call
+ * never ran and is safe to send again on a new session — control tools included. The adapter wraps the SDK error,
+ * so look down the `cause` chain.
+ */
+function isSessionExpired(err: unknown): boolean {
+  let e = err as { status?: unknown; code?: unknown; cause?: unknown } | undefined
+  for (let depth = 0; e && depth < 5; depth++, e = e.cause as typeof e) {
+    if (e.status === 404 || e.code === 404) return true
+  }
+  return false
+}
+
+/**
  * McpGateway built on @langchain/mcp-adapters' MultiServerMCPClient (one
  * Streamable-HTTP server). Semantics match PlantMcpClient: tool-reported errors
  * come back as `isError: true`, transport / unknown-tool failures throw.
@@ -48,7 +61,21 @@ export class LangChainMcpGateway implements McpGateway {
   }
 
   /** Raw MCP tool list: the adapter's StructuredTools drop `inputSchema`, so read the underlying client. */
+  /** Every failure drops the connection (see reset); an expired session is also retried once on a new one. */
+  private async retryExpired<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn()
+    } catch (err) {
+      if (!isSessionExpired(err)) throw err
+      return fn()
+    }
+  }
+
   async listTools(): Promise<McpTool[]> {
+    return this.retryExpired(() => this.listToolsOnce())
+  }
+
+  private async listToolsOnce(): Promise<McpTool[]> {
     try {
       const raw = await this.client().getClient(SERVER)
       if (!raw) throw new Error(`Unable to connect to MCP server at ${this.url}`)
@@ -72,6 +99,10 @@ export class LangChainMcpGateway implements McpGateway {
   }
 
   async callTool(name: string, args: Record<string, unknown>): Promise<McpToolResult> {
+    return this.retryExpired(() => this.callToolOnce(name, args))
+  }
+
+  private async callToolOnce(name: string, args: Record<string, unknown>): Promise<McpToolResult> {
     try {
       const mcp = this.client()
       const tools = await (this.tools ??= mcp.getTools())

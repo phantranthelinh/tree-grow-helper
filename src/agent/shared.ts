@@ -119,13 +119,19 @@ export function sanitizeToolArgs(
   )
 }
 
+/**
+ * Run a read tool and turn any failure into text for the model. An aborted turn is the exception: it throws, so
+ * the loop stops instead of deciding again on a "could not call" result and remembering a turn nobody received.
+ */
 export async function callReadTool(
   mcp: McpGateway,
   toolName: string,
   args: Record<string, unknown>,
+  signal?: AbortSignal,
 ): Promise<{ text: string; routeError: boolean }> {
   try {
     const res = await mcp.callTool(toolName, args)
+    signal?.throwIfAborted()
     if (res.isError) {
       const detail = res.text || 'thiết bị báo lỗi'
       const routeError = isRouteErrorText(detail)
@@ -138,6 +144,7 @@ export async function callReadTool(
     }
     return { text: res.text || '(không có dữ liệu)', routeError: false }
   } catch (err) {
+    signal?.throwIfAborted()
     const info = describeMcpError(err)
     const hint = info.route ? ' — kiểm tra lại route/URL MCP hoặc tên tool.' : ''
     return { text: `⚠️ Không gọi được MCP tool "${toolName}": ${info.message}${hint}`, routeError: info.route }
@@ -308,7 +315,7 @@ export async function* executeReadPendingEvents(
   pending: PendingAction,
   signal?: AbortSignal,
 ): AsyncGenerator<ChatStreamEvent, string, unknown> {
-  const toolCall = await callReadTool(deps.mcp, pending.tool, pending.args)
+  const toolCall = await callReadTool(deps.mcp, pending.tool, pending.args, signal)
   if (toolCall.routeError) {
     // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
     yield { type: 'token', text: toolCall.text }
