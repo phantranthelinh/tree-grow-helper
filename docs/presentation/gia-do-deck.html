@@ -283,6 +283,25 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s31-patch li::before { content: "✗"; color: var(--stop); font-weight: 800; }
 #s31-why-rag .s31-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
 
+/* 5 · fine-tuning: the other path, before the two are compared */
+#s32-finetune .s32-flow { position: absolute; left: 72px; right: 72px; top: 196px; display: grid; grid-template-columns: 196px 36px 306px 36px 296px 36px 1fr; align-items: start; }
+.s32-step { padding-top: 12px; border-top: 3px solid var(--line); }
+.s32-step h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 26px; line-height: 1.2; }
+.s32-step p { margin: 0; font-size: 19px; line-height: 1.4; color: var(--ink-soft); }
+.s32-step .s32-model { margin-top: 8px; font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--ink); }
+.s32-step.out { border-top-color: var(--bean); }
+.s32-step.out h3 { color: var(--bean); }
+.s32-op { margin-top: -13px; text-align: center; font-size: 28px; line-height: 28px; font-weight: 700; color: var(--ink-soft); }
+.s32-record { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 16px; line-height: 1.6; white-space: pre-wrap; }
+.s32-record b { color: var(--head); font-weight: 600; }
+.s32-loop { margin: 4px 0 0; padding-left: 32px; font-size: 19px; line-height: 1.45; }
+.s32-loop li::marker { color: var(--ink-soft); font-family: var(--font-mono); }
+#s32-finetune .s32-again { margin-top: 8px; font-size: 18px; }
+#s32-finetune .s32-ways { position: absolute; left: 72px; right: 72px; top: 462px; display: grid; }
+.s32-row { display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 20px; line-height: 1.35; }
+.s32-row .k { font-weight: 700; }
+#s32-finetune .s32-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
+
 /* 5 · train or read */
 #s05-train-or-read .s05-fork { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
 .s05-path { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
@@ -571,7 +590,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </svg>
   <aside class="notes" data-min="0.5">
     <p><b>Mở:</b> "Một model nhỏ chạy trên laptop biết rất ít. Hôm nay mình cho thấy cách làm nó trả lời đúng bằng dữ liệu, không phải bằng cách train lại."</p>
-    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, RAG làm từng bước thế nào, hệ thống quanh model, rồi demo và số đo. Bấm → mạng sáng lên.</p>
+    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, fine-tune và RAG khác nhau thế nào, RAG làm từng bước thế nào, hệ thống quanh model, rồi demo và số đo. Bấm → mạng sáng lên.</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
   </aside>
 </section>
@@ -644,9 +663,54 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s31-line">Cần đưa tài liệu vào tự động: train lại model, hoặc để server tự tìm vài đoạn lúc hỏi (RAG).</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Model nào cũng chỉ biết những gì nó đã thấy lúc train."</p>
-    <p><b>Ý chính:</b> Ba chỗ hụt. (1) Kiến thức dừng ở ngày train, gọi là knowledge cutoff: chuyện xảy ra sau ngày đó model không biết. Chatbot lớn trên cloud bù bằng cách tự lên mạng tìm; model chạy trên máy như ở đây thì không lên mạng. (2) Tài liệu riêng: tài liệu nội bộ, hồ sơ soạn tay, số đo cảm biến của mình không nằm trong dữ liệu train, cũng không có trên mạng để tìm. (3) Không biết thì model vẫn đoán: câu trả lời trôi chảy mà sai, gọi là ảo giác. Đó chính là câu 20–25°C ở đầu bài. Cách chữa cháy quen thuộc là đính kèm tài liệu vào khung chat rồi dặn "trả lời theo tài liệu này". Nhưng lần nào hỏi cũng phải đính kèm lại; người hỏi không phải lúc nào cũng có file trong tay, hay biết tài liệu nằm ở đâu; và đề bài có giới hạn độ dài, nhiều file thì không vừa. Cần một cách đưa đúng đoạn tài liệu vào, tự động.</p>
+    <p><b>Ý chính:</b> Ba chỗ hụt. (1) Kiến thức dừng ở ngày train, gọi là knowledge cutoff: chuyện xảy ra sau ngày đó model không biết. Chatbot lớn trên cloud bù bằng cách tự lên mạng tìm; model chạy trên máy như ở đây thì không lên mạng. (2) Tài liệu riêng: tài liệu nội bộ, hồ sơ soạn tay, số đo cảm biến của mình không nằm trong dữ liệu train, cũng không có trên mạng để tìm. (3) Không biết thì model vẫn đoán: câu trả lời trôi chảy mà sai, gọi là ảo giác. Đó chính là câu 20–25°C ở đầu bài. Cách chữa cháy quen thuộc là đính kèm tài liệu vào khung chat rồi dặn "trả lời theo tài liệu này". Nhưng lần nào hỏi cũng phải đính kèm lại; người hỏi không phải lúc nào cũng có file trong tay, hay biết tài liệu nằm ở đâu; và đề bài có giới hạn độ dài, nhiều file thì không vừa. Cần một cách đưa đúng đoạn tài liệu vào, tự động. Slide tiếp theo: đường thứ nhất, fine-tune.</p>
     <p><b>Nguồn:</b> ba chỗ hụt và cách đính kèm tài liệu là đặc điểm chung của LLM, không phải số đo của dự án. Model trong dự án không có công cụ tìm trên mạng: công cụ nó gọi được là danh sách MCP lấy lúc khởi động (<code>mcp.listTools()</code> trong <code>src/setup/init.ts</code>; bản tĩnh dự phòng: <code>src/mcp/knownTools.ts</code>, chỉ gồm công cụ thiết bị), không có công cụ tìm trên mạng. Câu 20–25°C: khối <code>demo-recordings</code>, case <code>bs-kb-temp</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không nhồi hết tài liệu vào đề bài?" Đề bài có giới hạn độ dài, nên RAG chỉ đưa vào tối đa 4 đoạn liên quan.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s32-finetune" data-part="rag" data-steps="2">
+  <p class="eyebrow">Fine-tuning</p>
+  <h2 class="slide-title">Train tiếp model bằng ví dụ của mình</h2>
+  <div class="s32-flow">
+    <div class="s32-step s32-first">
+      <h3>Model gốc</h3>
+      <p>Đã train sẵn trên dữ liệu chung</p>
+      <p class="s32-model">qwen2.5 3B</p>
+    </div>
+    <div class="s32-op s32-first" aria-hidden="true">+</div>
+    <div class="s32-step s32-first">
+      <h3>Dữ liệu mẫu</h3>
+      <p>Rất nhiều cặp hỏi–đáp soạn tay, mỗi cặp như:</p>
+      <pre class="s32-record"><b>hỏi</b> Ngâm đỗ xanh bao lâu?
+<b>đáp</b> Ngâm 4 giờ ở 35°C.</pre>
+    </div>
+    <div class="s32-op s32-later" aria-hidden="true">→</div>
+    <div class="s32-step s32-later">
+      <h3>Huấn luyện</h3>
+      <ol class="s32-loop">
+        <li>Model đoán câu đáp</li>
+        <li>So với đáp án mẫu</li>
+        <li>Chỉnh trọng số cho gần hơn</li>
+      </ol>
+      <p class="s32-again">↻ Lặp nhiều vòng, chạy trên GPU</p>
+    </div>
+    <div class="s32-op s32-later" aria-hidden="true">→</div>
+    <div class="s32-step out s32-later">
+      <h3>Model mới</h3>
+      <p>Trọng số đã đổi. Kiến thức nằm luôn trong model.</p>
+    </div>
+  </div>
+  <div class="s32-ways" role="table" aria-label="Hai cách fine-tune">
+    <div class="s32-row" role="row"><span class="k" role="rowheader">Full fine-tune</span><span role="cell">Chỉnh toàn bộ trọng số. Cần GPU nhiều bộ nhớ.</span></div>
+    <div class="s32-row" role="row"><span class="k" role="rowheader">LoRA</span><span role="cell">Giữ nguyên model gốc, chỉ train một phần nhỏ gắn thêm. Nhẹ hơn nhiều.</span></div>
+  </div>
+  <p class="s32-line">Kiến thức nằm trong trọng số: muốn đổi một con số thì soạn lại dữ liệu rồi train lại.</p>
+  <aside class="notes" data-min="1.5">
+    <p><b>Mở:</b> "Đường thứ nhất là train lại model. Người ta gọi là fine-tune: lấy một model đã train sẵn rồi train tiếp trên dữ liệu của mình."</p>
+    <p><b>Ý chính:</b> Vào slide: hai thứ cần có. Model gốc, ở đây là qwen2.5 3B, đã học từ dữ liệu chung. Dữ liệu mẫu là rất nhiều cặp hỏi–đáp soạn sẵn; muốn model nhớ một sự kiện thì cùng sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Bấm lần một: huấn luyện. Model đoán câu đáp, so với đáp án mẫu, chỉnh trọng số một chút để lần sau đoán gần hơn, lặp lại nhiều vòng trên GPU. Ra một model mới cùng kích thước, chỉ khác trọng số. Bấm lần hai: hai cách làm. Full fine-tune chỉnh toàn bộ khoảng 3 tỷ trọng số, cần GPU nhiều bộ nhớ. LoRA giữ nguyên model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp, nên nhẹ hơn nhiều; đây là cách hay dùng hiện nay. Cách nào thì kiến thức cũng nằm trong trọng số: muốn đổi "4 giờ" thành con số khác là soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Slide tiếp theo đặt hai đường cạnh nhau.</p>
+    <p><b>Nguồn:</b> cặp hỏi–đáp ví dụ lấy từ hồ sơ <code>src/domain/knowledge/bean-sprout.json</code> (trường <code>planting</code>: ngâm hạt tối ưu ở 35°C trong 4 giờ, Tạp chí VAAS); tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Dự án không fine-tune: repo không có bước huấn luyện nào, phần "cách nói" dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code>. Phần còn lại là đặc điểm chung của phương pháp, không phải số đo của dự án. LoRA (Hu và cộng sự, 2021) giữ trọng số gốc đứng yên và chỉ train các ma trận nhỏ gắn thêm; với GPT-3 175B, số trọng số phải train giảm khoảng 10.000 lần. Ovadia và cộng sự, 2023 ("Fine-Tuning or Retrieval?") đo thấy RAG đưa kiến thức vào model tốt hơn fine-tune trên văn bản tài liệu, và model chỉ học được sự kiện mới khi thấy nó dưới nhiều cách diễn đạt. Gekhman và cộng sự, 2024 thấy fine-tune trên kiến thức model chưa biết làm model dễ bịa hơn.</p>
+    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA (QLoRA của Dettmers và cộng sự, 2023 fine-tune được model 65B trên một GPU 48 GB). Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức.</p>
   </aside>
 </section>
 
@@ -679,7 +743,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <p class="s05-verdict">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án không train, chỉ dùng RAG và ví dụ mẫu.</p>
   <aside class="notes" data-min="2">
-    <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Muốn model biết thêm một lĩnh vực có hai đường: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. Dự án này không train."</p>
+    <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Đặt hai đường cạnh nhau: sửa chính model như vừa xem, hoặc cho nó đọc tài liệu lúc hỏi. Dự án này không train."</p>
     <p><b>Ý chính:</b> Model là qwen2.5-3b-instruct, khoảng 3 tỷ tham số, chạy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào đề bài. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Nguồn:</b> tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện hay khởi động lại server; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (server gắn dòng "Nguồn tham khảo" sau câu trả lời). "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
@@ -824,7 +888,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
     <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) người dùng nhập câu hỏi; (2) retriever tìm thông tin liên quan đến câu hỏi; (3) thông tin đó được ghép vào đề bài làm ngữ cảnh; (4) LLM sinh câu trả lời cho đề bài; (5) câu trả lời về lại người dùng. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi: Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa câu hỏi qua đúng embedding model đó, ra một vector câu hỏi (chấm xanh lá); vector database lấy các vector gần nó nhất (chấm xám trong vòng cam), đó là ngữ cảnh. Bấm lần 3: ngữ cảnh cộng câu hỏi thành prompt, LLM sinh câu trả lời, câu trả lời chạy về application từng chữ. Điều phải nhớ: chunk và câu hỏi đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau.</p>
-    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF đã duyệt cùng hồ sơ cây (slide 6); mỗi chunk khoảng 600 ký tự (slide 7); embedding model là bge-m3, vector 1024 chiều (slide 8); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 đoạn (slide 9); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 đoạn và câu hỏi (slide 10); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
+    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF đã duyệt cùng hồ sơ cây (slide 7); mỗi chunk khoảng 600 ký tự (slide 8); embedding model là bge-m3, vector 1024 chiều (slide 9); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 đoạn (slide 10); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 đoạn và câu hỏi (slide 11); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
     <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>. Vị trí các chấm là minh hoạ.</p>
     <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
   </aside>
@@ -998,7 +1062,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <span class="illus-tag">minh hoạ</span>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Chỉ tìm theo nghĩa thì có lúc trượt những chữ hiếm, và tìm ra rồi còn phải chọn: đề bài chỉ có chỗ cho 4 đoạn."</p>
-    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 8, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
+    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 9, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
     <p><b>Nguồn:</b> điểm nghĩa (cosine) của 4 đoạn nước kẹo: <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, case <code>bs-kb-banned</code>. Thứ hạng BM25 tính lại bằng <code>src/rag/lexical.ts</code> trên đúng 30 đoạn của kho. Trộn RRF với k = 60, đoạn lọt top 4 từ khoá được miễn bước lọc điểm; truy vấn ghép <code>prevQuery</code> và nhóm 12 ứng viên cho MMR (<code>topK</code> × 3) nằm trong <code>src/rag/retrieve.ts</code>. Bên trái chỉ liệt kê 4 đoạn cuối cùng, không phải cả bảng xếp hạng theo nghĩa. Ngưỡng và trọng số: <code>src/config.ts</code> (<code>RAG_REL_MARGIN</code> 0,15, <code>RAG_TOP_K</code> 4, <code>RAG_MMR_LAMBDA</code> 0,7). Điểm của 8 thẻ trong phần chọn đoạn là minh hoạ, không phải số đo.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu, ví dụ hỏi "ủ" mà sách viết "ươm". Mỗi cách bù chỗ yếu của cách kia. "Sao lại 0,15?" Điểm của bge-m3 trên một kho chỉ nói về giá đỗ rất sát nhau, nên ngưỡng chỉ cắt phần đuôi khi có đoạn nổi hẳn lên; phần lớn câu hỏi vẫn giữ đủ 4 đoạn.</p>
   </aside>
@@ -1026,7 +1090,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div class="s12-page"><div class="s12-num">22–24°C</div><div class="s12-hum">độ ẩm 95%</div></div>
     </div>
   </div>
-  <p class="s12-cap">Cả hai đoạn cùng được chép vào đề bài cho một câu hỏi (slide 9). Model không tự phân xử được.</p>
+  <p class="s12-cap">Cả hai đoạn cùng được chép vào đề bài cho một câu hỏi (slide 10). Model không tự phân xử được.</p>
   <div class="s12-flip">
     <div class="s12-face s12-front">
       <div>
@@ -1044,7 +1108,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s12-banner">Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Đây là slide quan trọng nhất của bài."</p>
-    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 9, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
+    <p><b>Ý chính:</b> Đề bài gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào đề bài: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Đề bài có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 10, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào đề bài cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
     <p><b>Trả lời câu hỏi soạn sẵn đầu tiên của demo:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
     <p><b>Nguồn:</b> <code>src/domain/knowledge/bean-sprout.json</code> (<code>temperature_range</code>, <code>humidity_range</code>, trường <code>notes</code> ghi "BẢN NHÁP chờ duyệt" và nêu hai nguồn chưa thống nhất). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Câu chèn vào đề bài do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; slide lược phần cuối của câu, "giờ chiếu sáng/ngày 0-0 giờ", vì giá ươm trong tối; luật ưu tiên là luật 10 trong <code>src/llm/prompt.ts</code>. Thứ tự năm phần của đề bài: <code>src/llm/prompt.ts</code>; 7 ví dụ mẫu của giá đỗ: <code>src/domain/fewshot.ts</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất.</p>
@@ -1125,7 +1189,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="5">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một model 3B. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
-    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 14 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
+    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong đề bài chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 15 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
     <p><b>Khi demo hỏng:</b> một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …". Nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn; câu tưới dừng ở Có/Không. Lúc ghi MCP không chạy, nên trả lời "có" sẽ báo lỗi thiết bị.</p>
     <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra <code>.env</code> không đặt <code>DEFAULT_PLANT</code> sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct, bật Enable CORS ở Developer → Server. (3) Tuỳ chọn: bật MCP <code>http://localhost:8100/mcp</code> nếu muốn trả lời "có" cho lệnh tưới. (4) Mở <code>gia-do-deck.html</code>, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới ngay trước buổi nói, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
@@ -1160,7 +1224,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Ý chính:</b> Bộ chấm bài có 12 câu hỏi giá đỗ, sau thêm 4 câu khó (vòng mới nhất: chọn đúng 4/4, trích đúng số liệu 1/1, sạch chữ lạ 4/4). Các thước đo: chọn đúng hành động (trả lời, đọc cảm biến hay điều khiển), đúng mức an toàn (lệnh điều khiển phải hỏi trước), trích đúng số liệu, sạch chữ lạ, tìm đúng đoạn sách. Chấm theo cùng tiêu chí hiện tại, vòng đầu 16/11 và vòng mới nhất 19/11 đều 12/12, 12/12, 6/6 và tìm đúng đoạn sách 7/7. Khác biệt đo được thật là chữ lạ: vòng đầu có chữ Nga, chữ Trung lọt ra, lúc đó chưa có thước đo này; vòng mới nhất sạch 12/12. Lúc chạy vòng đầu, bộ chấm cũ ghi 5/6 và 5/7: câu thu hoạch trả lời "2,5 ngày ươm", đúng theo ĐH Cần Thơ, nhưng tiêu chí khi đó chỉ nhận "48"; hai câu tìm trúng một đoạn tài liệu khác với đoạn được đánh dấu. Tiêu chí được sửa ngay tối 16/11. Bài học đi kèm "đo, đừng đoán": chính thước đo cũng phải được kiểm.</p>
     <p><b>Khung:</b> Đây là cách quyết định model nhỏ đã đủ cho một việc chưa: đo trên bộ câu hỏi của chính việc đó; đạt thì đủ, không đạt thì mới tính đến model lớn hơn.</p>
     <p><b>Nguồn:</b> <code>data/eval/r0-bean-sprout-default-2026-11-16T13-34-06-975Z.json</code> và <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code> (<code>summary</code>, <code>summaryR1</code>); vòng đầu chấm lại theo tiêu chí hiện tại trong <code>src/eval/dataset.ts</code> (sửa ở commit <code>af6c85a</code>). Chạy bằng <code>npm run eval</code>, cần LM Studio.</p>
-    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 14 là những lỗi mà các thước đo này chưa bắt được.</p>
+    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 15 là những lỗi mà các thước đo này chưa bắt được.</p>
   </aside>
 </section>
 
@@ -1678,6 +1742,22 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     tl.fromTo($$(el, '.s31-patch li'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 'step0+=0.3')
     tl.addLabel('step1')
     tl.fromTo($(el, '.s31-line'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1')
+    tl.addLabel('step2')
+    return tl
+  })
+
+  Deck.register('s32-finetune', function (el, gsap) {
+    var later = $$(el, '.s32-later')
+    var rows = $$(el, '.s32-row')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
+    reveal(tl, $$(el, '.s32-first'), 0.3, { stagger: 0.15 })
+    tl.fromTo(later.concat(rows, $(el, '.s32-line')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo(later, { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.2 }, 'step0')
+    tl.addLabel('step1')
+    tl.fromTo(rows, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.12 }, 'step1')
+    tl.fromTo($(el, '.s32-line'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1+=0.4')
     tl.addLabel('step2')
     return tl
   })
