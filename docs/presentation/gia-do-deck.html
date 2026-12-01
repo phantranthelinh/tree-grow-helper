@@ -247,6 +247,13 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s01-node { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
 .s01-node-lit { fill: var(--bloom); opacity: 0; }
 
+/* 2 · agenda */
+#s02-agenda .s02-flow { position: absolute; left: 72px; right: 72px; top: 196px; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: none; }
+.s02-flow li { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1.2; }
+.s02-flow li:last-child { border-bottom: 0; }
+.s02-flow .n { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--bean); }
+.s02-flow small { grid-column: 2; display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 18px; font-weight: 400; color: var(--ink-soft); }
+
 /* 3 · local */
 #s03-local .s03-cmp { position: absolute; left: 72px; right: 72px; top: 196px; display: grid; grid-template-columns: 190px 1fr 1fr; column-gap: 28px; }
 .s03-head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 2px solid var(--line); }
@@ -492,16 +499,16 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s19-settings input { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 14px; }
 .s19-settings .row { display: flex; gap: 8px; }
 
-/* 20 · still wrong */
-#s20-still-wrong .s20-list { position: absolute; left: 72px; right: 72px; top: 168px; display: grid; gap: 20px; }
-.s20-card { display: grid; grid-template-columns: 1fr 380px; gap: 28px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.s20-q { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
-.s20-quote { margin: 0; font-size: 21px; line-height: 1.45; }
-.s20-err { padding-bottom: 2px; background: linear-gradient(var(--stop), var(--stop)) no-repeat 0 100% / calc(var(--u, 0) * 100%) 3px; }
-.s20-doc { align-self: center; padding-left: 18px; border-left: 3px solid var(--bean); font-size: 18px; line-height: 1.45; }
-.s20-doc b { display: block; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.04em; color: var(--bean); }
-
-#s20-still-wrong .s20-bound { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 16px; border-left: 4px solid var(--bean); font-size: 21px; line-height: 1.4; }
+/* 20 · what the eval misses */
+#s20-still-wrong .lead { font-size: 22px; max-width: 1100px; }
+#s20-still-wrong .s20-kinds { position: absolute; left: 72px; right: 72px; top: 232px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.s20-kind { padding: 16px 22px 18px; border: 1px solid var(--line); border-top: 4px solid var(--stop); border-radius: 10px; background: var(--panel); }
+.s20-kind h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 26px; line-height: 1.2; }
+.s20-kind p { margin: 0; font-size: 19px; line-height: 1.45; }
+.s20-q { margin-top: 10px !important; padding-left: 14px; border-left: 3px solid var(--ink-soft); font-size: 18px !important; color: var(--ink-soft); }
+#s20-still-wrong .s20-why { position: absolute; left: 72px; right: 72px; top: 500px; margin: 0; font-size: 20px; line-height: 1.4; color: var(--ink-soft); }
+.s20-why b { color: var(--ink); margin-right: 6px; }
+#s20-still-wrong .s20-bound { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 21px; font-weight: 600; line-height: 1.4; }
 
 /* 18 · recap */
 #s21-recap .s21-takes { position: absolute; left: 72px; right: 72px; top: 236px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
@@ -518,20 +525,36 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 <div class="viewport">
 <main class="stage" id="stage">
 
-<section class="slide" id="s01-title" data-part="mo-dau" data-steps="1">
+<section class="slide" id="s01-title" data-part="mo-dau" data-steps="0">
   <div class="s01-text">
     <p class="eyebrow">RAG · Retrieval-Augmented Generation</p>
     <h1 class="s01-h">Cho LLM đọc trước khi trả lời<span class="sub">RAG từ nền tảng đến demo</span></h1>
-    <p class="lead">Vì sao cần RAG, khác fine-tuning ở đâu, rồi đi từng bước: chunking, embedding, hybrid search, <span class="nobr">prompt.</span></p>
   </div>
   <svg class="s01-art" viewBox="0 0 500 620" aria-hidden="true">
     <g class="s01-net"></g>
   </svg>
   <aside class="notes" data-min="0.5">
     <p><b>Mở:</b> "LLM trả lời trôi chảy, nhưng không biết tài liệu của mình. Hôm nay nói về cách cho nó đọc đúng tài liệu ngay lúc hỏi, gọi là RAG, thay vì train lại."</p>
-    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, fine-tune và RAG khác nhau thế nào, RAG làm từng bước thế nào, rồi số đo, và cuối cùng là demo. Bấm → mạng sáng lên.</p>
-    <p><b>Chuyển:</b> "Bắt đầu từ một câu hỏi: vì sao model hay trả lời sai về chuyện của mình?"</p>
+    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, fine-tune và RAG khác nhau thế nào, RAG làm từng bước thế nào, rồi số đo, và cuối cùng là demo.</p>
+    <p><b>Chuyển:</b> "Trước hết, buổi hôm nay gồm những phần này."</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s02-agenda" data-part="mo-dau" data-steps="0">
+  <p class="eyebrow">Nội dung</p>
+  <h2 class="slide-title">Hôm nay đi qua năm bước</h2>
+  <ol class="s02-flow">
+    <li><span class="n">1</span>Vì sao LLM cần đọc tài liệu</li>
+    <li><span class="n">2</span>RAG hay fine-tuning</li>
+    <li><span class="n">3</span>RAG từng bước<small>chunking → embedding → hybrid search → augmentation</small></li>
+    <li><span class="n">4</span>Đo xem RAG có đúng không</li>
+    <li><span class="n">5</span>Demo</li>
+  </ol>
+  <aside class="notes" data-min="0.5">
+    <p><b>Mở:</b> "Trước khi vào, đây là đường đi của buổi hôm nay."</p>
+    <p><b>Ý chính:</b> Đọc nhanh, không giải thích sâu. Một: vì sao LLM cần đọc tài liệu. Hai: hai cách đưa tài liệu vào, fine-tuning và RAG, và vì sao chọn RAG. Ba: đi từng bước của RAG: chunking, embedding, hybrid search, augmentation. Bốn: làm sao đo RAG có đúng không, và những lỗi eval chưa bắt được. Năm: demo hỏi thật. Thanh tiến độ phía dưới màn hình cho biết đang ở phần nào.</p>
+    <p><b>Chuyển:</b> "Bắt đầu từ một câu hỏi: vì sao model hay trả lời sai về chuyện của mình?"</p>
   </aside>
 </section>
 
@@ -582,7 +605,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
         <path class="s03-ic-lobe" transform="translate(63.1 -10.6) scale(0.22)" d="M150 312 C 128 310 124 282 142 272 C 132 250 150 230 172 236 C 178 214 210 208 224 224 C 240 208 272 214 274 236 C 296 240 302 268 284 280 C 300 296 286 320 264 316 C 256 332 228 334 220 320 C 206 330 180 332 172 318 C 164 322 154 320 150 312 Z"/>
         <path class="s03-ic-base" d="M22 92 H198 L188 104 H32 Z"/>
       </svg>
-      <div class="s03-name">Model nhỏ trên máy<span class="s03-sub">Chạy trong LM Studio</span></div>
+      <div class="s03-name">Local model</div>
     </div>
 
     <div class="s03-k">Kiến thức</div>
@@ -590,7 +613,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <div class="s03-cell local gap">Biết ít, dễ đoán sai <span class="s03-fix">RAG bù chỗ này</span></div>
 
     <div class="s03-k">Dữ liệu</div>
-    <div class="s03-cell cloud bad">Câu hỏi, số cảm biến gửi ra ngoài</div>
+    <div class="s03-cell cloud bad">Câu hỏi, tài liệu nội bộ gửi ra ngoài</div>
     <div class="s03-cell local">Ở lại trên máy</div>
 
     <div class="s03-k">Chi phí</div>
@@ -604,7 +627,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s03-line">Model nhỏ chỉ thua ở kiến thức, mà kiến thức thì nạp vào được bằng tài liệu. Nạp cách nào, và model nhỏ cộng RAG có đủ không?</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Model nào cũng thiếu kiến thức, mà dự án này còn chọn model nhỏ chạy trên máy. Sao không dùng luôn model lớn trên cloud? Vì chọn model là chọn theo việc."</p>
-    <p><b>Ý chính:</b> Đọc bảng theo từng hàng. Bấm lần một: cột cloud. Model lớn biết rộng, nhưng câu hỏi, số cảm biến và tài liệu nội bộ phải gửi ra ngoài, mỗi lượt gọi tốn tiền, mất mạng là dừng. Bấm lần hai: cột model nhỏ trên máy. Ba hàng dưới nó thắng, chỉ thua đúng một hàng: kiến thức (bộ não nhỏ hơn). Mà kiến thức là thứ đưa vào được bằng tài liệu, không cần đổi model. Nên câu hỏi của cả bài là: với một việc hẹp như tư vấn ươm giá, model nhỏ cộng RAG đã đủ chưa? Nếu đủ thì dùng model lớn là lãng phí. Phần còn lại là cách làm RAG cho tốt và cách đo xem đã đủ hay chưa.</p>
+    <p><b>Ý chính:</b> Đọc bảng theo từng hàng. Bấm lần một: cột cloud. Model lớn biết rộng, nhưng câu hỏi và tài liệu nội bộ phải gửi ra ngoài, mỗi lượt gọi tốn tiền, mất mạng là dừng. Bấm lần hai: cột local model. Ba hàng dưới nó thắng, chỉ thua đúng một hàng: kiến thức (bộ não nhỏ hơn). Mà kiến thức là thứ đưa vào được bằng tài liệu, không cần đổi model. Nên câu hỏi của cả bài là: với một việc hẹp như tư vấn ươm giá, model nhỏ cộng RAG đã đủ chưa? Nếu đủ thì dùng model lớn là lãng phí. Phần còn lại là cách làm RAG cho tốt và cách đo xem đã đủ hay chưa.</p>
     <p><b>Chuyển:</b> "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."</p>
     <p><b>Nguồn:</b> model chạy qua LM Studio, nói chuyện theo chuẩn OpenAI-compatible (CLAUDE.md, mục LLM provider).</p>
     <p><b>Có thể bị hỏi:</b> "Model lớn trên cloud có tốt hơn không?" Về hiểu biết chung thì có. Nhưng câu hỏi nghề vẫn cần đúng số liệu của tài liệu mình chọn, nên model lớn cũng cần cùng một thư viện. Server dùng một lớp giao tiếp chung, đổi nhà cung cấp chỉ là đổi cấu hình ở trang /setup.</p>
@@ -684,7 +707,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s05-verdict">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án không train, chỉ dùng RAG và ví dụ mẫu. Phần sau đi sâu vào RAG.</p>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Vừa xem hai cách nạp tài liệu; giờ đặt chúng cạnh nhau để chọn: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi. Dự án này không train."</p>
-    <p><b>Ý chính:</b> LLM chạy trên máy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Ranh giới). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
+    <p><b>Ý chính:</b> LLM chạy trên máy qua LM Studio. Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bốn hàng trên màn hình: sửa tài liệu rồi nạp lại là xong thay vì huấn luyện lại, và câu trả lời truy được về đoạn nguồn. Ba tiêu chí không lên màn hình, nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp mẫu soạn sẵn, RAG cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện, RAG chỉ tốn embedding và lưu trữ. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Những lỗi eval chưa bắt được). Mỗi cách mạnh ở một việc: fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một model nhỏ và một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Chuyển:</b> "Dự án chọn RAG. Trước khi đi từng bước, nhìn toàn cảnh một lượt."</p>
     <p><b>Nguồn:</b> tên model trong <code>data/eval/*bean*.json</code> (trường <code>model</code>). Phía RAG trong dự án: nạp lại bằng <code>POST /api/setup/rag/rebuild</code>, không cần huấn luyện hay khởi động lại server; dòng "Nguồn tham khảo" do <code>src/agent/replyNotes.ts</code> thêm; phần "cách nói" dự án dạy bằng ví dụ mẫu trong <code>src/domain/fewshot.ts</code> thay vì fine-tune. Các ô phía fine-tuning là đặc điểm chung của phương pháp, không phải số đo của dự án.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không fine-tune?" Tài liệu giá đỗ chỉ có 3 bản PDF, quá ít để train. Fine-tune còn khó kiểm chứng: model nói sai thì không biết nó lấy từ đâu. Với RAG, mỗi câu trả lời truy về được đoạn tài liệu nguồn (server gắn dòng "Nguồn tham khảo" sau câu trả lời). "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
@@ -829,8 +852,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Dự án chọn RAG. Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
     <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi: Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau.</p>
-    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF cùng hồ sơ cây và danh mục bệnh, và tài liệu chỉ vào kho sau khi người duyệt: máy đọc PDF ra chữ, để ở khu chờ; người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo (46.414 ký tự còn 9.952) rồi mới chép vào kho; mỗi chunk khoảng 600 ký tự (slide 7); embedding model là bge-m3, vector 1024 chiều (slide 8); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 9); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 10); LLM chạy trên máy qua LM Studio, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
-    <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành đoạn thế nào."</p>
+    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF cùng hồ sơ cây và danh mục bệnh, và tài liệu chỉ vào kho sau khi người duyệt: máy đọc PDF ra chữ, để ở khu chờ; người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo (46.414 ký tự còn 9.952) rồi mới chép vào kho; mỗi chunk khoảng 600 ký tự (slide 8); embedding model là bge-m3, vector 1024 chiều (slide 9); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 10); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 11); LLM chạy trên máy qua LM Studio, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
+    <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành chunk thế nào."</p>
     <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>; duyệt tài liệu: khu chờ <code>data/staging/bean-sprout-docs.raw.jsonl</code>, kho <code>data/docs/bean-sprout.jsonl</code>, PDF đọc bằng <code>src/rag/scrape/pdf.ts</code>; commit f23bf40 ghi lại lượt duyệt: chỉ xoá, không viết thêm. Vị trí các chấm là minh hoạ.</p>
     <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Sao không để máy tự lọc tài liệu?" Rác vào thì rác ra: một tóm tắt tiếng Anh hay danh sách tài liệu tham khảo lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
   </aside>
@@ -964,9 +987,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Phần chuẩn bị xong; giờ tới lúc có câu hỏi. Tìm chunk nào cho câu hỏi này? Không chỉ một cách, mà hai cách cùng lúc: đó là hybrid search."</p>
-    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 8. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng như 6-BAP, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b>: chấm điểm theo những chữ của query có trong chunk; chữ càng hiếm trong cả kho càng được tính nặng, nên 6-BAP được tính rất nặng. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(60 + hạng) ở từng bảng. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi MMR chọn từng chunk vừa sát query vừa không trùng ý chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu. Phần demo RAG Lab cho xem đúng các cột này: Dense, BM25, RRF, rồi kết quả lọc và MMR.</p>
+    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 9. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng như 6-BAP, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b>: chấm điểm theo những chữ của query có trong chunk; chữ càng hiếm trong cả kho càng được tính nặng, nên 6-BAP được tính rất nặng. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(60 + hạng) ở từng bảng. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi MMR chọn từng chunk vừa sát query vừa không trùng ý chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu. Phần demo RAG Lab cho xem đúng các cột này: Dense, BM25, RRF, rồi kết quả lọc và MMR.</p>
     <p><b>Ở dự án này:</b> query được ghép thêm câu hỏi trước của người dùng thành truy vấn thứ hai (prevQuery); mỗi chunk lấy điểm cao hơn của hai truy vấn. RRF với k = 60. Bước lọc bỏ chunk có điểm cosine kém top-1 quá 0,15 (RAG_REL_MARGIN), trừ chunk lọt top 4 theo BM25. MMR chọn trong 12 ứng viên (top-K × 3), λ = 0,7 (RAG_MMR_LAMBDA): 70% tính độ liên quan, 30% tính độ khác nhau. Top-K = 4 (RAG_TOP_K). Ví dụ thật với câu hỏi nước kẹo: chunk hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị lọc, nhưng đứng thứ 4 theo BM25 nên được giữ; chunk đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào".</p>
-    <p><b>Chuyển:</b> "Có 4 chunk rồi; bước cuối là ghép vào prompt. Nhưng nếu các chunk nói số khác nhau thì sao?"</p>
+    <p><b>Chuyển:</b> "Có top-K chunk rồi; bước cuối là ghép vào prompt. Nhưng nếu các chunk nói số khác nhau thì sao?"</p>
     <p><b>Nguồn:</b> <code>src/rag/retrieve.ts</code> (dense, BM25, RRF, lọc, MMR, prevQuery), <code>src/rag/lexical.ts</code> (BM25), <code>src/config.ts</code> (RAG_REL_MARGIN 0,15, RAG_TOP_K 4, RAG_MMR_LAMBDA 0,7, RAG_HYBRID). Ví dụ nước kẹo: <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, case bs-kb-banned; thứ hạng BM25 tính lại bằng <code>src/rag/lexical.ts</code> trên 30 chunk của kho. Các ví dụ "ủ / ươm" trên slide là minh hoạ.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu. "Sao không chỉ dùng nghĩa?" Nghĩa trượt chữ hiếm như 6-BAP. Mỗi cách bù chỗ yếu của cách kia. "Sao RRF dùng hạng mà không cộng điểm?" Điểm cosine (khoảng 0–1) và điểm BM25 (không giới hạn) không cùng thang; hạng thì so được. "Sao k = 60?" Giá trị hay dùng từ bài báo gốc của RRF; k càng lớn thì chênh lệch giữa các hạng đầu càng nhỏ. "Sao lại 0,15?" Điểm của bge-m3 trên một kho chỉ nói về giá đỗ rất sát nhau, nên ngưỡng chỉ cắt phần đuôi khi có chunk nổi hẳn lên.</p>
   </aside>
@@ -991,8 +1014,8 @@ Context không có thì nói không biết.</pre></div>
   <p class="s12-banner">Hai chunk nói hai số khác nhau? LLM không tự phân xử được: cần một nguồn do người chọn (ví dụ một file cấu hình) để chốt số, và một luật trong instruction bảo LLM theo nguồn đó.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tìm được chunk rồi; bước cuối là chữ A trong RAG, Augmentation: ghép chunk vào prompt. LLM không tự đi tìm tài liệu, nó chỉ đọc những gì server đặt vào prompt."</p>
-    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b>: lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 9, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và server ghi dòng nguồn sau câu trả lời. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn.</p>
-    <p><b>Ở dự án này:</b> prompt có năm phần: luật trả lời (instruction), khoảng tối ưu lấy từ hồ sơ cây, 7 ví dụ mẫu, các chunk tìm được (mỗi chunk có nhãn và nguồn), rồi câu hỏi. Ví dụ thật về mâu thuẫn: hỏi nhiệt độ ủ giá, hai chunk cùng lọt vào context ở bước chọn của slide 9: ĐH Cần Thơ 2016 đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS 2019 trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Nguồn chốt số là hồ sơ cây <code>bean-sprout.json</code>: mỗi lượt server chèn câu "Khoảng tối ưu của cây giá đỗ: nhiệt độ 27-30°C; độ ẩm không khí 60-65%; …" vào prompt, kèm luật "sách nói khác thì luôn theo khoảng này". Nhưng hồ sơ đó vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt. Nên đáp án "đúng" của câu demo đầu tiên là đáp án của một bản nháp. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
+    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b>: lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 10, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và server ghi dòng nguồn sau câu trả lời. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn.</p>
+    <p><b>Ở dự án này:</b> prompt có năm phần: luật trả lời (instruction), khoảng tối ưu lấy từ hồ sơ cây, 7 ví dụ mẫu, các chunk tìm được (mỗi chunk có nhãn và nguồn), rồi câu hỏi. Ví dụ thật về mâu thuẫn: hỏi nhiệt độ ủ giá, hai chunk cùng lọt vào context ở bước chọn của slide 10: ĐH Cần Thơ 2016 đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS 2019 trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Nguồn chốt số là hồ sơ cây <code>bean-sprout.json</code>: mỗi lượt server chèn câu "Khoảng tối ưu của cây giá đỗ: nhiệt độ 27-30°C; độ ẩm không khí 60-65%; …" vào prompt, kèm luật "sách nói khác thì luôn theo khoảng này". Nhưng hồ sơ đó vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt. Nên đáp án "đúng" của câu demo đầu tiên là đáp án của một bản nháp. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
     <p><b>Chuyển:</b> "Đủ các bước rồi. Nhưng làm sao biết RAG có thật sự đúng? Phải đo."</p>
     <p><b>Nguồn:</b> năm phần của prompt: <code>buildSystemPrompt</code> và <code>assembleMessages</code> trong <code>src/llm/prompt.ts</code>; luật ưu tiên khoảng tối ưu là luật 10 trong <code>src/llm/prompt.ts</code>; câu chèn khoảng tối ưu do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; khối context và nhãn nguồn: <code>formatContextText</code> trong <code>src/rag/retrieve.ts</code>; 7 ví dụ mẫu: <code>src/domain/fewshot.ts</code>; hồ sơ: <code>src/domain/knowledge/bean-sprout.json</code> (temperature_range, humidity_range, trường notes ghi "BẢN NHÁP chờ duyệt"). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Khung prompt trên slide là sơ đồ chung, không phải prompt thật.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất. "Sao không nhồi hết tài liệu vào prompt?" Prompt có giới hạn độ dài, và càng nhiều chữ thừa thì model nhỏ càng dễ lạc; nên chỉ đưa top-K chunk.</p>
@@ -1037,30 +1060,32 @@ Context không có thì nói không biết.</pre></div>
   </aside>
 </section>
 
-<section class="slide" id="s20-still-wrong" data-part="do-demo" data-steps="2">
-  <p class="eyebrow">Vòng mới nhất · 19/11</p>
-  <h2 class="slide-title">Model nhỏ vẫn trộn lẫn các đoạn tài liệu</h2>
-  <div class="s20-list">
-    <div class="s20-card">
-      <div><p class="s20-q">Hỏi: Mang giá ra chợ bán có cần che nắng không?</p>
-        <p class="s20-quote">“…bạn nên che chắn khỏi ánh sáng mặt trời để tránh làm thay đổi màu sắc và giảm chất lượng. Bạn cũng nên <span class="s20-err">giữ nhiệt độ 27–30°C và độ ẩm khoảng 60-65% cho giá đỗ trong suốt quá trình vận chuyển</span>.”</p></div>
-      <div class="s20-doc"><b>Tài liệu nói</b>Đem bán thì tránh ánh nắng (ĐH Cần Thơ). 27–30°C và 60–65% là điều kiện buồng ươm, model tự chép sang.</div>
+<section class="slide" id="s20-still-wrong" data-part="do-demo" data-steps="3">
+  <p class="eyebrow">Đo · giới hạn</p>
+  <h2 class="slide-title">Những lỗi eval chưa bắt được</h2>
+  <p class="lead">Tìm đúng chunk, điểm eval cao, mà câu trả lời vẫn có thể sai ở chỗ thước đo không nhìn tới.</p>
+  <div class="s20-kinds">
+    <div class="s20-kind">
+      <h3>Chép chi tiết sang chỗ không liên quan</h3>
+      <p>Một chi tiết đúng trong context bị LLM gắn vào câu trả lời của một câu hỏi khác.</p>
+      <p class="s20-q">Ví dụ: hỏi chuyện vận chuyển, LLM trả lời kèm nhiệt độ của lúc ươm.</p>
     </div>
-    <div class="s20-card">
-      <div><p class="s20-q">Hỏi: Giá đỗ có cần chiếu đèn hay phơi nắng không?</p>
-        <p class="s20-quote">“Giá đỗ nên được ươm trong tối, tránh ánh sáng mặt trời. … Bạn chỉ cần tưới gián đoạn theo chu kỳ (<span class="s20-err">khoảng 30 phút mỗi 1-2 giờ</span>) để giữ độ ẩm cho giá đỗ.”</p></div>
-      <div class="s20-doc"><b>Tài liệu nói</b>VAAS: 30 phút tưới một lần, mỗi lần 1 phút. ĐH Cần Thơ: cách nhau 2 giờ, mỗi lần 30 giây. Model trộn hai quy trình.</div>
+    <div class="s20-kind">
+      <h3>Trộn hai nguồn thành một</h3>
+      <p>Hai chunk tả hai quy trình khác nhau; LLM ghép thành một quy trình không nguồn nào nói.</p>
+      <p class="s20-q">Ví dụ: số phút của tài liệu A ghép với số giờ của tài liệu B.</p>
     </div>
   </div>
-  <p class="s20-bound">Gặp loại câu này nhiều thì mới cân nhắc model lớn hơn, và đo lại.</p>
+  <p class="s20-why"><b>Vì sao eval bỏ sót?</b> Thước đo chỉ kiểm câu trả lời có con số đúng hay không, không kiểm câu thừa.</p>
+  <p class="s20-bound">Cách xử lý: thêm đúng loại câu đó vào bộ eval, sửa prompt hoặc tài liệu, rồi đo lại. Gặp nhiều thì mới cân nhắc model lớn hơn, và đo lại.</p>
   <aside class="notes" data-min="1.5">
-    <p><b>Mở:</b> "Điểm cao không có nghĩa là hết sai. Đây là hai lỗi thật ở vòng mới nhất."</p>
-    <p><b>Ý chính:</b> Một: hỏi mang giá ra chợ có cần che nắng, câu đầu đúng, nhưng model tự thêm "giữ 27–30°C và độ ẩm 60–65% trong suốt quá trình vận chuyển"; đó là điều kiện buồng ươm, chép từ prompt sang chỗ không liên quan. Câu này vẫn được gắn dòng nguồn, vì nguồn tính theo đoạn chứ không theo từng ý. Hai: hỏi chiếu đèn, phần ánh sáng đúng, nhưng "tưới khoảng 30 phút mỗi 1–2 giờ" trộn hai quy trình. Các thước đo không bắt được, vì thước "trích đúng số liệu" chỉ kiểm câu trả lời có con số then chốt (như "48", "tối") hay không, không kiểm câu thừa.</p>
+    <p><b>Mở:</b> "Điểm cao không có nghĩa là hết sai. Có những lỗi mà bộ eval vừa rồi không bắt được."</p>
+    <p><b>Ý chính:</b> Bấm lần một, loại thứ nhất: LLM lấy một chi tiết đúng trong context rồi gắn vào câu trả lời của một câu hỏi khác. Chi tiết đó có thật trong tài liệu, nên nghe rất thuyết phục, nhưng sai chỗ. Bấm lần hai, loại thứ hai: hai chunk mô tả hai quy trình khác nhau, LLM ghép thành một quy trình mới mà không tài liệu nào nói. Bấm lần ba: eval bỏ sót vì thước "trích đúng số liệu" chỉ kiểm câu trả lời có con số then chốt (như "48", "tối") hay không, không kiểm câu thừa. Cách xử lý không phải sửa mò: thêm đúng loại câu đó vào bộ eval để đo được, thử sửa prompt hoặc tài liệu, rồi đo lại. Chỉ khi gặp loại lỗi này nhiều mới cân nhắc model lớn hơn, và cũng phải đo lại; một model lớn hơn chưa được đo ở đây, nên không khẳng định nó sẽ làm đúng.</p>
+    <p><b>Ở dự án này, vòng 19/11:</b> Một: hỏi "Mang giá ra chợ bán có cần che nắng không?", câu đầu đúng, nhưng model tự thêm "giữ nhiệt độ 27–30°C và độ ẩm khoảng 60–65% cho giá đỗ trong suốt quá trình vận chuyển"; 27–30°C và 60–65% là điều kiện buồng ươm, chép từ prompt sang. Tài liệu chỉ nói đem bán thì tránh ánh nắng (ĐH Cần Thơ). Câu này vẫn được gắn dòng nguồn, vì nguồn tính theo đoạn chứ không theo từng ý. Hai: hỏi "Giá đỗ có cần chiếu đèn hay phơi nắng không?", phần ánh sáng đúng, nhưng "tưới gián đoạn theo chu kỳ (khoảng 30 phút mỗi 1-2 giờ)" trộn hai quy trình: VAAS tưới 30 phút một lần, mỗi lần 1 phút; ĐH Cần Thơ cách nhau 2 giờ, mỗi lần 30 giây. Cùng vòng còn một lỗi ghi sai nguồn (case bs-kb-harvest: rễ 1–1,5 cm theo VAAS, model ghi 1–2 cm theo ĐH Cần Thơ).</p>
+    <p><b>Nối với demo:</b> lát nữa ở demo, nếu câu chiếu đèn có "tưới 30 phút mỗi 1–2 giờ" thì chỉ ra: đó chính là loại lỗi thứ hai này. Bản ghi ngày 20/11 không mắc lỗi này mà mắc lỗi khác: chép câu "thân gầy dài, nhiều rễ sợi…" của ví dụ mẫu số 6 vào một câu hỏi về ánh sáng.</p>
     <p><b>Chuyển:</b> "Tóm lại, có ba điều mang về."</p>
-    <p><b>Nguồn:</b> <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, các case <code>r1-bs-sell-light</code>, <code>bs-kb-light</code>; đối chiếu <code>src/domain/knowledge/bean-sprout.json</code> (<code>watering</code>, <code>light_description</code>); tiêu chí chấm ở <code>src/eval/dataset.ts</code>. Cả hai lỗi đã có ở vòng 17/11, câu chữ gần như y hệt.</p>
-    <p><b>Nối với demo:</b> lát nữa ở demo, nếu câu chiếu đèn có "tưới 30 phút mỗi 1–2 giờ" thì chỉ ra: đó chính là lỗi thứ hai này. Bản ghi ngày 20/11 không mắc lỗi này mà mắc lỗi khác: chép câu "thân gầy dài, nhiều rễ sợi…" của ví dụ mẫu số 6 vào một câu hỏi về ánh sáng.</p>
-    <p><b>Có thể bị hỏi:</b> "Vậy sửa thế nào?" Thêm câu vào bộ chấm để đo được lỗi đó, thử sửa prompt hoặc tài liệu, rồi đo lại. Không sửa mò.</p>
-    <p><b>Ranh giới:</b> Hai lỗi này là loại câu model nhỏ hụt: chép điều kiện sang chỗ không liên quan, và trộn hai quy trình. Cùng vòng còn một lỗi ghi sai nguồn (case <code>bs-kb-harvest</code>: rễ 1–1,5 cm theo VAAS, model ghi 1–2 cm theo ĐH Cần Thơ). Chỉ khi gặp loại này nhiều mới cân nhắc model lớn hơn và đo lại. Một model lớn hơn chưa được đo ở đây, nên không khẳng định nó sẽ làm đúng.</p>
+    <p><b>Nguồn:</b> <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, các case r1-bs-sell-light, bs-kb-light, bs-kb-harvest; đối chiếu <code>src/domain/knowledge/bean-sprout.json</code> (watering, light_description); tiêu chí chấm ở <code>src/eval/dataset.ts</code>. Cả hai lỗi đã có ở vòng 17/11, câu chữ gần như y hệt.</p>
+    <p><b>Có thể bị hỏi:</b> "Vậy sửa thế nào?" Thêm câu vào bộ chấm để đo được lỗi đó, thử sửa prompt hoặc tài liệu, rồi đo lại. Không sửa mò. "Sao không dùng LLM làm giám khảo?" Bắt được câu thừa tốt hơn (faithfulness), nhưng tốn thêm một lượt gọi model cho mỗi câu và giám khảo cũng có thể sai; dự án chưa làm.</p>
   </aside>
 </section>
 
@@ -1071,14 +1096,14 @@ Context không có thì nói không biết.</pre></div>
     <li><b>Kiến thức hay đổi và cần nguồn thì dùng RAG.</b> Cần đổi cách nói thì mới nghĩ tới fine-tune.</li>
     <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
   </ul>
-  <p class="s21-thanks">Bắt đầu: một việc hẹp, một bộ tài liệu, 12 câu để đo · Hỏi đáp</p>
+  <p class="s21-thanks">Bắt đầu: một việc hẹp, một bộ tài liệu, 12 câu để đo</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Ba điều mang về."</p>
     <p><b>Ý chính:</b> Model nhỏ, dữ liệu tốt: với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng, và khi đó dùng model lớn là lãng phí. Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune. Đo, đừng đoán: mỗi mẹo được giữ lại vì có số đo, và AI vẫn sai ở những chỗ đã chỉ ra.</p>
-    <p><b>Kết:</b> "Muốn thử cho việc của mình: chọn một việc hẹp, gom một bộ tài liệu đã duyệt, viết 12 câu để đo. Đổi lĩnh vực chỉ là đổi bộ tài liệu và ví dụ mẫu." Rồi mở hỏi đáp.</p>
+    <p><b>Kết:</b> "Muốn thử cho việc của mình: chọn một việc hẹp, gom một bộ tài liệu đã duyệt, viết 12 câu để đo. Đổi lĩnh vực chỉ là đổi bộ tài liệu và ví dụ mẫu."</p>
     <p><b>Chuyển:</b> "Nói đủ rồi, giờ hỏi thật hai bộ não."</p>
-    <p><b>Nguồn:</b> các bài học tóm từ slide Chấm bài và slide Ranh giới; con số 12 câu là cỡ bộ chấm của dự án (<code>src/eval/dataset.ts</code>).</p>
-    <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong tài liệu đã duyệt thì đủ, như số đo ở slide Chấm bài. Hỏi ngoài phạm vi thì model không có sách để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
+    <p><b>Nguồn:</b> các bài học tóm từ slide Eval và slide Những lỗi eval chưa bắt được; con số 12 câu là cỡ bộ chấm của dự án (<code>src/eval/dataset.ts</code>).</p>
+    <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong tài liệu đã duyệt thì đủ, như số đo trong ghi chú slide Eval. Hỏi ngoài phạm vi thì model không có sách để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
   </aside>
 </section>
 
@@ -1519,9 +1544,9 @@ Context không có thì nói không biết.</pre></div>
       { strokeDashoffset: function (i, p) { return p.getTotalLength() } },
       Object.assign({ strokeDashoffset: 0, duration: 1, ease: 'power1.inOut' }, vars), at)
   }
+  // A short fade, all targets at once: no slide-in and no stagger (vars is kept for the call sites).
   function reveal(tl, targets, at, vars) {
-    return tl.fromTo(targets, { autoAlpha: 0, y: 14 },
-      Object.assign({ autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, vars), at)
+    return tl.fromTo(targets, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' }, at)
   }
   function typeIn(tl, node, at, perChar) {
     return tl.fromTo(chars(node), { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: perChar || 0.035, ease: 'none' }, at)
@@ -1554,10 +1579,17 @@ Context không có thì nói không biết.</pre></div>
     var tl = gsap.timeline()
     reveal(tl, $$(el, '.s01-text > *'), 0, { stagger: 0.12 })
     reveal(tl, net, 0.2)
+    tl.to(litNodes, { opacity: 1, duration: 0.25 }, 0.2)
+    tl.to(litEdges, { opacity: 0.6, duration: 0.25 }, 0.2)
     tl.addLabel('step0')
-    tl.to(litNodes, { opacity: 1, duration: 0.35, stagger: 0.14 }, 'step0')
-    tl.to(litEdges, { opacity: 0.6, duration: 0.35, stagger: 0.09 }, 'step0+=0.2')
-    tl.addLabel('step1')
+    return tl
+  })
+
+  Deck.register('s02-agenda', function (el, gsap) {
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
+    reveal(tl, $$(el, '.s02-flow li'), 0.3, { stagger: 0.1 })
+    tl.addLabel('step0')
     return tl
   })
 
@@ -1569,11 +1601,11 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.s03-head, .s03-k'), 0.25, { stagger: 0.06 })
     tl.fromTo(cloud.concat(local, $$(el, '.s03-fix, .s03-line')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo(cloud, { y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, 'step0')
+    tl.fromTo(cloud, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(local, { y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, 'step1')
-    tl.fromTo($(el, '.s03-fix'), { scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, '>+0.1')
-    tl.fromTo($(el, '.s03-line'), { y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 }, '>')
+    tl.fromTo(local, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step1')
+    tl.fromTo($(el, '.s03-fix'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, '>+0.1')
+    tl.fromTo($(el, '.s03-line'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, '>')
     tl.addLabel('step2')
     return tl
   })
@@ -1584,10 +1616,10 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.s31-gaps li'), 0.3, { stagger: 0.18 })
     tl.fromTo($$(el, '.s31-patch, .s31-line'), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo($(el, '.s31-patch'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step0')
-    tl.fromTo($$(el, '.s31-patch li'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 'step0+=0.3')
+    tl.fromTo($(el, '.s31-patch'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step0')
+    tl.fromTo($$(el, '.s31-patch li'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 'step0+=0.3')
     tl.addLabel('step1')
-    tl.fromTo($(el, '.s31-line'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1')
+    tl.fromTo($(el, '.s31-line'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step1')
     tl.addLabel('step2')
     return tl
   })
@@ -1602,10 +1634,10 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.s32-lane'), 0.45, { stagger: 0.15 })
     tl.fromTo(ft.concat(rag, $(el, '.s32-line')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo(ft, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.15 }, 'step0')
+    tl.fromTo(ft, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(rag, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.15 }, 'step1')
-    tl.fromTo($(el, '.s32-line'), { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1+=0.9')
+    tl.fromTo(rag, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 'step1')
+    tl.fromTo($(el, '.s32-line'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step1+=0.9')
     tl.addLabel('step2')
     return tl
   })
@@ -1619,13 +1651,12 @@ Context không có thì nói không biết.</pre></div>
     tl.fromTo($$(el, '.s05-card, .s05-verdict').concat(rows), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
     tl.to($$(el, '.s05-path'), { strokeDashoffset: 0, duration: 0.6, ease: 'power1.inOut' }, 'step0')
-    tl.fromTo($$(el, '.s05-card'), { y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.2 }, 'step0+=0.4')
+    tl.fromTo($$(el, '.s05-card'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step0+=0.4')
     tl.addLabel('step1')
-    tl.fromTo(rows, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.12 }, 'step1')
+    tl.fromTo(rows, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 'step1')
     tl.addLabel('step2')
     tl.to($(el, '.s05-strike'), { scaleX: 1, duration: 0.4 }, 'step2')
-    tl.to($(el, '.s05-card.read'), { scale: 1.03, duration: 0.4 }, 'step2+=0.2')
-    tl.fromTo($(el, '.s05-verdict'), { y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'step2+=0.5')
+    tl.fromTo($(el, '.s05-verdict'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step2+=0.5')
     tl.addLabel('step3')
     return tl
   })
@@ -1646,7 +1677,6 @@ Context không có thì nói không biết.</pre></div>
     tl.to(prep, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 'step0')
     tl.addLabel('step1')
     tl.to(ask, { autoAlpha: 1, duration: 0.3, stagger: 0.18 }, 'step1')
-    tl.fromTo($(el, '.s22-ctx'), { scale: 0.4, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, 'step1+=0.72')
     tl.addLabel('step2')
     tl.to(answer, { autoAlpha: 1, duration: 0.3, stagger: 0.2 }, 'step2')
     tl.addLabel('step3')
@@ -1661,9 +1691,9 @@ Context không có thì nói không biết.</pre></div>
     tl.fromTo(ways.concat($(el, '.s08-params'), $(el, '.s08-link')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     ways.forEach(function (w, i) {
       tl.addLabel('step' + i)
-      tl.fromTo(w, { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: 'power2.out' }, 'step' + i)
+      tl.fromTo(w, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'power2.out' }, 'step' + i)
     })
-    tl.fromTo($$(el, '.s08-params, .s08-link'), { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.15 }, 'step3+=0.35')
+    tl.fromTo($$(el, '.s08-params, .s08-link'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step3+=0.35')
     tl.addLabel('step4')
     return tl
   })
@@ -1699,22 +1729,22 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
     reveal(tl, map, 0.25)
     tl.fromTo([tags, linksG, q, note].concat(side, store, colored), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
-    tl.fromTo(grey, { x: pileX, y: pileY, autoAlpha: 0 }, { x: pileX, y: pileY, autoAlpha: 1, duration: 0.2, stagger: 0.012 }, 0.45)
+    tl.fromTo(grey, { x: pileX, y: pileY, autoAlpha: 0 }, { x: pileX, y: pileY, autoAlpha: 1, duration: 0.2 }, 0.45)
     tl.addLabel('step0')
-    tl.to(grey, { x: function (i) { return dots[i].x }, y: function (i) { return dots[i].y }, duration: 0.9, stagger: 0.02, ease: 'power2.inOut' }, 'step0')
+    tl.to(grey, { x: function (i) { return dots[i].x }, y: function (i) { return dots[i].y }, duration: 0.9, ease: 'power2.inOut' }, 'step0')
     tl.to(side[0], { autoAlpha: 1, duration: 0.4 }, 'step0+=0.3')
     tl.addLabel('step1')
-    tl.to(colored, { autoAlpha: 1, duration: 0.4, stagger: 0.01 }, 'step1')
+    tl.to(colored, { autoAlpha: 1, duration: 0.4 }, 'step1')
     tl.to(tags, { autoAlpha: 1, duration: 0.4 }, 'step1+=0.25')
     tl.to(side[1], { autoAlpha: 1, duration: 0.4 }, '<')
     tl.addLabel('step2')
-    tl.fromTo(q, { x: Q[0], y: -40 }, { x: Q[0], y: Q[1], autoAlpha: 1, duration: 0.8, ease: 'bounce.out' }, 'step2')
+    tl.fromTo(q, { x: Q[0], y: Q[1], autoAlpha: 0 }, { x: Q[0], y: Q[1], autoAlpha: 1, duration: 0.3 }, 'step2')
     tl.to(linksG, { autoAlpha: 1, duration: 0.4 }, '>')
     tl.to(side[2], { autoAlpha: 1, duration: 0.4 }, '<')
     tl.to(note, { autoAlpha: 1, duration: 0.4 }, '<+0.2')
     tl.addLabel('step3')
     tl.to(side.concat(note), { autoAlpha: 0, duration: 0.3 }, 'step3')
-    tl.to(store, { autoAlpha: 1, duration: 0.4, stagger: 0.25 }, 'step3+=0.3')
+    tl.to(store, { autoAlpha: 1, duration: 0.4 }, 'step3+=0.3')
     tl.addLabel('step4')
     return tl
   })
@@ -1730,13 +1760,13 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $(el, '.s10-query'), 0.35)
     tl.fromTo(dense.concat(lex, merge, after), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo(dense, { x: -12 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.12 }, 'step0')
+    tl.fromTo(dense, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(lex, { x: -12 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.12 }, 'step1')
+    tl.fromTo(lex, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step1')
     tl.addLabel('step2')
-    tl.fromTo(merge, { x: -12 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.12 }, 'step2')
+    tl.fromTo(merge, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step2')
     tl.addLabel('step3')
-    tl.fromTo(after, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step3')
+    tl.fromTo(after, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step3')
     tl.addLabel('step4')
     return tl
   })
@@ -1750,10 +1780,10 @@ Context không có thì nói không biết.</pre></div>
     tl.fromTo(parts[0].concat(parts[1], parts[2], banner), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     parts.forEach(function (p, i) {
       tl.addLabel('step' + i)
-      tl.fromTo(p, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.12 }, 'step' + i)
+      tl.fromTo(p, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step' + i)
     })
     tl.addLabel('step3')
-    tl.fromTo(banner, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step3')
+    tl.fromTo(banner, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step3')
     tl.addLabel('step4')
     return tl
   })
@@ -1768,33 +1798,30 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.eyebrow, .slide-title, .lead'), 0, { stagger: 0.1 })
     tl.fromTo([how, ret, gen, line], { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo(how, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step0')
+    tl.fromTo(how, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(ret, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step1')
+    tl.fromTo(ret, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step1')
     tl.addLabel('step2')
-    tl.fromTo(gen, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step2')
-    tl.fromTo(line, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 'step2+=0.35')
+    tl.fromTo(gen, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step2')
+    tl.fromTo(line, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step2+=0.35')
     tl.addLabel('step3')
     return tl
   })
 
   Deck.register('s20-still-wrong', function (el, gsap) {
-    var errs = $$(el, '.s20-err')
-    var docs = $$(el, '.s20-doc')
-    var demo = $(el, '.s20-demo')
-    var bound = $(el, '.s20-bound')
+    // Click 1 and 2: the two kinds of error; click 3: why the eval missed them and what to do.
+    var kinds = $$(el, '.s20-kind')
+    var rest = $$(el, '.s20-why, .s20-bound')
     var tl = gsap.timeline()
-    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
-    reveal(tl, $$(el, '.s20-card'), 0.25, { stagger: 0.12 })
-    tl.fromTo((demo ? docs.concat(demo) : docs).concat(bound), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
-    tl.fromTo(errs, { '--u': 0 }, { '--u': 0, duration: 0.01 }, 0)
+    reveal(tl, $$(el, '.eyebrow, .slide-title, .lead'), 0, { stagger: 0.1 })
+    tl.fromTo(kinds.concat(rest), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.to(errs, { '--u': 1, duration: 0.5, stagger: 0.25 }, 'step0')
+    tl.fromTo(kinds[0], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(docs, { x: 20 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.2 }, 'step1')
-    if (demo) tl.to(demo, { autoAlpha: 1, duration: 0.4 }, '>')
-    tl.to(bound, { autoAlpha: 1, duration: 0.4 }, '>')
+    tl.fromTo(kinds[1], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step1')
     tl.addLabel('step2')
+    tl.fromTo(rest, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 'step2')
+    tl.addLabel('step3')
     return tl
   })
 
@@ -1805,9 +1832,9 @@ Context không có thì nói không biết.</pre></div>
     reveal(tl, $$(el, '.slide-title'), 0)
     tl.fromTo(takes.concat(thanks), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
     tl.addLabel('step0')
-    tl.fromTo(takes, { y: 20 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.35 }, 'step0')
+    tl.fromTo(takes, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step0')
     tl.addLabel('step1')
-    tl.fromTo(thanks, { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1')
+    tl.fromTo(thanks, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step1')
     tl.addLabel('step2')
     return tl
   })

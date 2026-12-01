@@ -50,11 +50,11 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 1, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
+  ['s01-title', 'mo-dau', 0, 0.5], ['s02-agenda', 'mo-dau', 0, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
-  ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 5],
+  ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 3, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 5],
 ]
 
 describe('gia-do deck shell', () => {
@@ -138,7 +138,9 @@ describe('gia-do deck shell', () => {
     for (const s of ['Eval: đo xem RAG có thật sự đúng', 'Retrieval', 'Generation', 'Recall@K', 'Faithfulness', 'Đo riêng hai nửa']) expect(text('s18-eval')).toContain(s)
     expect(text('s18-eval')).not.toMatch(/\d+\/\d+|16\/11|19\/11/)
     for (const s of ['12/12', '6/6', '7/7', 'chưa đo', '5/6', 'một lần chạy']) expect(notes('s18-eval')).toContain(s)
-    expect(text('s20-still-wrong')).toMatch(/ra chợ/)
+    for (const s of ['Những lỗi eval chưa bắt được', 'Chép chi tiết sang chỗ không liên quan', 'Trộn hai nguồn thành một', 'Vì sao eval bỏ sót?']) expect(text('s20-still-wrong')).toContain(s)
+    expect(text('s20-still-wrong')).not.toMatch(/°C|VAAS|Cần Thơ|giá đỗ/)
+    expect(notes('s20-still-wrong')).toMatch(/ra chợ/)
     for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
 
@@ -230,7 +232,7 @@ describe('gia-do deck shell', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(20)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(24.5)
+    expect(total).toBe(25)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -263,8 +265,7 @@ describe('gia-do deck makes a general point', () => {
     expect(html).not.toContain('s01-meta')
     expect(text('s01-title')).not.toMatch(/Tháng 11|ai-server/)
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
-    expect(text('s01-title')).toContain('Vì sao cần RAG, khác fine-tuning ở đâu, rồi đi từng bước: chunking, embedding, hybrid search, prompt.')
-    expect(section('s01-title')).toContain('<span class="nobr">prompt.</span>')
+    for (const s of ['Hôm nay đi qua năm bước', 'Vì sao LLM cần đọc tài liệu', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo']) expect(text('s02-agenda')).toContain(s)
     expect(rule('.nobr')).toContain('white-space: nowrap')
     expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
@@ -477,7 +478,8 @@ describe('gia-do deck credits no video and draws no bean sprout on the title sli
 
 describe('gia-do deck says why RAG exists before comparing it with fine-tuning', () => {
   it('opens the talk right after the title, before the local-model slide and the two ways to load documents', () => {
-    expect(pos('s31-why-rag')).toBe(pos('s01-title') + 1)
+    expect(pos('s02-agenda')).toBe(pos('s01-title') + 1)
+    expect(pos('s31-why-rag')).toBe(pos('s02-agenda') + 1)
     expect(pos('s03-local')).toBe(pos('s31-why-rag') + 1)
     expect(pos('s32-finetune')).toBe(pos('s03-local') + 1)
   })
