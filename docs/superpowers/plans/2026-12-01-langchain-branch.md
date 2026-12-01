@@ -6,7 +6,7 @@
 
 **Architecture:** Each layer already sits behind a seam (`LlmEngine`, `McpGateway`, the `retrieve` call, the `Orchestrator` class). Task 1 turns the last two into interfaces (`KnowledgeRetriever`, `ChatAgent`) and moves the orchestrator's pure helpers into a shared module. Task 2 adds the switches and one factory module that every caller (init, eval) goes through. Tasks 3–6 each add one LangChain implementation and run the existing test suite against both. Task 7 writes the docs and the comparison note.
 
-**Tech Stack:** TypeScript ESM run by tsx, Vitest, Zod 4, Fastify; LangChain JS pinned exactly: `@langchain/core@1.5.1`, `@langchain/openai@1.8.5`, `@langchain/langgraph@1.7.5`, `@langchain/mcp-adapters@2.0.3`, `@langchain/community@1.1.29`, `@langchain/classic@1.0.62`.
+**Tech Stack:** TypeScript ESM run by tsx, Vitest, Zod 4, Fastify; LangChain JS pinned exactly: `@langchain/core@1.5.1`, `@langchain/openai@1.8.5`, `@langchain/langgraph@1.7.5`, `@langchain/mcp-adapters@2.0.3`, `@langchain/classic@1.0.62` (all installed and committed before Task 1). `@langchain/community` is **not** used: 1.1.29 is deprecated upstream and its non-optional peer `@browserbasehq/stagehand` requires `openai@^4`, which clashes with the project's `openai@6`; `legacy-peer-deps` works around that but then npm drops `vite`, so Vitest cannot start.
 
 **Spec:** `docs/superpowers/specs/2026-12-01-langchain-branch-design.md` (Vietnamese). Read it before starting; this plan argues from it.
 
@@ -157,7 +157,7 @@ it('GET /health reports the impl switches', async () => {
 
 **Files:**
 - Create: `src/llm/langchain.ts`
-- Modify: `package.json` (`npm i -E @langchain/core@1.5.1 @langchain/openai@1.8.5`), `src/setup/impl.ts` (langchain branch of `createEngine`)
+- Modify: `src/setup/impl.ts` (langchain branch of `createEngine`); packages are already installed
 - Test: `tests/llm-engine.test.ts`, `tests/llm-embed.test.ts` — run every existing case for both engines
 
 **Interfaces:**
@@ -194,7 +194,7 @@ it('embed rejects zero vectors', async () => {
 
 **Files:**
 - Create: `src/mcp/langchain.ts`, `tests/mcp-gateway.contract.test.ts`
-- Modify: `package.json` (`npm i -E @langchain/langgraph@1.7.5 @langchain/mcp-adapters@2.0.3`), `src/setup/impl.ts` (langchain branch of `createMcp`), `src/setup/probe.ts` only if its `close()` call needs the new class
+- Modify: `src/setup/impl.ts` (langchain branch of `createMcp`), `src/setup/probe.ts` only if its `close()` call needs the new class
 
 **Interfaces:**
 - Consumes: `McpGateway`, `McpTool`, `McpToolResult` from `src/mcp/client.ts`; `describeMcpError` from `src/mcp/errors.ts`.
@@ -241,19 +241,18 @@ describe.each([['native', (u: string) => new PlantMcpClient(u)], ['langchain', (
 
 **Files:**
 - Create: `src/rag/langchainRetriever.ts`, `tests/retriever.langchain.test.ts`
-- Modify: `package.json` (`npm i -E @langchain/classic@1.0.62 @langchain/community@1.1.29`), `src/setup/impl.ts` (langchain branch of `createRetriever`)
+- Modify: `src/setup/impl.ts` (langchain branch of `createRetriever`); packages are already installed
 
 **Interfaces:**
-- Consumes: `KnowledgeRetriever`, `RagOptions` (Task 1); `InMemoryVectorStore`, `cosineSimilarity` (`src/rag/store.ts`); `tokenize` (`src/rag/lexical.ts`); `RetrievedContext`, `RetrievedChunk`, `formatContextText` (`src/rag/retrieve.ts`); `LlmEngine`.
-- Produces: `export class LangChainRetriever implements KnowledgeRetriever { constructor(llm: LlmEngine, opts: RagOptions) }` and `export class LlmEngineEmbeddings extends Embeddings` (wraps `LlmEngine.embed`, so the RAG switch is independent of the LLM switch).
+- Consumes: `KnowledgeRetriever`, `RagOptions` (Task 1); `InMemoryVectorStore`, `cosineSimilarity` (`src/rag/store.ts`); `Bm25Index` (`src/rag/lexical.ts`); `RetrievedContext`, `RetrievedChunk`, `formatContextText` (`src/rag/retrieve.ts`); `LlmEngine`.
+- Produces: `export class LangChainRetriever implements KnowledgeRetriever { constructor(llm: LlmEngine, opts: RagOptions) }` `export class LlmEngineEmbeddings extends Embeddings` (wraps `LlmEngine.embed`, so the RAG switch is independent of the LLM switch), and `export class Bm25LangChainRetriever extends BaseRetriever` (`@langchain/core/retrievers`) over a fixed `Document[]`, scoring with the project's `Bm25Index`, returning only hits with score > 0, best first, at most `k`.
 
 Behaviour (spec §Lớp 3, decisions in §"Các quyết định do Claude đưa ra"):
 - Empty store, blank query or `topK <= 0` → `{ chunks: [], contextText: '' }` without embedding.
-- Per store instance (a `WeakMap<InMemoryVectorStore, Indexes>`), build once: `MemoryVectorStore` filled with `addVectors(record.embedding[], Document{ pageContent: text, metadata: { ...metadata, id } })` (no re-embedding); `BM25Retriever` over the same documents with `preprocessFunc` (or the pinned equivalent) using `tokenize`.
-- Per query: embed the query once via `llm.embed([query])` (`prevQuery` is ignored: the spec does not port the second variant). Dense: `similaritySearchVectorWithScore` (or MMR via `maxMarginalRelevanceSearch` with `lambda: opts.mmrLambda`, `fetchK: topK * 3` when `mmrLambda < 1` and hybrid is off). Hybrid on: drop BM25 hits whose BM25 score is 0, then `EnsembleRetriever` (RRF) over dense + BM25, `k = topK`.
+- Per store instance (a `WeakMap<InMemoryVectorStore, Indexes>`), build once: `MemoryVectorStore` filled with `addVectors(record.embedding[], Document{ pageContent: text, metadata: { ...metadata, id } })` (no re-embedding); `Bm25LangChainRetriever` over the same documents (replaces `@langchain/community`'s `BM25Retriever`, see Tech Stack; this also settles the Vietnamese tokenisation problem, since `Bm25Index` uses the Unicode tokenizer).
+- Per query: embed the query once via `llm.embed([query])` (`prevQuery` is ignored: the spec does not port the second variant). Dense: `similaritySearchVectorWithScore` (or MMR via `maxMarginalRelevanceSearch` with `lambda: opts.mmrLambda`, `fetchK: topK * 3` when `mmrLambda < 1` and hybrid is off). Hybrid on: `EnsembleRetriever` (`@langchain/classic/retrievers/ensemble`, RRF) over a dense retriever (the `MemoryVectorStore` as retriever, `k = topK * 3`) and `Bm25LangChainRetriever` (`k = topK * 3`), weights `[0.5, 0.5]`, then keep the first `topK`. The dense retriever must reuse the query vector already embedded this turn (wrap it so `llm.embed` is called once per query).
 - Every chunk's `score` = `cosineSimilarity(queryVector, storedEmbedding)`; apply `minScore` (> 0) on that; map metadata to `RetrievedChunk` (`id`, `field`, `category`, `source` from `source_url`); `contextText = formatContextText(chunks)`.
 - No margin cut, no BM25 rescue, no MMR after RRF, no trace (spec: deliberate).
-- If the pinned `BM25Retriever` cannot be configured to fix substring matching or length counting, leave it and record the limit in a code comment for Task 7's note; do not write a BM25.
 
 - [ ] **Step 1: Write failing tests** (store helper with 3-dim vectors and Vietnamese texts, `TableLlm` as in `src/rag/retrieve.test.ts`):
 
@@ -330,7 +329,7 @@ Add the graph-agent `describe` to the three HTTP test files (plain reply, contro
 - Modify: `CLAUDE.md`
 
 - [ ] **Step 1: `CLAUDE.md`** — add a section "LangChain implementations (branch `langchain`)": the four switches and default, the factory module `src/setup/impl.ts`, where each LangChain class lives, that tests run both impls, the deliberate retrieval differences, and why confirmation does not use `interrupt()`.
-- [ ] **Step 2: `docs/langchain-comparison.md`** (Vietnamese, like the spec): one table per measured layer (LLM, RAG) with columns run 1/2/3, mean, Δ vs native for tool accuracy and grounding; the exact commands (`DEFAULT_PLANT=bean-sprout AI_IMPL_LLM=native npm run eval` ×3, `… AI_IMPL_LLM=langchain …` ×3, same for `AI_IMPL_RAG`); the merge rule from the spec (mean not lower than native by more than 1 case, tests green, no anti-goal broken); lines of code per layer (`wc -l` of native vs LangChain files); BM25 limits found in Task 5; what was learned per layer. Leave number cells empty if no live LLM is available.
+- [ ] **Step 2: `docs/langchain-comparison.md`** (Vietnamese, like the spec): one table per measured layer (LLM, RAG) with columns run 1/2/3, mean, Δ vs native for tool accuracy and grounding; the exact commands (`DEFAULT_PLANT=bean-sprout AI_IMPL_LLM=native npm run eval` ×3, `… AI_IMPL_LLM=langchain …` ×3, same for `AI_IMPL_RAG`); the merge rule from the spec (mean not lower than native by more than 1 case, tests green, no anti-goal broken); lines of code per layer (`wc -l` of native vs LangChain files); why `@langchain/community` was dropped (deprecated, peer clash) and the custom BM25 retriever; what was learned per layer. Leave number cells empty if no live LLM is available.
 - [ ] **Step 3: Run** `npm test && npm run typecheck` — Expected: all pass.
 - [ ] **Step 4: Commit** `docs: LangChain switches in CLAUDE.md, comparison note`
 
