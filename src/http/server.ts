@@ -3,9 +3,11 @@ import fastifyCors from '@fastify/cors'
 import fastifySwagger from '@fastify/swagger'
 import fastifySwaggerUi from '@fastify/swagger-ui'
 import type { Config } from '../config'
+import { labDepsFromApp, RagLab } from '../lab/lab'
 import type { SetupDeps } from '../setup/init'
 import type { AppState } from '../setup/state'
 import { registerChatRoutes } from './routes.chat'
+import { registerLabRoutes } from './routes.lab'
 import { registerOpenAiRoutes } from './routes.openai'
 import { registerSetupRoutes } from './routes.setup'
 
@@ -14,6 +16,8 @@ export interface ServerContext {
   config: Config
   /** Injectable setup construction seams (fakes in tests). */
   setupDeps?: Partial<SetupDeps>
+  /** The /lab backend; built from the app state and config when absent (a fake in tests). */
+  lab?: RagLab
 }
 
 export function buildServer(ctx: ServerContext): FastifyInstance {
@@ -49,6 +53,7 @@ export function buildServer(ctx: ServerContext): FastifyInstance {
         { name: 'chat', description: 'Hội thoại với trợ lý & xác nhận hành động điều khiển' },
         { name: 'openai', description: 'API tương thích OpenAI (/v1) — server khác gọi như LM Studio' },
         { name: 'system', description: 'Health check & thông tin server' },
+        { name: 'lab', description: 'RAG Lab: demo chunking, retrieval/re-rank và trả lời trước/sau RAG' },
       ],
     },
   })
@@ -62,6 +67,7 @@ export function buildServer(ctx: ServerContext): FastifyInstance {
     registerSetupRoutes(instance, ctx.state, ctx.config, ctx.setupDeps)
     registerChatRoutes(instance, ctx.state)
     registerOpenAiRoutes(instance, ctx.state)
+    registerLabRoutes(instance, ctx.lab ?? new RagLab(labDepsFromApp(ctx.state, ctx.config)))
   })
 
   return app
