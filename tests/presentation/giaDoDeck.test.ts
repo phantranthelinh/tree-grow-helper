@@ -54,7 +54,7 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
-  ['s19-demo', 'do-demo', 0, 5], ['s18-eval', 'do-demo', 2, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1],
+  ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 5],
 ]
 
 describe('gia-do deck shell', () => {
@@ -100,8 +100,8 @@ describe('gia-do deck shell', () => {
     expect(notes('s22-pipeline')).toMatch(/chỉ vào kho sau khi người duyệt/)
     for (const s of ['Fixed-size', 'Recursive', 'Semantic', 'Structure', 'Chunk size', 'Overlap', 'chunkviz.com']) expect(text('s08-chunk')).toContain(s)
     for (const s of ['600 ký tự', '80 ký tự']) expect(notes('s08-chunk')).toContain(s)
-    expect(text('s09-embed')).toContain('bge-m3')
-    expect(text('s09-embed')).toContain('1024')
+    expect(notes('s09-embed')).toContain('bge-m3')
+    expect(notes('s09-embed')).toContain('1024')
     expect(text('s09-embed')).toContain('minh hoạ')
   })
 
@@ -125,8 +125,6 @@ describe('gia-do deck shell', () => {
       's22-pipeline': [pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
-      's18-eval': [pos('s20-still-wrong')],
-      's19-demo': [pos('s20-still-wrong')],
     })
   })
 
@@ -137,7 +135,9 @@ describe('gia-do deck shell', () => {
   })
 
   it('slides 18, 20, 21 carry their pinned facts', () => {
-    for (const s of ['12/12', '5/6', '6/6', 'chưa đo', 'một lần chạy']) expect(text('s18-eval')).toContain(s)
+    for (const s of ['Eval: đo xem RAG có thật sự đúng', 'Retrieval', 'Generation', 'Recall@K', 'Faithfulness', 'Đo riêng hai nửa']) expect(text('s18-eval')).toContain(s)
+    expect(text('s18-eval')).not.toMatch(/\d+\/\d+|16\/11|19\/11/)
+    for (const s of ['12/12', '6/6', '7/7', 'chưa đo', '5/6', 'một lần chạy']) expect(notes('s18-eval')).toContain(s)
     expect(text('s20-still-wrong')).toMatch(/ra chợ/)
     for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
@@ -211,9 +211,9 @@ describe('gia-do deck shell', () => {
 
   it('slide 18 grades both rounds with the same answer key', () => {
     const count = (s: string, needle: string) => s.split(needle).length - 1
-    expect(count(text('s18-eval'), '6/6')).toBeGreaterThanOrEqual(2)
-    expect(count(text('s18-eval'), '7/7')).toBeGreaterThanOrEqual(2)
-    expect(text('s18-eval')).toMatch(/tiêu chí cũ/)
+    expect(count(notes('s18-eval'), '6/6')).toBeGreaterThanOrEqual(1)
+    expect(count(notes('s18-eval'), '7/7')).toBeGreaterThanOrEqual(1)
+    expect(notes('s18-eval')).toMatch(/tiêu chí cũ/)
   })
 
   it('speaker notes claim only what the recordings and code show', () => {
@@ -249,7 +249,7 @@ describe('gia-do deck makes a general point', () => {
   it('lists the parts in slide order and every slide names one of them', () => {
     const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
     const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
-    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
+    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo'], ['ket', 'Kết &amp; demo']])
     expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']")
     const idx = slides.map((s) => order.indexOf(s.part))
     expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
@@ -381,7 +381,7 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
     for (const id of ['s01-title', 's21-recap']) expect(text(id)).not.toMatch(/giá đỗ/i)
     expect(html).not.toContain('id="s02-question"')
     expect(html).not.toContain("Deck.register('s02-question'")
-    expect(text('s18-eval')).toContain('Vòng mới nhất, model nhỏ đạt mọi tiêu chí')
+    expect(text('s18-eval')).toContain('Eval: đo xem RAG có thật sự đúng')
     expect(notes('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
     expect(notes('s19-demo')).toContain('Ủ giá đỗ cần nhiệt độ bao nhiêu?')
   })
@@ -418,8 +418,9 @@ describe('gia-do deck keeps the main line to RAG', () => {
     expect(html).not.toContain("Deck.register('s06-rag'")
   })
 
-  it('shows the demo before the scores', () => {
-    expect(pos('s19-demo')).toBeLessThan(pos('s18-eval'))
+  it('ends on the demo, after the scores and the recap', () => {
+    expect(pos('s19-demo')).toBe(slides.length)
+    expect(pos('s21-recap')).toBe(slides.length - 1)
   })
 })
 
@@ -448,7 +449,7 @@ describe('gia-do deck maps the pipeline once', () => {
     expect(embedLeft).toBe(692)
     for (const wire of ['s22-w-chunk', 's22-w-query']) expect([wire, embedLeft - end(wire)]).toEqual([wire, 6])
     expect(notes('s22-pipeline')).toContain('chunk và query đi qua cùng một embedding model')
-    expect(text('s09-embed')).toContain('Câu hỏi qua cùng model đó')
+    expect(text('s09-embed')).toContain('Query cũng thành vector')
     for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'LM Studio']) expect(notes('s22-pipeline')).toContain(s)
   })
 
@@ -546,7 +547,7 @@ describe('gia-do deck notes and labels match what the slides show', () => {
   })
 
   it('says how many sample questions the eval uses', () => {
-    expect(text('s18-eval')).toContain('12 câu hỏi mẫu')
+    expect(notes('s18-eval')).toContain('12 câu hỏi giá đỗ')
   })
 
   it('keeps the notes to what the deck and the code show', () => {

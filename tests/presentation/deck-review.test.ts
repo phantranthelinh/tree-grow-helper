@@ -12,7 +12,7 @@ describe('notes say what the merged deck and the code do', () => {
   it('s01 gives the agenda without the dropped system part', () => {
     expect(notes('s01-title')).not.toContain('bài có ba phần')
     expect(notes('s01-title')).not.toContain('hệ thống quanh model')
-    expect(notes('s01-title')).toContain('RAG làm từng bước thế nào, rồi demo và số đo')
+    expect(notes('s01-title')).toContain('RAG làm từng bước thế nào, rồi số đo, và cuối cùng là demo')
   })
 })
 
