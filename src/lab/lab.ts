@@ -110,6 +110,11 @@ export interface SearchResult {
 export type AnswerEvent = { type: 'prompt'; messages: ChatMessage[]; chunkIds: string[] } | { type: 'token'; text: string }
 
 const EMBED_BATCH = 32
+// /api/lab has no auth and every size/overlap/percentile builds a new store, so memory and the lab cache file stay
+// bounded: the least recently used stores are dropped, and the vector cache restarts from disk when it grows large.
+const MAX_CORPORA = 8
+const MAX_CACHE_ENTRIES = 4000
+const MAX_SAVED_KEYS = 2000
 const DEFAULT_MMR_LAMBDA = 0.7
 const ANSWER_TEMPERATURE = 0.1
 const ANSWER_MAX_TOKENS = 400
@@ -309,10 +314,17 @@ export class RagLab {
       this.deps.embedModel(),
     ])
     let built = this.corpora.get(key)
-    if (!built) {
-      built = this.buildCorpus(cfg)
+    if (built) {
+      this.corpora.delete(key)
       this.corpora.set(key, built)
-      built.catch(() => this.corpora.delete(key))
+      return built
+    }
+    built = this.buildCorpus(cfg)
+    this.corpora.set(key, built)
+    built.catch(() => this.corpora.delete(key))
+    for (const oldest of this.corpora.keys()) {
+      if (this.corpora.size <= MAX_CORPORA) break
+      this.corpora.delete(oldest)
     }
     return built
   }
@@ -356,7 +368,9 @@ export class RagLab {
 
   private async embed(texts: string[]): Promise<number[][]> {
     const engine = this.requireEngine()
+    if (this.cache && this.cache.size > MAX_CACHE_ENTRIES) this.cache = undefined
     const cache = this.loadCache()
+    if (cache.used && cache.used.size > MAX_SAVED_KEYS) cache.used = new Set()
     const out: number[][] = []
     for (let i = 0; i < texts.length; i += EMBED_BATCH) {
       out.push(...(await embedWithCache(engine, texts.slice(i, i + EMBED_BATCH), cache, this.deps.embedModel())))
