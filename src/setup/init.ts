@@ -1,4 +1,4 @@
-import { config, type Config } from '../config'
+import { config, type Config, type ImplConfig } from '../config'
 import type { OrchestratorDeps } from '../agent/types'
 import { getFewshot, hasPlantFewshot } from '../domain/fewshot'
 import { loadProfile } from '../domain/profiles'
@@ -24,17 +24,17 @@ export interface SetupDeps {
   buildMcp: (url: string) => McpGateway
 }
 
-export function defaultSetupDeps(): SetupDeps {
+export function defaultSetupDeps(impl: ImplConfig = config.impl): SetupDeps {
   return {
     probe: testLlmConnection,
     buildEngine: (cfg) =>
-      createEngine(config.impl.llm, {
+      createEngine(impl.llm, {
         baseURL: cfg.baseURL,
         apiKey: cfg.apiKey,
         model: cfg.model,
         embedModel: cfg.embedModel,
       }),
-    buildMcp: (url) => createMcp(config.impl.mcp, url),
+    buildMcp: (url) => createMcp(impl.mcp, url),
   }
 }
 
@@ -57,7 +57,7 @@ export async function applyLlmConfig(
   if (state.isBusy()) {
     return { ok: false, stage: 'busy', code: 'busy', message: 'Đang xử lý cấu hình khác, vui lòng đợi.' }
   }
-  const d = { ...defaultSetupDeps(), ...deps }
+  const d = { ...defaultSetupDeps(appCfg.impl), ...deps }
   // Explicit UI choice > saved mcp-config.json > MCP_URL env fallback.
   const mcpUrl = opts.mcpUrl ?? loadMcpConfig(appCfg.mcp.configPath)?.url ?? appCfg.mcp.url
 

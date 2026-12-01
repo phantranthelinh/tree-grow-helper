@@ -254,14 +254,28 @@ describe.each(IMPLS)('%s Orchestrator', (_impl, make) => {
   })
 
   it('concurrent sessions do not share graph state', async () => {
-    llm.jsonQueue = ['{"type":"reply","message":"Một"}', '{"type":"reply","message":"Hai"}']
-    const [a, b] = await Promise.all([orch.handleChat('u1', 's1', 'câu một'), orch.handleChat('u1', 's2', 'câu hai')])
-    expect(new Set([a.reply, b.reply])).toEqual(new Set(['Một', 'Hai']))
-    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(2)
-    expect(deps.sessions.getHistory('u1', 's2')).toHaveLength(2)
-    // each session remembers its own question, not the other's
-    expect(deps.sessions.getHistory('u1', 's1')[0]?.content).toBe('câu một')
-    expect(deps.sessions.getHistory('u1', 's2')[0]?.content).toBe('câu hai')
+    // The answer is derived from the question in the messages the model receives, so a mixed-up session shows.
+    class EchoLlm extends FakeLlm {
+      override async completeJson(messages: ChatMessage[]): Promise<string> {
+        await new Promise((r) => setTimeout(r, Math.random() * 5))
+        const last = [...messages].reverse().find((m) => m.role === 'user')
+        const q = typeof last?.content === 'string' ? last.content : JSON.stringify(last?.content ?? '')
+        const token = ['một', 'hai', 'ba', 'bốn'].find((n) => q.endsWith(`câu ${n}`)) ?? `?${q.slice(-40)}`
+        return JSON.stringify({ type: 'reply', message: `Trả lời cho ${token}` })
+      }
+    }
+    deps = makeDeps({ llm: new EchoLlm(), mcp })
+    orch = make(deps)
+    const names = ['một', 'hai', 'ba', 'bốn']
+    const results = await Promise.all(names.map((n, i) => orch.handleChat('u1', `s${i}`, `câu ${n}`)))
+    results.forEach((r, i) => {
+      expect(r.reply).toContain(`Trả lời cho ${names[i]}`)
+      const h = deps.sessions.getHistory('u1', `s${i}`)
+      expect(h).toHaveLength(2)
+      // each session remembers its own question and its own answer, not another's
+      expect(h[0]?.content).toBe(`câu ${names[i]}`)
+      expect(h[1]?.content).toContain(`Trả lời cho ${names[i]}`)
+    })
   })
 
   it('withRag returns a new Orchestrator that carries the swapped store', () => {
