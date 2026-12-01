@@ -14,7 +14,7 @@
 })()
 </script>
 <style>
-/* Same palette and 1280×720 stage as gia-do-deck.html, so the diagram can sit next to the deck on the projector. */
+/* Same palette and 1280×720 stage as gia-do-deck.html, so the diagrams can sit next to the deck on the projector. */
 :root {
   --paper: #15181a;
   --panel: #1e2225;
@@ -64,6 +64,9 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 0 0 1px var(--line);
   overflow: hidden;
 }
+.page { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity 260ms ease, visibility 0s linear 260ms; }
+.page.is-active { visibility: visible; opacity: 1; transition: opacity 260ms ease; }
+.notes { display: none; }
 .eyebrow { position: absolute; left: 72px; top: 56px; margin: 0; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bean); }
 .title { position: absolute; left: 72px; top: 84px; margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 50px; line-height: 1.1; letter-spacing: -0.01em; }
 .line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 21px; font-weight: 600; }
@@ -78,6 +81,9 @@ button { font: inherit; color: inherit; }
 .flow .h { font-size: 18px; font-weight: 700; }
 .flow .fn { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
 .flow .file { font-family: var(--font-mono); font-size: 15px; fill: var(--ink-soft); }
+.flow .cap { font-size: 15px; fill: var(--ink-soft); }
+.flow .cap.bean { fill: var(--bean); font-weight: 600; }
+.flow .cap.warn { fill: var(--warn); font-weight: 600; }
 .branch .box { stroke: var(--c); stroke-width: 2.5; }
 .flow .branch .h { fill: var(--c); }
 .branch.reply { --c: var(--bean); }
@@ -98,8 +104,20 @@ button { font: inherit; color: inherit; }
 .flow .lbl.water { fill: var(--water); }
 .flow .lbl.warn { fill: var(--warn); }
 .flow .lbl.mono { font-family: var(--font-mono); }
+/* Startup page: each box carries, on its top edge, the AppState phase it runs in. */
+.phase rect { fill: var(--paper); stroke: var(--c); stroke-width: 1.5; }
+.flow .phase text { font-family: var(--font-mono); font-size: 15px; font-weight: 600; fill: var(--c); }
+.phase.wait { --c: var(--ink-soft); }
+.phase.conn { --c: var(--ink); }
+.phase.init { --c: var(--water); }
+.phase.ready { --c: var(--bean); }
+.band { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 7 6; }
+.band-bg { fill: var(--paper); }
+.flow .band-h { font-size: 15px; font-weight: 600; fill: var(--ink-soft); }
+.flow .band-text { font-size: 17px; }
+.flow .band-text .code { font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
 
-/* A group with data-step="n" shows from step n on; --d staggers the groups of one step in the order a request moves. */
+/* A group with data-step="n" shows from step n on; --d staggers the groups of one step in the order the flow moves. */
 [data-step] { transition: opacity 300ms ease var(--d, 0ms); }
 [data-step].is-hidden { opacity: 0; transition-delay: 0ms; }
 
@@ -119,6 +137,7 @@ button { font: inherit; color: inherit; }
 }
 .bar button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; height: 32px; padding: 0 10px; cursor: pointer; }
 .bar .nav { width: 40px; font-size: 18px; padding: 0; }
+.bar .tab[aria-pressed="true"] { border-color: var(--bean); font-weight: 600; }
 .bar .hint { flex: 1; min-width: 0; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
 
@@ -141,15 +160,17 @@ button { font: inherit; color: inherit; }
 .notes-panel p { margin: 0 0 8px; }
 .notes-panel code { font-family: var(--font-mono); font-size: 0.92em; }
 
-@media (max-width: 640px) { .bar .hint { display: none; } }
-@media (prefers-reduced-motion: reduce) { [data-step] { transition: none; } }
+@media (max-width: 720px) { .bar .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { [data-step], .page, .page.is-active { transition: none; } }
 </style>
 </head>
 <body>
 <div class="viewport">
 <main class="stage" id="stage">
-  <p class="eyebrow">ai-server · luồng code</p>
-  <h1 class="title">Một câu hỏi đi qua sáu bước trong code</h1>
+
+<section class="page" id="chat" data-steps="3" data-name="Luồng chat">
+  <p class="eyebrow">ai-server · luồng chat</p>
+  <h2 class="title">Một câu hỏi đi qua sáu bước trong code</h2>
   <svg class="flow" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ luồng code của một lượt chat: app gửi câu hỏi qua route, orchestrator xem lệnh chờ, tìm tài liệu, ghép đề bài, model chọn trả lời, đọc hoặc điều khiển, rồi server ghi lịch sử và gửi câu trả lời về app">
     <defs>
       <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah ink" d="M0 0 L10 5 L0 10 Z"/></marker>
@@ -270,42 +291,172 @@ button { font: inherit; color: inherit; }
     </g>
   </svg>
   <p class="line" data-step="3" style="--d:900ms">Model chỉ chọn việc; tìm tài liệu, gọi thiết bị, ghi nguồn và giữ lệnh chờ đều do code làm.</p>
+  <aside class="notes">
+    <p><b>Mở:</b> "Một câu hỏi đi qua code thế nào, từ lúc app gửi lên đến lúc chữ chạy về."</p>
+    <p><b>Bước 1 (vào trang):</b> (1) app gửi <code>POST /chat/stream</code> kèm userId, sessionId và câu hỏi; route kiểm body bằng Zod rồi mở luồng SSE. (2) <code>chatEvents()</code> là lõi của mọi lượt chat; việc đầu tiên nó làm là xem phiên này có lệnh nào đang chờ xác nhận không.</p>
+    <p><b>Bước 2:</b> không có lệnh chờ thì vào phần RAG. (3) <code>retrieve()</code> embed câu hỏi (kèm câu hỏi trước nếu có), tìm theo nghĩa và theo từ khoá, giữ tối đa 4 đoạn. (4) <code>assembleMessages()</code> ghép đề bài: system prompt (luật, khoảng tối ưu, ví dụ mẫu, danh sách công cụ), lịch sử phiên, các đoạn tài liệu, rồi câu hỏi. (5) Model trả về một quyết định JSON, <code>type</code> là <code>reply</code> hoặc <code>tool</code>.</p>
+    <p><b>Bước 3:</b> ba nhánh. Trả lời: server gắn thêm câu khoảng tối ưu và dòng nguồn. Công cụ đọc: server gọi MCP ngay, kết quả đưa lại cho model quyết định tiếp, tối đa 3 bước. Công cụ điều khiển: không gọi gì, chỉ lưu một lệnh chờ vào phiên và hỏi (Có/Không).</p>
+    <p><b>Bước 4:</b> (6) chữ chạy về app qua frame <code>token</code> ngay lúc model đang viết; cuối lượt server ghi câu hỏi và câu trả lời vào lịch sử phiên rồi gửi frame <code>done</code>. Lượt sau người dùng nói "có": bước (2) bắt được lệnh chờ, và chỉ lúc đó <code>executeAction()</code> mới gọi MCP.</p>
+    <p><b>Nguồn:</b> <code>src/http/routes.chat.ts</code> (route; body kiểm bằng <code>ChatRequestSchema</code> trong <code>src/http/dto.ts</code>; frame SSE ghi bằng <code>writeSseEvent</code> trong <code>src/http/sse.ts</code>); <code>src/agent/orchestrator.ts</code> (<code>chatEvents</code>: lệnh chờ, RAG, vòng quyết định, <code>remember</code>; <code>decideStreaming</code> gọi <code>completeJsonStream</code> trong <code>src/llm/index.ts</code>); <code>src/rag/retrieve.ts</code>; <code>src/llm/prompt.ts</code> (<code>buildSystemPrompt</code>, <code>assembleMessages</code>); <code>src/agent/decision.ts</code> (schema quyết định); <code>src/mcp/policy.ts</code> (<code>classifyTool</code>); <code>src/mcp/client.ts</code> (<code>callTool</code>); <code>src/agent/replyNotes.ts</code> (<code>withReplyNotes</code>); <code>src/agent/confirmation.ts</code> (<code>detectConfirmation</code>, <code>createPendingAction</code>, <code>executeAction</code>); <code>src/memory/sessions.ts</code> (lịch sử và lệnh chờ theo userId và sessionId, ghi ra <code>data/sessions.json</code>); <code>MAX_TOOL_STEPS</code> mặc định 3 trong <code>src/config.ts</code>.</p>
+    <p><b>Có thể bị hỏi:</b> "LLM, công cụ MCP và kho vector lấy từ đâu?" Dựng một lần lúc khởi động, xem trang Khởi động. "Còn cổng kiểu OpenAI?" <code>POST /v1/chat/completions</code> (<code>src/http/routes.openai.ts</code>) chạy cùng lõi <code>chatEvents()</code>, nên lệnh chờ và lịch sử cũng nằm phía server. "Model trả JSON hỏng thì sao?" Thử lại một lần với lời nhắc chặt hơn; vẫn hỏng thì trả một câu xin lỗi cố định. "Tìm tài liệu lỗi thì sao?" Lượt đó chạy tiếp, không có đoạn tài liệu. "Đọc mãi không xong?" Hết 3 bước thì server bắt model trả lời bằng dữ liệu đã có.</p>
+  </aside>
+</section>
+
+<section class="page" id="start" data-steps="3" data-name="Khởi động">
+  <p class="eyebrow">ai-server · luồng khởi động</p>
+  <h2 class="title">Server mở cổng trước, nối LLM sau</h2>
+  <svg class="flow" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ luồng khởi động: server mở cổng ngay, lấy cấu hình LLM đã lưu hoặc chờ form /setup, thử kết nối, rồi chạy nền: nối MCP, dựng kho RAG, tạo orchestrator và sẵn sàng">
+    <defs>
+      <marker id="ah2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah ink" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="ah2-warn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah warn" d="M0 0 L10 5 L0 10 Z"/></marker>
+    </defs>
+
+    <!-- Step 0: the port opens, then the config is looked up -->
+    <g>
+      <rect class="box" x="72" y="186" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="94" cy="186" r="14"/><text class="num" x="94" y="191" text-anchor="middle">1</text>
+      <g class="phase wait"><rect x="248" y="174" width="146" height="24" rx="12"/><text x="321" y="191" text-anchor="middle">waiting_config</text></g>
+      <text class="h" x="241" y="228" text-anchor="middle">Mở cổng ngay</text>
+      <text class="fn" x="241" y="256" text-anchor="middle">app.listen()</text>
+      <text class="file" x="241" y="280" text-anchor="middle">src/index.ts</text>
+      <text class="cap" x="241" y="304" text-anchor="middle">Chat trả 503 cho tới bước 6</text>
+    </g>
+    <path class="wire ink" d="M410 251 H467" marker-end="url(#ah2-ink)"/>
+    <g>
+      <rect class="box" x="470" y="186" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="492" cy="186" r="14"/><text class="num" x="492" y="191" text-anchor="middle">2</text>
+      <g class="phase wait"><rect x="646" y="174" width="146" height="24" rx="12"/><text x="719" y="191" text-anchor="middle">waiting_config</text></g>
+      <text class="h" x="639" y="228" text-anchor="middle">Lấy cấu hình LLM</text>
+      <text class="fn" x="639" y="256" text-anchor="middle">loadLlmConfig()</text>
+      <text class="file" x="639" y="280" text-anchor="middle">data/llm-config.json</text>
+      <text class="cap" x="639" y="304" text-anchor="middle">Chưa có file thì chờ form /setup</text>
+    </g>
+
+    <!-- Step 1: probe the connection; a failure goes back to the form -->
+    <g data-step="1" style="--d:0ms">
+      <path class="wire ink" d="M808 251 H865" marker-end="url(#ah2-ink)"/>
+      <rect class="box" x="868" y="186" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="890" cy="186" r="14"/><text class="num" x="890" y="191" text-anchor="middle">3</text>
+      <g class="phase conn"><rect x="1080" y="174" width="110" height="24" rx="12"/><text x="1135" y="191" text-anchor="middle">connecting</text></g>
+      <text class="h" x="1037" y="228" text-anchor="middle">Thử kết nối</text>
+      <text class="fn" x="1037" y="256" text-anchor="middle">testLlmConnection()</text>
+      <text class="file" x="1037" y="280" text-anchor="middle">setup/probe.ts</text>
+      <text class="cap" x="1037" y="304" text-anchor="middle">model → chat 1 token → embed → lưu</text>
+    </g>
+    <g data-step="1" style="--d:350ms">
+      <path class="wire warn dash" d="M920 318 C920 362 740 362 740 321" marker-end="url(#ah2-warn)"/>
+      <text class="lbl warn" x="830" y="340" text-anchor="middle">lỗi → /setup</text>
+    </g>
+
+    <!-- Step 2: the background pipeline, right to left -->
+    <g data-step="2" style="--d:0ms">
+      <path class="wire ink" d="M960 316 V377" marker-end="url(#ah2-ink)"/>
+      <text class="lbl mono" x="968" y="342">runInitPipeline()</text>
+      <text class="lbl" x="968" y="360">chạy nền</text>
+      <rect class="box" x="868" y="380" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="890" cy="380" r="14"/><text class="num" x="890" y="385" text-anchor="middle">4</text>
+      <g class="phase init"><rect x="1062" y="368" width="128" height="24" rx="12"/><text x="1126" y="385" text-anchor="middle">initializing</text></g>
+      <text class="h" x="1037" y="422" text-anchor="middle">Nối MCP</text>
+      <text class="fn" x="1037" y="450" text-anchor="middle">mcp.listTools()</text>
+      <text class="file" x="1037" y="474" text-anchor="middle">mcp/client.ts</text>
+      <text class="cap warn" x="1037" y="498" text-anchor="middle">Lỗi: dùng 12 công cụ tĩnh</text>
+    </g>
+    <g data-step="2" style="--d:300ms">
+      <path class="wire ink" d="M868 445 H811" marker-end="url(#ah2-ink)"/>
+      <rect class="box" x="470" y="380" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="492" cy="380" r="14"/><text class="num" x="492" y="385" text-anchor="middle">5</text>
+      <g class="phase init"><rect x="664" y="368" width="128" height="24" rx="12"/><text x="728" y="385" text-anchor="middle">initializing</text></g>
+      <text class="h" x="639" y="422" text-anchor="middle">Dựng kho RAG</text>
+      <text class="fn" x="639" y="450" text-anchor="middle">ingestAll()</text>
+      <text class="file" x="639" y="474" text-anchor="middle">rag/buildStore.ts</text>
+      <text class="cap warn" x="639" y="498" text-anchor="middle">Lỗi: chạy không có RAG</text>
+    </g>
+    <g data-step="2" style="--d:600ms">
+      <path class="wire ink" d="M470 445 H413" marker-end="url(#ah2-ink)"/>
+      <rect class="box" x="72" y="380" width="338" height="130" rx="10"/>
+      <circle class="badge" cx="94" cy="380" r="14"/><text class="num" x="94" y="385" text-anchor="middle">6</text>
+      <g class="phase ready"><rect x="329" y="368" width="65" height="24" rx="12"/><text x="361" y="385" text-anchor="middle">ready</text></g>
+      <text class="h" x="241" y="422" text-anchor="middle">Sẵn sàng</text>
+      <text class="fn" x="241" y="450" text-anchor="middle">new Orchestrator() · setReady()</text>
+      <text class="file" x="241" y="474" text-anchor="middle">setup/init.ts</text>
+      <text class="cap bean" x="241" y="498" text-anchor="middle">Chat bắt đầu chạy</text>
+    </g>
+
+    <!-- Step 3: what changes while the server runs -->
+    <g data-step="3" style="--d:0ms">
+      <rect class="band" x="72" y="540" width="1134" height="68" rx="10"/>
+      <rect class="band-bg" x="88" y="530" width="176" height="20"/>
+      <text class="band-h" x="96" y="546">Khi server đang chạy</text>
+      <text class="band-text" x="96" y="570">Đổi tài liệu: <tspan class="code">POST /api/setup/rag/rebuild</tspan> dựng kho mới bằng engine đang chạy, xong mới thay kho cũ.</text>
+      <text class="band-text" x="96" y="596">Cấu hình lại ở /setup: chat vẫn dùng <tspan class="code">Orchestrator</tspan> cũ cho tới khi cái mới tới bước 6.</text>
+    </g>
+  </svg>
+  <p class="line" data-step="3" style="--d:400ms">Mở cổng trước, nối sau: MCP hay RAG hỏng thì server chạy thiếu phần đó, không sập.</p>
+  <aside class="notes">
+    <p><b>Mở:</b> "Trước khi trả lời được câu nào, server phải khởi động. Điểm lạ: nó mở cổng trước, rồi mới nối LLM."</p>
+    <p><b>Bước 1 (vào trang):</b> (1) <code>npm start</code> chạy <code>main()</code> trong <code>src/index.ts</code>: tạo <code>AppState</code> ở trạng thái <code>waiting_config</code>, dựng Fastify rồi <code>listen</code> ngay trên cổng 8787. Lúc này chat trả 503 <code>not_configured</code>, còn trang /setup đã dùng được (và tự mở trên trình duyệt, trừ khi <code>SETUP_OPEN_BROWSER=0</code>). (2) <code>loadLlmConfig()</code> đọc <code>data/llm-config.json</code>: có file thì tự kết nối luôn; chưa có hoặc file hỏng thì chờ người dùng điền form /setup (<code>POST /api/setup/connect</code>). Cả hai đường đều đi vào <code>applyLlmConfig()</code>.</p>
+    <p><b>Bước 2:</b> (3) trạng thái chuyển sang <code>connecting</code>. <code>testLlmConnection()</code> thử ba việc: liệt kê model (server không có <code>/models</code> thì bỏ qua), chat 1 token với chat model, embed thử với embedding model. Hỏng ở đâu thì trạng thái về <code>waiting_config</code> và /setup báo đúng bước hỏng. Qua cả ba thì lưu <code>data/llm-config.json</code>, và <code>data/mcp-config.json</code> nếu form có gửi URL MCP.</p>
+    <p><b>Bước 3:</b> trạng thái <code>initializing</code>; <code>runInitPipeline()</code> chạy nền: nạp hồ sơ cây theo <code>DEFAULT_PLANT</code>, tạo engine LLM, client MCP và <code>SessionStore</code>. (4) <code>mcp.listTools()</code> lấy danh sách công cụ; MCP không lên thì dùng 12 công cụ tĩnh, và lệnh điều khiển báo lỗi tới khi MCP lên. (5) <code>ingestAll()</code> cắt và embed hồ sơ cây, tài liệu đã duyệt trong <code>data/docs/</code> và kho bệnh, có cache embedding; embed lỗi thì chạy không RAG; <code>RAG_DISABLED=1</code> thì bỏ qua bước này. (6) tạo <code>Orchestrator</code> với đủ các phần trên rồi <code>setReady()</code>: trạng thái <code>ready</code>, chat bắt đầu chạy.</p>
+    <p><b>Bước 4:</b> khi đang chạy, đổi tài liệu thì gọi <code>POST /api/setup/rag/rebuild</code>: <code>rebuildRag()</code> dựng kho mới bằng engine đang chạy, xong mới thay vào orchestrator; lỗi thì giữ kho cũ. Cấu hình lại ở /setup thì chat vẫn dùng orchestrator cũ tới khi cái mới sẵn sàng, vì route chat chỉ xem <code>state.orchestrator</code>, không xem trạng thái.</p>
+    <p><b>Nguồn:</b> <code>src/index.ts</code> (<code>main</code>); <code>src/setup/llmConfig.ts</code> (<code>loadLlmConfig</code>, <code>saveLlmConfig</code>); <code>src/setup/mcpConfig.ts</code>; <code>src/http/routes.setup.ts</code> (<code>/api/setup/connect</code>, <code>/api/setup/rag/rebuild</code>); <code>src/setup/init.ts</code> (<code>applyLlmConfig</code>, <code>runInitPipeline</code>, <code>rebuildRag</code>); <code>src/setup/probe.ts</code> (<code>testLlmConnection</code>); <code>src/setup/state.ts</code> (<code>AppState</code>: <code>waiting_config</code>, <code>connecting</code>, <code>initializing</code>, <code>ready</code>, <code>error</code>); <code>src/mcp/client.ts</code> (<code>listTools</code>); <code>src/mcp/knownTools.ts</code> (12 công cụ tĩnh); <code>src/rag/buildStore.ts</code> (<code>ingestAll</code>); <code>src/config.ts</code> (<code>PORT</code> mặc định 8787, <code>LLM_CONFIG_PATH</code>, <code>MCP_URL</code>, <code>RAG_DISABLED</code>).</p>
+    <p><b>Có thể bị hỏi:</b> "Sao không đọc cấu hình LLM từ env?" LLM được chọn lúc chạy qua /setup; giá trị trong env chỉ điền sẵn form. "Trạng thái <code>error</code> khi nào?" Chỉ khi <code>runInitPipeline()</code> ném lỗi bất ngờ; MCP hay RAG hỏng thì chạy thiếu, không vào <code>error</code>. "URL MCP lấy từ đâu?" Chọn trên form, rồi tới <code>data/mcp-config.json</code>, cuối cùng là env <code>MCP_URL</code>. "Đang dựng mà bấm kết nối lần nữa?" Trả 409 <code>busy</code>.</p>
+  </aside>
+</section>
+
 </main>
 </div>
 
 <footer class="bar">
   <button class="nav" id="prev" type="button" aria-label="Lùi một bước">‹</button>
+  <button class="tab" type="button" data-page="0" aria-pressed="true">Luồng chat</button>
+  <button class="tab" type="button" data-page="1" aria-pressed="false">Khởi động</button>
   <span class="hint">→ / Space: bước tiếp · ←: lùi · End: hiện hết · N: ghi chú</span>
-  <span class="counter" id="counter">Bước 1 / 4</span>
+  <span class="counter" id="counter">1 / 4</span>
   <button id="btn-notes" type="button" aria-pressed="false" title="Phím N">Ghi chú</button>
   <button id="btn-theme" type="button" title="Đổi sáng / tối">Tối</button>
   <button class="nav" id="next" type="button" aria-label="Bước tiếp">›</button>
 </footer>
 
-<div class="notes-panel" id="notes" hidden>
-  <p><b>Mở:</b> "Một câu hỏi đi qua code thế nào, từ lúc app gửi lên đến lúc chữ chạy về."</p>
-  <p><b>Bước 1 (vào trang):</b> (1) app gửi <code>POST /chat/stream</code> kèm userId, sessionId và câu hỏi; route kiểm body bằng Zod rồi mở luồng SSE. (2) <code>chatEvents()</code> là lõi của mọi lượt chat; việc đầu tiên nó làm là xem phiên này có lệnh nào đang chờ xác nhận không.</p>
-  <p><b>Bước 2:</b> không có lệnh chờ thì vào phần RAG. (3) <code>retrieve()</code> embed câu hỏi (kèm câu hỏi trước nếu có), tìm theo nghĩa và theo từ khoá, giữ tối đa 4 đoạn. (4) <code>assembleMessages()</code> ghép đề bài: system prompt (luật, khoảng tối ưu, ví dụ mẫu, danh sách công cụ), lịch sử phiên, các đoạn tài liệu, rồi câu hỏi. (5) Model trả về một quyết định JSON, <code>type</code> là <code>reply</code> hoặc <code>tool</code>.</p>
-  <p><b>Bước 3:</b> ba nhánh. Trả lời: server gắn thêm câu khoảng tối ưu và dòng nguồn. Công cụ đọc: server gọi MCP ngay, kết quả đưa lại cho model quyết định tiếp, tối đa 3 bước. Công cụ điều khiển: không gọi gì, chỉ lưu một lệnh chờ vào phiên và hỏi (Có/Không).</p>
-  <p><b>Bước 4:</b> (6) chữ chạy về app qua frame <code>token</code> ngay lúc model đang viết; cuối lượt server ghi câu hỏi và câu trả lời vào lịch sử phiên rồi gửi frame <code>done</code>. Lượt sau người dùng nói "có": bước (2) bắt được lệnh chờ, và chỉ lúc đó <code>executeAction()</code> mới gọi MCP.</p>
-  <p><b>Nguồn:</b> <code>src/http/routes.chat.ts</code> (route; body kiểm bằng <code>ChatRequestSchema</code> trong <code>src/http/dto.ts</code>; frame SSE ghi bằng <code>writeSseEvent</code> trong <code>src/http/sse.ts</code>); <code>src/agent/orchestrator.ts</code> (<code>chatEvents</code>: lệnh chờ, RAG, vòng quyết định, <code>remember</code>; <code>decideStreaming</code> gọi <code>completeJsonStream</code> trong <code>src/llm/index.ts</code>); <code>src/rag/retrieve.ts</code>; <code>src/llm/prompt.ts</code> (<code>buildSystemPrompt</code>, <code>assembleMessages</code>); <code>src/agent/decision.ts</code> (schema quyết định); <code>src/mcp/policy.ts</code> (<code>classifyTool</code>); <code>src/mcp/client.ts</code> (<code>callTool</code>); <code>src/agent/replyNotes.ts</code> (<code>withReplyNotes</code>); <code>src/agent/confirmation.ts</code> (<code>detectConfirmation</code>, <code>createPendingAction</code>, <code>executeAction</code>); <code>src/memory/sessions.ts</code> (lịch sử và lệnh chờ theo userId và sessionId, ghi ra <code>data/sessions.json</code>); <code>MAX_TOOL_STEPS</code> mặc định 3 trong <code>src/config.ts</code>.</p>
-  <p><b>Có thể bị hỏi:</b> "LLM, công cụ MCP và kho vector lấy từ đâu?" Dựng một lần lúc khởi động: <code>runInitPipeline</code> trong <code>src/setup/init.ts</code> nối LLM, lấy danh sách công cụ bằng <code>mcp.listTools()</code> (MCP không lên thì dùng danh sách tĩnh), dựng kho bằng <code>ingestAll</code> (<code>src/rag/buildStore.ts</code>), rồi tạo <code>Orchestrator</code>. "Còn cổng kiểu OpenAI?" <code>POST /v1/chat/completions</code> (<code>src/http/routes.openai.ts</code>) chạy cùng lõi <code>chatEvents()</code>, nên lệnh chờ và lịch sử cũng nằm phía server. "Model trả JSON hỏng thì sao?" Thử lại một lần với lời nhắc chặt hơn; vẫn hỏng thì trả một câu xin lỗi cố định. "Tìm tài liệu lỗi thì sao?" Lượt đó chạy tiếp, không có đoạn tài liệu. "Đọc mãi không xong?" Hết 3 bước thì server bắt model trả lời bằng dữ liệu đã có.</p>
-</div>
+<div class="notes-panel" id="notes" hidden></div>
 
 <script>
 (function () {
   'use strict'
-  var LAST = 3
   var stage = document.getElementById('stage')
   var bar = document.querySelector('.bar')
-  var parts = Array.prototype.slice.call(document.querySelectorAll('[data-step]'))
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'))
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.bar .tab'))
+  var lastStep = pages.map(function (p) { return Number(p.dataset.steps) })
+  var page = 0
   var step = 0
 
   function render() {
-    parts.forEach(function (el) { el.classList.toggle('is-hidden', Number(el.dataset.step) > step) })
-    document.getElementById('counter').textContent = 'Bước ' + (step + 1) + ' / ' + (LAST + 1)
+    pages.forEach(function (p, i) {
+      p.classList.toggle('is-active', i === page)
+      // An inactive page hides all its steps, so coming back replays the reveal from where it lands.
+      var shown = i === page ? step : -1
+      Array.prototype.forEach.call(p.querySelectorAll('[data-step]'), function (el) {
+        el.classList.toggle('is-hidden', Number(el.dataset.step) > shown)
+      })
+    })
+    tabs.forEach(function (t, i) { t.setAttribute('aria-pressed', String(i === page)) })
+    document.getElementById('counter').textContent = (step + 1) + ' / ' + (lastStep[page] + 1)
+    renderNotes()
+    try { history.replaceState(null, '', '#' + pages[page].id) } catch (e) { /* file:// in some browsers */ }
   }
-  function go(n) { step = Math.max(0, Math.min(LAST, n)); render() }
+  function goto(p, s) {
+    page = Math.max(0, Math.min(pages.length - 1, p))
+    step = Math.max(0, Math.min(lastStep[page], s))
+    render()
+  }
+  function next() {
+    if (step < lastStep[page]) goto(page, step + 1)
+    else if (page < pages.length - 1) goto(page + 1, 0)
+  }
+  function prev() {
+    if (step > 0) goto(page, step - 1)
+    else if (page > 0) goto(page - 1, lastStep[page - 1])
+  }
 
   function fit() {
     var gutter = window.innerWidth < 700 ? 16 : 8
@@ -315,11 +466,17 @@ button { font: inherit; color: inherit; }
     stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')'
   }
 
-  var notes = document.getElementById('notes')
+  var notesPanel = document.getElementById('notes')
   var notesBtn = document.getElementById('btn-notes')
+  function renderNotes() {
+    if (notesPanel.hidden) return
+    var aside = pages[page].querySelector('aside.notes')
+    notesPanel.innerHTML = aside ? aside.innerHTML : ''
+  }
   function toggleNotes() {
-    notes.hidden = !notes.hidden
-    notesBtn.setAttribute('aria-pressed', String(!notes.hidden))
+    notesPanel.hidden = !notesPanel.hidden
+    notesBtn.setAttribute('aria-pressed', String(!notesPanel.hidden))
+    renderNotes()
   }
 
   var themeBtn = document.getElementById('btn-theme')
@@ -335,21 +492,26 @@ button { font: inherit; color: inherit; }
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return
     switch (e.key) {
-      case 'ArrowRight': case ' ': case 'PageDown': go(step + 1); break
-      case 'ArrowLeft': case 'PageUp': go(step - 1); break
-      case 'Home': go(0); break
-      case 'End': go(LAST); break
+      case 'ArrowRight': case ' ': case 'PageDown': next(); break
+      case 'ArrowLeft': case 'PageUp': prev(); break
+      case 'Home': goto(page, 0); break
+      case 'End': goto(page, lastStep[page]); break
       case 'n': case 'N': toggleNotes(); break
       default: return
     }
     e.preventDefault()
   })
-  document.getElementById('next').addEventListener('click', function () { go(step + 1) })
-  document.getElementById('prev').addEventListener('click', function () { go(step - 1) })
+  document.getElementById('next').addEventListener('click', next)
+  document.getElementById('prev').addEventListener('click', prev)
+  tabs.forEach(function (t) { t.addEventListener('click', function () { goto(Number(t.dataset.page), 0) }) })
   notesBtn.addEventListener('click', toggleNotes)
   window.addEventListener('resize', fit)
   fit()
-  go(location.hash === '#all' ? LAST : 0)
+
+  // #start opens the startup page; "-all" (or the older #all) shows every step at once.
+  var m = /^#(chat|start)?-?(all)?$/.exec(location.hash) || []
+  var start = m[1] === 'start' ? 1 : 0
+  goto(start, m[2] ? lastStep[start] : 0)
 })()
 </script>
 </body>

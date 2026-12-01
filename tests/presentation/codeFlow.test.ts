@@ -18,8 +18,20 @@ describe('code-flow diagram', () => {
       ['llm/prompt.ts', 'function assembleMessages('], ['agent/decision.ts', "'reply'"], ['mcp/policy.ts', 'function classifyTool('],
       ['agent/replyNotes.ts', 'function withReplyNotes('], ['mcp/client.ts', 'callTool('], ['agent/confirmation.ts', 'function executeAction('],
       ['memory/sessions.ts', 'append('], ['http/sse.ts', 'function writeSseEvent('],
+      ['index.ts', 'app.listen('], ['setup/llmConfig.ts', 'function loadLlmConfig('], ['setup/probe.ts', 'function testLlmConnection('],
+      ['setup/init.ts', 'function applyLlmConfig('], ['setup/init.ts', 'function runInitPipeline('], ['setup/init.ts', 'function rebuildRag('],
+      ['setup/init.ts', 'new Orchestrator('], ['setup/state.ts', 'setReady('], ['mcp/client.ts', 'listTools('], ['rag/buildStore.ts', 'function ingestAll('],
+      ['http/routes.setup.ts', "'/api/setup/connect'"], ['http/routes.setup.ts', "'/api/setup/rag/rebuild'"],
     ]
     for (const [file, name] of defined) expect([file, readFileSync(root(`src/${file}`), 'utf8').includes(name)]).toEqual([file, true])
+  })
+
+  it('shows on the startup page the phases AppState really has, and the static tool count', () => {
+    const state = readFileSync(root('src/setup/state.ts'), 'utf8')
+    for (const phase of ['waiting_config', 'connecting', 'initializing', 'ready'])
+      expect([phase, html.includes(`>${phase}</text>`), state.includes(`'${phase}'`)]).toEqual([phase, true, true])
+    const known = readFileSync(root('src/mcp/knownTools.ts'), 'utf8').match(/name: '/g)?.length
+    expect(html).toContain(`dùng ${known} công cụ tĩnh`)
   })
 
   it('loads nothing but Google Fonts from outside', () => {
