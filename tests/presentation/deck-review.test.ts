@@ -38,3 +38,17 @@ describe('deploy docs match the new default plant', () => {
     expect(row).not.toContain('strawberry')
   })
 })
+
+describe('presenter window for a screen share', () => {
+  it('keeps the only closing body tag at the end of the file, where dev servers inject their reload script', () => {
+    expect(html.match(/<\/body>/gi)?.length).toBe(1)
+    expect(html.trimEnd().endsWith('</html>')).toBe(true)
+    expect(html.slice(html.search(/<\/body>/i))).not.toMatch(/<script/i)
+  })
+
+  it('opens the notes, the step, the next slide and a timer in their own window, on the P key only', () => {
+    expect(html).not.toMatch(/btn-presenter|btn-notes|notes-panel|toggleNotes/)
+    for (const s of ["case 'p': case 'P': openPresenter()", "window.open('', 'gia-do-presenter'", 'p-notes', 'p-next', 'p-time', "presenter.document.addEventListener('keydown', onKey)"])
+      expect(html).toContain(s)
+  })
+})

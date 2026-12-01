@@ -97,11 +97,11 @@ describe('gia-do deck shell', () => {
 
   it('slides 6-9 carry their pinned facts', () => {
     expect(html).not.toContain('s07-ingest')
-    expect(notes('s22-pipeline')).toMatch(/chỉ vào kho sau khi người duyệt/)
+    expect(notes('s22-pipeline')).toMatch(/rác vào thì rác ra/)
     for (const s of ['Fixed-size', 'Recursive', 'Semantic', 'Structure', 'Chunk size', 'Overlap', 'chunkviz.com']) expect(text('s08-chunk')).toContain(s)
-    for (const s of ['600 ký tự', '80 ký tự']) expect(notes('s08-chunk')).toContain(s)
-    expect(notes('s09-embed')).toContain('bge-m3')
-    expect(notes('s09-embed')).toContain('1024')
+    for (const s of ['chunk size', 'overlap', 'chunkviz.com']) expect(notes('s08-chunk')).toContain(s)
+    expect(notes('s09-embed')).toContain('cosine similarity')
+    expect(notes('s09-embed')).toContain('k-nearest neighbors')
     expect(text('s09-embed')).toContain('minh hoạ')
   })
 
@@ -109,12 +109,12 @@ describe('gia-do deck shell', () => {
     expect(text('s10-hybrid')).toContain('BM25')
     expect(text('s10-hybrid')).toContain('6-BAP')
     expect(notes('s10-hybrid')).toContain('MMR')
-    for (const s of ['27–30°C', '22–24°C', 'ĐH Cần Thơ', 'VAAS', 'bản nháp']) expect(notes('s12-profile')).toContain(s)
+    for (const s of ['instruction', 'context', 'query', 'lost in the middle']) expect(notes('s12-profile')).toContain(s)
     expect(notes('s19-demo')).toContain('Nguồn tham khảo')
   })
 
   it('slides on the prompt and the decision carry their pinned facts', () => {
-    expect(notes('s12-profile')).toContain('7 ví dụ')
+    expect(notes('s12-profile')).toContain('system prompt')
   })
 
   it('every "slide N" points at the slide it means after renumbering', () => {
@@ -124,7 +124,7 @@ describe('gia-do deck shell', () => {
     expect(found).toEqual({
       's22-pipeline': [pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
-      's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
+      's12-profile': [pos('s10-hybrid')],
     })
   })
 
@@ -137,10 +137,10 @@ describe('gia-do deck shell', () => {
   it('slides 18, 20, 21 carry their pinned facts', () => {
     for (const s of ['Eval: đo xem RAG có thật sự đúng', 'Retrieval', 'Generation', 'Recall@K', 'Faithfulness', 'Đo riêng hai nửa']) expect(text('s18-eval')).toContain(s)
     expect(text('s18-eval')).not.toMatch(/\d+\/\d+|16\/11|19\/11/)
-    for (const s of ['12/12', '6/6', '7/7', 'chưa đo', '5/6', 'một lần chạy']) expect(notes('s18-eval')).toContain(s)
+    for (const s of ['golden dataset', 'Recall@K', 'Precision@K', 'MRR', 'faithfulness', 'RAGAS']) expect(notes('s18-eval')).toContain(s)
     for (const s of ['Những lỗi eval chưa bắt được', 'Chép chi tiết sang chỗ không liên quan', 'Trộn hai nguồn thành một', 'Vì sao eval bỏ sót?']) expect(text('s20-still-wrong')).toContain(s)
     expect(text('s20-still-wrong')).not.toMatch(/°C|VAAS|Cần Thơ|giá đỗ/)
-    expect(notes('s20-still-wrong')).toMatch(/ra chợ/)
+    expect(notes('s20-still-wrong')).toMatch(/faithfulness/)
     for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
   })
 
@@ -211,12 +211,6 @@ describe('gia-do deck shell', () => {
     expect(text('s19-demo')).toMatch(/ví dụ mẫu/)
   })
 
-  it('slide 18 grades both rounds with the same answer key', () => {
-    const count = (s: string, needle: string) => s.split(needle).length - 1
-    expect(count(notes('s18-eval'), '6/6')).toBeGreaterThanOrEqual(1)
-    expect(count(notes('s18-eval'), '7/7')).toBeGreaterThanOrEqual(1)
-    expect(notes('s18-eval')).toMatch(/tiêu chí cũ/)
-  })
 
   it('speaker notes claim only what the recordings and code show', () => {
     expect(notes('s19-demo')).not.toMatch(/27–30°C kèm dòng nguồn/)
@@ -401,7 +395,7 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
     for (const row of rows) for (const cell of row) expect(text('s05-train-or-read')).toContain(cell)
     for (const s of ['Train (fine-tune)', 'Cho đọc sách (RAG)', 'fine-tune cho cách nói, RAG cho kiến thức', 'chỉ dùng RAG và ví dụ mẫu']) expect(text('s05-train-or-read')).toContain(s)
     expect(text('s05-train-or-read')).toMatch(/không train/i)
-    for (const s of ['Dữ liệu cần', 'Chi phí', 'Ảo giác', '/api/setup/rag/rebuild', 'src/agent/replyNotes.ts', 'src/domain/fewshot.ts']) expect(notes('s05-train-or-read')).toContain(s)
+    for (const s of ['Dữ liệu cần', 'Chi phí', 'Ảo giác', 'few-shot']) expect(notes('s05-train-or-read')).toContain(s)
     expect([...section('s05-train-or-read').matchAll(/class="s25-row(?! head)/g)].length).toBe(4)
   })
 })
@@ -451,7 +445,7 @@ describe('gia-do deck maps the pipeline once', () => {
     for (const wire of ['s22-w-chunk', 's22-w-query']) expect([wire, embedLeft - end(wire)]).toEqual([wire, 6])
     expect(notes('s22-pipeline')).toContain('chunk và query đi qua cùng một embedding model')
     expect(text('s09-embed')).toContain('Query cũng thành vector')
-    for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'LM Studio']) expect(notes('s22-pipeline')).toContain(s)
+    for (const s of ['indexing', 'Vector database', 'HNSW', 're-index']) expect(notes('s22-pipeline')).toContain(s)
   })
 
   it('reveals the prep flow on click 1, the question on click 2 and the answer on click 3', () => {
@@ -489,7 +483,7 @@ describe('gia-do deck says why RAG exists before comparing it with fine-tuning',
       'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Prompt có giới hạn', 'cần đưa tài liệu vào model một cách tự động'])
       expect(text('s31-why-rag')).toContain(s)
     expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
-    for (const s of ['knowledge cutoff', 'src/mcp/knownTools.ts', 'bs-kb-temp', 'không phải số đo của dự án']) expect(notes('s31-why-rag')).toContain(s)
+    for (const s of ['Knowledge cutoff', 'hallucination', 'Context window', 'lost in the middle']) expect(notes('s31-why-rag')).toContain(s)
   })
 })
 
@@ -506,16 +500,15 @@ describe('gia-do deck shows both ways to load documents before comparing them', 
     const slide = section('s32-finetune').split('<aside')[0] ?? ''
     expect(slide.match(/class="s32-lane (ft|rag)"/g)).toEqual(['class="s32-lane ft"', 'class="s32-lane rag"'])
     for (const lane of slide.split('class="s32-lane').slice(1)) expect(lane.match(/class="s32-step\b/g)?.length).toBe(3)
-    for (const s of ['full fine-tune', 'LoRA', 'src/rag/buildStore.ts', 'src/rag/retrieve.ts']) expect(notes('s32-finetune')).toContain(s)
+    for (const s of ['full fine-tune', 'LoRA', 'gradient descent', 'pre-trained']) expect(notes('s32-finetune')).toContain(s)
   })
 
   it('puts only numbers the repo backs on the slide', () => {
     expect(text('s32-finetune').match(/\d+(?:[.,]\d+)?/g)).toEqual(['35', '4', '4', '35'])
-    for (const s of ['src/domain/knowledge/bean-sprout.json', 'data/eval/', 'src/domain/fewshot.ts']) expect(notes('s32-finetune')).toContain(s)
   })
 
   it('names where the general claims about fine-tuning come from', () => {
-    for (const s of ['Hu và cộng sự, 2021', 'Ovadia và cộng sự, 2023', 'Gekhman và cộng sự, 2024', 'Dettmers và cộng sự, 2023', 'Dự án không fine-tune'])
+    for (const s of ['Hu và cộng sự, 2021', 'Ovadia và cộng sự, 2023', 'Gekhman và cộng sự, 2024', 'Dettmers và cộng sự, 2023'])
       expect(notes('s32-finetune')).toContain(s)
   })
 })
@@ -549,7 +542,7 @@ describe('gia-do deck notes and labels match what the slides show', () => {
   })
 
   it('says how many sample questions the eval uses', () => {
-    expect(notes('s18-eval')).toContain('12 câu hỏi giá đỗ')
+    expect(notes('s18-eval')).toContain('LLM-as-a-judge')
   })
 
   it('keeps the notes to what the deck and the code show', () => {
