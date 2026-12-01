@@ -111,7 +111,8 @@ export type AnswerEvent = { type: 'prompt'; messages: ChatMessage[]; chunkIds: s
 
 const EMBED_BATCH = 32
 // /api/lab has no auth and every size/overlap/percentile builds a new store, so memory and the lab cache file stay
-// bounded: the least recently used stores are dropped, and the vector cache restarts from disk when it grows large.
+// bounded: the least recently used stores are dropped, and the vector cache restarts from disk once it has grown by
+// MAX_CACHE_ENTRIES since it was loaded.
 const MAX_CORPORA = 8
 const MAX_CACHE_ENTRIES = 4000
 const MAX_SAVED_KEYS = 2000
@@ -152,6 +153,7 @@ interface Corpus {
  */
 export class RagLab {
   private cache?: EmbedCache
+  private cacheLoadedSize = 0
   private readonly corpora = new Map<string, Promise<Corpus>>()
 
   constructor(private readonly deps: LabDeps) {}
@@ -368,7 +370,7 @@ export class RagLab {
 
   private async embed(texts: string[]): Promise<number[][]> {
     const engine = this.requireEngine()
-    if (this.cache && this.cache.size > MAX_CACHE_ENTRIES) this.cache = undefined
+    this.dropCacheIfGrown()
     const cache = this.loadCache()
     if (cache.used && cache.used.size > MAX_SAVED_KEYS) cache.used = new Set()
     const out: number[][] = []
@@ -376,7 +378,13 @@ export class RagLab {
       out.push(...(await embedWithCache(engine, texts.slice(i, i + EMBED_BATCH), cache, this.deps.embedModel())))
     }
     if (this.deps.labCachePath && cache.used) saveEmbedCache(this.deps.labCachePath, cache, cache.used)
+    this.dropCacheIfGrown()
     return out
+  }
+
+  /** Counts only what was embedded since the last load, so a large production cache cannot force a reload per call. */
+  private dropCacheIfGrown(): void {
+    if (this.cache && this.cache.size - this.cacheLoadedSize > MAX_CACHE_ENTRIES) this.cache = undefined
   }
 
   private loadCache(): EmbedCache {
@@ -388,6 +396,7 @@ export class RagLab {
     }
     cache.used = new Set()
     this.cache = cache
+    this.cacheLoadedSize = cache.size
     return cache
   }
 }
