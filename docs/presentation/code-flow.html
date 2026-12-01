@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luồng code ai-server</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Added from script so the request never blocks rendering, as in gia-do-deck.html.
+(function () {
+  var link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500..800&family=JetBrains+Mono:wght@400;600;700&display=swap'
+  document.head.appendChild(link)
+})()
+</script>
+<style>
+/* Same palette and 1280×720 stage as gia-do-deck.html, so the diagram can sit next to the deck on the projector. */
+:root {
+  --paper: #15181a;
+  --panel: #1e2225;
+  --surround: #0c0e0f;
+  --ink: #e8e4da;
+  --ink-soft: #a4a9a3;
+  --line: #30363a;
+  --bean: #9bc27a;
+  --water: #6fb3d9;
+  --warn: #e8a15a;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Segoe UI", monospace;
+  --bar-h: 48px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #f3f1ea;
+  --panel: #fbfaf6;
+  --surround: #e2ded3;
+  --ink: #1d2421;
+  --ink-soft: #545b56;
+  --line: #d6d1c4;
+  --bean: #3d6b35;
+  --water: #23628a;
+  --warn: #94480c;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--surround); color: var(--ink); font-family: var(--font-body); overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--bean); outline-offset: 2px; }
+
+.viewport { position: fixed; inset: 0 0 calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)) 0; }
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 720px;
+  transform: translate(-50%, -50%) scale(0.5);
+  transform-origin: center;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.eyebrow { position: absolute; left: 72px; top: 56px; margin: 0; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bean); }
+.title { position: absolute; left: 72px; top: 84px; margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 50px; line-height: 1.1; letter-spacing: -0.01em; }
+.line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 21px; font-weight: 600; }
+
+.flow { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.flow text { font-family: var(--font-body); fill: var(--ink); }
+.box { fill: var(--panel); stroke: var(--ink-soft); stroke-width: 1.5; }
+.app { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.person { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.badge { fill: var(--ink); }
+.flow .num { font-family: var(--font-mono); font-size: 15px; font-weight: 700; fill: var(--paper); }
+.flow .h { font-size: 18px; font-weight: 700; }
+.flow .fn { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+.flow .file { font-family: var(--font-mono); font-size: 15px; fill: var(--ink-soft); }
+.branch .box { stroke: var(--c); stroke-width: 2.5; }
+.flow .branch .h { fill: var(--c); }
+.branch.reply { --c: var(--bean); }
+.branch.read { --c: var(--water); }
+.branch.control { --c: var(--warn); }
+.wire { fill: none; stroke-width: 2.5; }
+.wire.ink { stroke: var(--ink); }
+.wire.bean { stroke: var(--bean); }
+.wire.water { stroke: var(--water); }
+.wire.warn { stroke: var(--warn); }
+.wire.dash { stroke-dasharray: 7 6; }
+.ah.ink { fill: var(--ink); }
+.ah.bean { fill: var(--bean); }
+.ah.water { fill: var(--water); }
+.ah.warn { fill: var(--warn); }
+.flow .lbl { font-size: 15px; font-weight: 600; fill: var(--ink-soft); }
+.flow .lbl.bean { fill: var(--bean); }
+.flow .lbl.water { fill: var(--water); }
+.flow .lbl.warn { fill: var(--warn); }
+.flow .lbl.mono { font-family: var(--font-mono); }
+
+/* A group with data-step="n" shows from step n on; --d staggers the groups of one step in the order a request moves. */
+[data-step] { transition: opacity 300ms ease var(--d, 0ms); }
+[data-step].is-hidden { opacity: 0; transition-delay: 0ms; }
+
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  padding: 0 max(12px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(12px, env(safe-area-inset-left, 0px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.bar button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; height: 32px; padding: 0 10px; cursor: pointer; }
+.bar .nav { width: 40px; font-size: 18px; padding: 0; }
+.bar .hint { flex: 1; min-width: 0; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+
+.notes-panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  transform: translateX(-50%);
+  width: min(920px, calc(100% - 32px));
+  max-height: 46vh;
+  overflow: auto;
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.notes-panel p { margin: 0 0 8px; }
+.notes-panel code { font-family: var(--font-mono); font-size: 0.92em; }
+
+@media (max-width: 640px) { .bar .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { [data-step] { transition: none; } }
+</style>
+</head>
+<body>
+<div class="viewport">
+<main class="stage" id="stage">
+  <p class="eyebrow">ai-server · luồng code</p>
+  <h1 class="title">Một câu hỏi đi qua sáu bước trong code</h1>
+  <svg class="flow" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ luồng code của một lượt chat: app gửi câu hỏi qua route, orchestrator xem lệnh chờ, tìm tài liệu, ghép đề bài, model chọn trả lời, đọc hoặc điều khiển, rồi server ghi lịch sử và gửi câu trả lời về app">
+    <defs>
+      <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah ink" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="ah-bean" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah bean" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="ah-water" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah water" d="M0 0 L10 5 L0 10 Z"/></marker>
+      <marker id="ah-warn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah warn" d="M0 0 L10 5 L0 10 Z"/></marker>
+    </defs>
+
+    <!-- Step 0: the request comes in -->
+    <g>
+      <rect class="app" x="72" y="176" width="46" height="412" rx="10"/>
+      <circle class="person" cx="95" cy="366" r="9"/>
+      <path class="person" d="M81 398 C81 380 109 380 109 398"/>
+      <text class="h" x="95" y="424" text-anchor="middle">App</text>
+    </g>
+    <path class="wire ink" d="M118 226 H147" marker-end="url(#ah-ink)"/>
+    <g>
+      <rect class="box" x="150" y="176" width="178" height="100" rx="10"/>
+      <circle class="badge" cx="170" cy="176" r="14"/><text class="num" x="170" y="181" text-anchor="middle">1</text>
+      <text class="h" x="239" y="216" text-anchor="middle">Nhận câu hỏi</text>
+      <text class="fn" x="239" y="242" text-anchor="middle">POST /chat/stream</text>
+      <text class="file" x="239" y="264" text-anchor="middle">routes.chat.ts</text>
+    </g>
+    <path class="wire ink" d="M328 226 H365" marker-end="url(#ah-ink)"/>
+    <g>
+      <rect class="box" x="368" y="176" width="178" height="100" rx="10"/>
+      <circle class="badge" cx="388" cy="176" r="14"/><text class="num" x="388" y="181" text-anchor="middle">2</text>
+      <text class="h" x="457" y="216" text-anchor="middle">Còn lệnh chờ?</text>
+      <text class="fn" x="457" y="242" text-anchor="middle">chatEvents()</text>
+      <text class="file" x="457" y="264" text-anchor="middle">orchestrator.ts</text>
+    </g>
+
+    <!-- Step 1: RAG and the model's decision -->
+    <g data-step="1" style="--d:0ms">
+      <path class="wire ink" d="M546 226 H583" marker-end="url(#ah-ink)"/>
+      <rect class="box" x="586" y="176" width="178" height="100" rx="10"/>
+      <circle class="badge" cx="606" cy="176" r="14"/><text class="num" x="606" y="181" text-anchor="middle">3</text>
+      <text class="h" x="675" y="216" text-anchor="middle">Tìm tài liệu</text>
+      <text class="fn" x="675" y="242" text-anchor="middle">retrieve()</text>
+      <text class="file" x="675" y="264" text-anchor="middle">rag/retrieve.ts</text>
+    </g>
+    <g data-step="1" style="--d:250ms">
+      <path class="wire ink" d="M764 226 H801" marker-end="url(#ah-ink)"/>
+      <rect class="box" x="804" y="176" width="178" height="100" rx="10"/>
+      <circle class="badge" cx="824" cy="176" r="14"/><text class="num" x="824" y="181" text-anchor="middle">4</text>
+      <text class="h" x="893" y="216" text-anchor="middle">Ghép đề bài</text>
+      <text class="fn" x="893" y="242" text-anchor="middle">assembleMessages()</text>
+      <text class="file" x="893" y="264" text-anchor="middle">llm/prompt.ts</text>
+    </g>
+    <g data-step="1" style="--d:500ms">
+      <path class="wire ink" d="M982 226 H1019" marker-end="url(#ah-ink)"/>
+      <rect class="box" x="1022" y="176" width="178" height="100" rx="10"/>
+      <circle class="badge" cx="1042" cy="176" r="14"/><text class="num" x="1042" y="181" text-anchor="middle">5</text>
+      <text class="h" x="1111" y="216" text-anchor="middle">Model chọn việc</text>
+      <text class="fn" x="1111" y="242" text-anchor="middle">type: reply | tool</text>
+      <text class="file" x="1111" y="264" text-anchor="middle">decision.ts</text>
+    </g>
+
+    <!-- Step 2: the three branches of the decision -->
+    <g data-step="2" style="--d:0ms">
+      <path class="wire ink" d="M1076 276 V310 H675"/>
+      <path class="wire warn" d="M675 310 V341" marker-end="url(#ah-warn)"/>
+      <path class="wire bean" d="M893 310 V341" marker-end="url(#ah-bean)"/>
+      <path class="wire water" d="M1076 310 V341" marker-end="url(#ah-water)"/>
+      <text class="lbl mono warn" x="683" y="332">tool</text>
+      <text class="lbl mono bean" x="901" y="332">reply</text>
+      <text class="lbl mono water" x="1068" y="332" text-anchor="end">tool</text>
+    </g>
+    <g class="branch reply" data-step="2" style="--d:200ms">
+      <rect class="box" x="804" y="344" width="178" height="100" rx="10"/>
+      <text class="h" x="893" y="384" text-anchor="middle">Trả lời</text>
+      <text class="fn" x="893" y="410" text-anchor="middle">withReplyNotes()</text>
+      <text class="file" x="893" y="432" text-anchor="middle">replyNotes.ts</text>
+    </g>
+    <g class="branch read" data-step="2" style="--d:400ms">
+      <rect class="box" x="1022" y="344" width="178" height="100" rx="10"/>
+      <text class="h" x="1111" y="384" text-anchor="middle">Đọc dữ liệu</text>
+      <text class="fn" x="1111" y="410" text-anchor="middle">mcp.callTool()</text>
+      <text class="file" x="1111" y="432" text-anchor="middle">mcp/client.ts</text>
+      <path class="wire water" d="M1160 344 V279" marker-end="url(#ah-water)"/>
+      <text class="lbl water" x="1118" y="300" text-anchor="middle">kết quả</text>
+      <text class="lbl water" x="1118" y="318" text-anchor="middle">≤ 3 bước</text>
+    </g>
+    <g class="branch control" data-step="2" style="--d:600ms">
+      <rect class="box" x="586" y="344" width="178" height="100" rx="10"/>
+      <text class="h" x="675" y="384" text-anchor="middle">Điều khiển</text>
+      <text class="fn" x="675" y="410" text-anchor="middle">classifyTool()</text>
+      <text class="file" x="675" y="432" text-anchor="middle">mcp/policy.ts</text>
+    </g>
+
+    <!-- Step 3: the answer goes back, and a held control command waits for the next turn -->
+    <g data-step="3" style="--d:0ms">
+      <path class="wire warn" d="M675 444 V493" marker-end="url(#ah-warn)"/>
+      <path class="wire bean" d="M893 444 V493" marker-end="url(#ah-bean)"/>
+      <text class="lbl warn" x="683" y="474">(Có/Không)</text>
+      <text class="lbl bean" x="901" y="474">+ nguồn</text>
+      <rect class="box" x="150" y="496" width="1050" height="92" rx="10"/>
+      <circle class="badge" cx="170" cy="496" r="14"/><text class="num" x="170" y="501" text-anchor="middle">6</text>
+      <text class="h" x="470" y="528" text-anchor="middle">Gửi về app</text>
+      <text class="fn" x="470" y="552" text-anchor="middle">event: token · tool_status · done</text>
+      <text class="file" x="470" y="574" text-anchor="middle">routes.chat.ts</text>
+      <text class="h" x="900" y="528" text-anchor="middle">Ghi lịch sử phiên</text>
+      <text class="fn" x="900" y="552" text-anchor="middle">sessions.append()</text>
+      <text class="file" x="900" y="574" text-anchor="middle">memory/sessions.ts</text>
+      <path class="wire ink" d="M150 542 H121" marker-end="url(#ah-ink)"/>
+    </g>
+    <g class="branch control" data-step="3" style="--d:500ms">
+      <path class="wire warn" d="M419 276 V341" marker-end="url(#ah-warn)"/>
+      <text class="lbl warn" x="427" y="314">có lệnh chờ</text>
+      <path class="wire warn dash" d="M584 394 H511" marker-end="url(#ah-warn)"/>
+      <text class="lbl warn" x="547" y="382" text-anchor="middle">lượt sau</text>
+      <rect class="box" x="330" y="344" width="178" height="100" rx="10"/>
+      <text class="h" x="419" y="384" text-anchor="middle">“có” mới chạy</text>
+      <text class="fn" x="419" y="410" text-anchor="middle">executeAction()</text>
+      <text class="file" x="419" y="432" text-anchor="middle">confirmation.ts</text>
+      <path class="wire warn" d="M419 444 V493" marker-end="url(#ah-warn)"/>
+      <text class="lbl warn" x="427" y="474">chạy hoặc huỷ</text>
+    </g>
+  </svg>
+  <p class="line" data-step="3" style="--d:900ms">Model chỉ chọn việc; tìm tài liệu, gọi thiết bị, ghi nguồn và giữ lệnh chờ đều do code làm.</p>
+</main>
+</div>
+
+<footer class="bar">
+  <button class="nav" id="prev" type="button" aria-label="Lùi một bước">‹</button>
+  <span class="hint">→ / Space: bước tiếp · ←: lùi · End: hiện hết · N: ghi chú</span>
+  <span class="counter" id="counter">Bước 1 / 4</span>
+  <button id="btn-notes" type="button" aria-pressed="false" title="Phím N">Ghi chú</button>
+  <button id="btn-theme" type="button" title="Đổi sáng / tối">Tối</button>
+  <button class="nav" id="next" type="button" aria-label="Bước tiếp">›</button>
+</footer>
+
+<div class="notes-panel" id="notes" hidden>
+  <p><b>Mở:</b> "Một câu hỏi đi qua code thế nào, từ lúc app gửi lên đến lúc chữ chạy về."</p>
+  <p><b>Bước 1 (vào trang):</b> (1) app gửi <code>POST /chat/stream</code> kèm userId, sessionId và câu hỏi; route kiểm body bằng Zod rồi mở luồng SSE. (2) <code>chatEvents()</code> là lõi của mọi lượt chat; việc đầu tiên nó làm là xem phiên này có lệnh nào đang chờ xác nhận không.</p>
+  <p><b>Bước 2:</b> không có lệnh chờ thì vào phần RAG. (3) <code>retrieve()</code> embed câu hỏi (kèm câu hỏi trước nếu có), tìm theo nghĩa và theo từ khoá, giữ tối đa 4 đoạn. (4) <code>assembleMessages()</code> ghép đề bài: system prompt (luật, khoảng tối ưu, ví dụ mẫu, danh sách công cụ), lịch sử phiên, các đoạn tài liệu, rồi câu hỏi. (5) Model trả về một quyết định JSON, <code>type</code> là <code>reply</code> hoặc <code>tool</code>.</p>
+  <p><b>Bước 3:</b> ba nhánh. Trả lời: server gắn thêm câu khoảng tối ưu và dòng nguồn. Công cụ đọc: server gọi MCP ngay, kết quả đưa lại cho model quyết định tiếp, tối đa 3 bước. Công cụ điều khiển: không gọi gì, chỉ lưu một lệnh chờ vào phiên và hỏi (Có/Không).</p>
+  <p><b>Bước 4:</b> (6) chữ chạy về app qua frame <code>token</code> ngay lúc model đang viết; cuối lượt server ghi câu hỏi và câu trả lời vào lịch sử phiên rồi gửi frame <code>done</code>. Lượt sau người dùng nói "có": bước (2) bắt được lệnh chờ, và chỉ lúc đó <code>executeAction()</code> mới gọi MCP.</p>
+  <p><b>Nguồn:</b> <code>src/http/routes.chat.ts</code> (route; body kiểm bằng <code>ChatRequestSchema</code> trong <code>src/http/dto.ts</code>; frame SSE ghi bằng <code>writeSseEvent</code> trong <code>src/http/sse.ts</code>); <code>src/agent/orchestrator.ts</code> (<code>chatEvents</code>: lệnh chờ, RAG, vòng quyết định, <code>remember</code>; <code>decideStreaming</code> gọi <code>completeJsonStream</code> trong <code>src/llm/index.ts</code>); <code>src/rag/retrieve.ts</code>; <code>src/llm/prompt.ts</code> (<code>buildSystemPrompt</code>, <code>assembleMessages</code>); <code>src/agent/decision.ts</code> (schema quyết định); <code>src/mcp/policy.ts</code> (<code>classifyTool</code>); <code>src/mcp/client.ts</code> (<code>callTool</code>); <code>src/agent/replyNotes.ts</code> (<code>withReplyNotes</code>); <code>src/agent/confirmation.ts</code> (<code>detectConfirmation</code>, <code>createPendingAction</code>, <code>executeAction</code>); <code>src/memory/sessions.ts</code> (lịch sử và lệnh chờ theo userId và sessionId, ghi ra <code>data/sessions.json</code>); <code>MAX_TOOL_STEPS</code> mặc định 3 trong <code>src/config.ts</code>.</p>
+  <p><b>Có thể bị hỏi:</b> "LLM, công cụ MCP và kho vector lấy từ đâu?" Dựng một lần lúc khởi động: <code>runInitPipeline</code> trong <code>src/setup/init.ts</code> nối LLM, lấy danh sách công cụ bằng <code>mcp.listTools()</code> (MCP không lên thì dùng danh sách tĩnh), dựng kho bằng <code>ingestAll</code> (<code>src/rag/buildStore.ts</code>), rồi tạo <code>Orchestrator</code>. "Còn cổng kiểu OpenAI?" <code>POST /v1/chat/completions</code> (<code>src/http/routes.openai.ts</code>) chạy cùng lõi <code>chatEvents()</code>, nên lệnh chờ và lịch sử cũng nằm phía server. "Model trả JSON hỏng thì sao?" Thử lại một lần với lời nhắc chặt hơn; vẫn hỏng thì trả một câu xin lỗi cố định. "Tìm tài liệu lỗi thì sao?" Lượt đó chạy tiếp, không có đoạn tài liệu. "Đọc mãi không xong?" Hết 3 bước thì server bắt model trả lời bằng dữ liệu đã có.</p>
+</div>
+
+<script>
+(function () {
+  'use strict'
+  var LAST = 3
+  var stage = document.getElementById('stage')
+  var bar = document.querySelector('.bar')
+  var parts = Array.prototype.slice.call(document.querySelectorAll('[data-step]'))
+  var step = 0
+
+  function render() {
+    parts.forEach(function (el) { el.classList.toggle('is-hidden', Number(el.dataset.step) > step) })
+    document.getElementById('counter').textContent = 'Bước ' + (step + 1) + ' / ' + (LAST + 1)
+  }
+  function go(n) { step = Math.max(0, Math.min(LAST, n)); render() }
+
+  function fit() {
+    var gutter = window.innerWidth < 700 ? 16 : 8
+    var w = window.innerWidth - gutter * 2
+    var h = window.innerHeight - bar.offsetHeight - gutter * 2
+    var s = Math.max(0.1, Math.min(w / 1280, h / 720))
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')'
+  }
+
+  var notes = document.getElementById('notes')
+  var notesBtn = document.getElementById('btn-notes')
+  function toggleNotes() {
+    notes.hidden = !notes.hidden
+    notesBtn.setAttribute('aria-pressed', String(!notes.hidden))
+  }
+
+  var themeBtn = document.getElementById('btn-theme')
+  function setTheme(light) {
+    if (light) document.documentElement.dataset.theme = 'light'
+    else delete document.documentElement.dataset.theme
+    themeBtn.textContent = light ? 'Sáng' : 'Tối'
+    try { localStorage.setItem('code-flow-theme', light ? 'light' : '') } catch (e) { /* storage blocked */ }
+  }
+  themeBtn.addEventListener('click', function () { setTheme(document.documentElement.dataset.theme !== 'light') })
+  try { setTheme(localStorage.getItem('code-flow-theme') === 'light') } catch (e) { setTheme(false) }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    switch (e.key) {
+      case 'ArrowRight': case ' ': case 'PageDown': go(step + 1); break
+      case 'ArrowLeft': case 'PageUp': go(step - 1); break
+      case 'Home': go(0); break
+      case 'End': go(LAST); break
+      case 'n': case 'N': toggleNotes(); break
+      default: return
+    }
+    e.preventDefault()
+  })
+  document.getElementById('next').addEventListener('click', function () { go(step + 1) })
+  document.getElementById('prev').addEventListener('click', function () { go(step - 1) })
+  notesBtn.addEventListener('click', toggleNotes)
+  window.addEventListener('resize', fit)
+  fit()
+  go(location.hash === '#all' ? LAST : 0)
+})()
+</script>
+</body>
+</html>
