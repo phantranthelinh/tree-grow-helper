@@ -10,7 +10,7 @@ describe('task 7 slides', () => {
 
   it('ends on three takeaways and a next step', () => {
     expect(section('s21-recap').split('<aside')[0]?.match(/<li\b/g)?.length).toBe(3)
-    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán', 'Bắt đầu:']) expect(text('s21-recap')).toContain(s)
+    for (const s of ['RAG: cho LLM đọc đúng tài liệu, rồi đo', 'Kiến thức đến từ tài liệu, không từ train lại.', 'Mỗi bước đều quyết định chất lượng.', 'Đo, đừng đoán.', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Bắt đầu:']) expect(text('s21-recap')).toContain(s)
     expect(text('s21-recap')).not.toMatch(/Cảm ơn/)
   })
 })

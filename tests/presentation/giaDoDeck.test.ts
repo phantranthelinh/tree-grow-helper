@@ -141,7 +141,7 @@ describe('gia-do deck shell', () => {
     for (const s of ['Những lỗi eval chưa bắt được', 'Chép chi tiết sang chỗ không liên quan', 'Trộn hai nguồn thành một', 'Vì sao eval bỏ sót?']) expect(text('s20-still-wrong')).toContain(s)
     expect(text('s20-still-wrong')).not.toMatch(/°C|VAAS|Cần Thơ|giá đỗ/)
     expect(notes('s20-still-wrong')).toMatch(/faithfulness/)
-    for (const s of ['Model nhỏ, dữ liệu tốt', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán']) expect(text('s21-recap')).toContain(s)
+    for (const s of ['Kiến thức đến từ tài liệu, không từ train lại.', 'dùng RAG', 'fine-tune', 'Đo, đừng đoán.', 'retrieval', 'generation']) expect(text('s21-recap')).toContain(s)
   })
 
   it('waits 20 seconds for the first token', () => {
@@ -264,7 +264,8 @@ describe('gia-do deck makes a general point', () => {
     expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
     expect(text('s03-local')).not.toMatch(/\d/)
-    expect(text('s21-recap')).toContain('Model nhỏ, dữ liệu tốt')
+    expect(text('s21-recap')).toContain('Mỗi bước đều quyết định chất lượng.')
+    expect(text('s21-recap')).not.toMatch(/lãng phí|mẹo|12 câu/)
   })
 })
 
@@ -532,7 +533,7 @@ describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
 
 describe('gia-do deck notes and labels match what the slides show', () => {
   it('reads the recap notes as the takeaways on screen', () => {
-    for (const s of ['Model nhỏ, dữ liệu tốt', 'Kiến thức hay đổi và cần nguồn thì dùng RAG', 'Đo, đừng đoán']) expect(notes('s21-recap')).toContain(s)
+    for (const s of ['Kiến thức đến từ tài liệu, không từ train lại.', 'Mỗi bước đều quyết định chất lượng.', 'Đo, đừng đoán.', 'Kiến thức hay đổi và cần nguồn thì dùng RAG']) expect(notes('s21-recap')).toContain(s)
     expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)
   })
 

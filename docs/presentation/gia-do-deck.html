@@ -1056,16 +1056,16 @@ Context không có thì nói không biết.</pre></div>
 </section>
 
 <section class="slide" id="s21-recap" data-part="ket" data-steps="2">
-  <h2 class="slide-title">Model nhỏ đủ dùng, nếu dữ liệu tốt và có đo</h2>
+  <h2 class="slide-title">RAG: cho LLM đọc đúng tài liệu, rồi đo</h2>
   <ul class="s21-takes">
-    <li><b>Model nhỏ, dữ liệu tốt.</b> Với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng; khi đó dùng model lớn là lãng phí.</li>
-    <li><b>Kiến thức hay đổi và cần nguồn thì dùng RAG.</b> Cần đổi cách nói thì mới nghĩ tới fine-tune.</li>
-    <li><b>Đo, đừng đoán.</b> Mỗi mẹo được giữ lại vì có số đo, và AI vẫn còn sai ở những chỗ đã chỉ ra.</li>
+    <li><b>Kiến thức đến từ tài liệu, không từ train lại.</b> Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune.</li>
+    <li><b>Mỗi bước đều quyết định chất lượng.</b> Chunk cắt đúng chỗ, embedding hiểu đúng ngôn ngữ, hybrid search tìm cả nghĩa lẫn từ khoá, prompt dặn rõ và có nguồn.</li>
+    <li><b>Đo, đừng đoán.</b> Đo riêng retrieval và generation trên bộ câu hỏi của chính việc mình; điểm cao vẫn còn lỗi cần soi.</li>
   </ul>
-  <p class="s21-thanks">Bắt đầu: một việc hẹp, một bộ tài liệu, 12 câu để đo</p>
+  <p class="s21-thanks">Bắt đầu: một việc hẹp, một bộ tài liệu đã duyệt, vài chục câu để đo</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Ba điều mang về."</p>
-    <p><b>Ý chính:</b> Model nhỏ, dữ liệu tốt: với một việc hẹp, RAG kỹ giúp model nhỏ trả lời đúng, và khi đó dùng model lớn là lãng phí. Kiến thức hay đổi và cần nguồn thì dùng RAG; cần đổi cách nói thì mới nghĩ tới fine-tune. Đo, đừng đoán: mỗi mẹo được giữ lại vì có số đo, và AI vẫn sai ở những chỗ đã chỉ ra.</p>
+    <p><b>Ý chính:</b> Bấm lần một, ba ý. Kiến thức đến từ tài liệu, không từ train lại. Kiến thức hay đổi và cần nguồn thì dùng RAG: sửa tài liệu rồi nạp lại là xong, và câu trả lời truy được nguồn; cần đổi cách nói, định dạng, giọng điệu thì mới nghĩ tới fine-tune. Mỗi bước đều quyết định chất lượng. RAG không phải một nút bật: chunk cắt sai chỗ thì mất nghĩa, embedding không hiểu tiếng Việt thì tìm lệch, chỉ tìm theo nghĩa thì trượt chữ hiếm, prompt không dặn rõ thì LLM bịa hoặc trộn nguồn. Đo, đừng đoán. Đo riêng retrieval (có tìm đúng chunk không) và generation (trả lời có đúng, có bám context không) trên bộ câu hỏi của chính việc mình, chạy lại sau mỗi thay đổi; và kể cả khi điểm cao, vẫn phải soi những lỗi thước đo chưa bắt được. Bấm lần hai: cách bắt đầu.</p>
     <p><b>Kết:</b> "Muốn thử cho việc của mình: chọn một việc hẹp, gom một bộ tài liệu đã duyệt, viết vài chục câu để đo. Đổi lĩnh vực chỉ là đổi bộ tài liệu và ví dụ mẫu."</p>
     <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong tài liệu đã duyệt thì đủ. Hỏi ngoài phạm vi thì model không có tài liệu để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
     <p><b>Chuyển:</b> "Nói đủ rồi, giờ hỏi thật hai bộ não."</p>
