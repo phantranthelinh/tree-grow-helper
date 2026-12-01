@@ -357,59 +357,27 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s22-query { fill: var(--bean); }
 .s22-ctx { fill: none; stroke: var(--warn); stroke-width: 3; }
 
-/* 7 · ingest */
-#s07-ingest .s07-flow { position: absolute; left: 72px; right: 72px; top: 190px; height: 360px; }
-.s07-box { position: absolute; top: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.s07-box h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 24px; }
-.s07-box .path { margin: 0 0 10px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
-.s07-pdfs { left: 0; width: 250px; display: grid; gap: 10px; }
-.s07-pdf { display: flex; gap: 10px; align-items: center; font-size: 16px; line-height: 1.25; }
-.s07-pdf i { flex: 0 0 26px; height: 32px; border: 2px solid var(--ink-soft); border-radius: 3px 10px 3px 3px; }
-.s07-staging { left: 300px; width: 250px; height: 260px; }
-.s07-gate { position: absolute; left: 590px; top: -10px; width: 120px; height: 290px; display: grid; justify-items: center; align-content: start; gap: 6px; }
-.s07-gate .bar { width: 12px; height: 220px; border-radius: 6px; background: var(--ink); }
-.s07-gate span { font-family: var(--font-display); font-size: 21px; font-weight: 700; text-align: center; }
-.s07-gate .who { position: absolute; top: 70px; width: 64px; height: 64px; border-radius: 50%; background: var(--head); display: grid; place-items: center; font-size: 30px; border: 3px solid var(--ink); }
-.s07-library { left: 750px; width: 386px; height: 260px; }
-.s07-count { font-family: var(--font-mono); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.s07-count small { display: block; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
-.s07-strip { height: 14px; margin: 8px 0; border-radius: 3px; background: var(--ink-soft); opacity: 0.35; }
-.s07-strip.keep { background: var(--bean); opacity: 0.9; }
-.s07-bin { position: absolute; left: 470px; top: 300px; width: 380px; padding: 10px 14px; border: 2px dashed var(--stop); border-radius: 8px; color: var(--stop); font-size: 17px; line-height: 1.4; }
-.s07-bin b { display: block; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
-#s07-ingest .s07-loaders { position: absolute; left: 72px; right: 72px; top: 200px; margin: 0; padding: 0; list-style: none; display: grid; gap: 34px; }
-#s07-ingest .s07-loaders li { display: grid; grid-template-columns: 420px 40px 1fr; align-items: baseline; font-size: 26px; }
-#s07-ingest .s07-loaders .arrow { color: var(--ink-soft); }
-#s07-ingest .s07-loaders .mono { font-family: var(--font-mono); font-size: 24px; color: var(--bean); }
-#s07-ingest .s07-loaders small { font-family: var(--font-body); font-size: 19px; color: var(--ink-soft); }
-#s07-ingest .s07-lead { position: absolute; left: 72px; right: 72px; top: 160px; margin: 0; font-size: 21px; }
-#s07-ingest .s07-record { position: absolute; left: 72px; right: 72px; top: 210px; margin: 0; padding: 22px 28px; border-radius: 8px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 19px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-#s07-ingest .s07-record b { color: var(--head); font-weight: 600; }
-#s07-ingest .s07-clean { position: absolute; left: 72px; right: 72px; bottom: 44px; margin: 0; font-size: 23px; font-weight: 600; }
-#s07-ingest .s07-clean code { font-family: var(--font-mono); color: var(--bean); }
-#s07-ingest .s07-rule { position: absolute; left: 72px; right: 72px; bottom: 44px; margin: 0; font-size: 23px; font-weight: 600; }
-
 /* 8 · chunking */
 #s08-chunk .lead { font-size: 22px; max-width: 1100px; }
-#s08-chunk .s08-page { position: absolute; left: 72px; right: 72px; top: 250px; }
-.s08-src { margin: 0 0 8px; font-family: var(--font-mono); font-size: 15px; color: var(--ink-soft); }
-.s08-text { margin: 0; font-size: 17px; line-height: 1.55; }
-#s08-chunk .s08-chunks { position: absolute; left: 72px; right: 72px; top: 250px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-.s08-chunk { min-width: 0; }
-.s08-chunk h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.04em; color: var(--bean); }
-.s08-ov {
-  --hl-color: color-mix(in srgb, var(--head) 45%, transparent);
-  border-radius: 3px;
-  background: linear-gradient(var(--hl-color), var(--hl-color)) no-repeat 0 0 / var(--hl, 0%) 100%;
-}
-.s08-key { font-weight: 700; color: var(--bean); }
-#s08-chunk .s08-why { position: absolute; left: 72px; right: 72px; bottom: 36px; margin: 0; font-size: 21px; line-height: 1.4; }
-#s08-chunk .s08-strat { position: absolute; left: 72px; right: 72px; top: 250px; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-#s08-chunk .s08-strat li { display: grid; grid-template-columns: 290px 1fr 250px; gap: 24px; align-items: baseline; font-size: 21px; line-height: 1.35; }
-#s08-chunk .s08-strat b { font-family: var(--font-display); font-size: 24px; }
-#s08-chunk .s08-strat .use { font-weight: 700; color: var(--bean); }
-#s08-chunk .s08-strat .no { color: var(--ink-soft); }
-#s08-chunk .s08-param { position: absolute; left: 72px; right: 72px; bottom: 36px; margin: 0; font-family: var(--font-mono); font-size: 21px; font-weight: 600; }
+#s08-chunk .s08-ways { position: absolute; left: 72px; right: 72px; top: 222px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.s08-way { min-width: 0; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.s08-way h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 26px; line-height: 1.2; }
+.s08-way p { margin: 0; font-size: 17px; line-height: 1.4; }
+.s08-way .how { min-height: 72px; color: var(--ink-soft); }
+.s08-way .pro::before { content: "+ "; font-weight: 700; color: var(--bean); }
+.s08-way .con { margin-top: 6px; }
+.s08-way .con::before { content: "− "; font-weight: 700; color: var(--stop); }
+.s08-viz { display: block; width: 100%; height: auto; margin: 10px 0 12px; }
+.s08-viz .seg { fill: var(--ink-soft); opacity: 0.45; }
+.s08-viz .seg.a { fill: var(--water); opacity: 0.8; }
+.s08-viz .seg.b { fill: var(--bean); opacity: 0.8; }
+.s08-viz .seg.h { fill: var(--ink); opacity: 0.9; }
+.s08-viz .cut { fill: none; stroke: var(--warn); stroke-width: 3; stroke-linecap: round; }
+#s08-chunk .s08-params { position: absolute; left: 72px; right: 72px; top: 566px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.s08-params p { margin: 0; font-size: 19px; line-height: 1.4; color: var(--ink-soft); }
+.s08-params b { display: block; font-family: var(--font-mono); font-size: 18px; color: var(--ink); }
+#s08-chunk .s08-link { position: absolute; left: 72px; right: 72px; bottom: 36px; margin: 0; padding: 8px 18px; border-left: 4px solid var(--bean); font-size: 21px; font-weight: 600; }
+.s08-link a { color: var(--bean); }
 
 /* 9 · embedding map */
 #s09-embed .s09-map { position: absolute; left: 72px; top: 160px; width: 720px; height: 480px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
@@ -491,19 +459,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s12-back b { color: var(--head); font-weight: 600; }
 #s12-profile .s12-banner { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--stop); font-size: 21px; font-weight: 600; }
 
-/* 15b · one decision, three branches */
-#s29-decision .s29-cols { position: absolute; left: 72px; right: 72px; top: 232px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
-.s29-col { display: grid; gap: 10px; justify-items: start; padding-top: 12px; border-top: 5px solid var(--c); }
-.s29-col.reply { --c: var(--bean); }
-.s29-col.read { --c: var(--water); }
-.s29-col.control { --c: var(--warn); }
-.s29-k { margin: 0; font-family: var(--font-display); font-size: 28px; color: var(--c); }
-#s29-decision .s29-col .bubble { max-width: none; font-size: 19px; line-height: 1.45; }
-.s29-arrow { margin: 0; font-size: 24px; line-height: 1; color: var(--ink-soft); }
-.s29-out { margin: 0; font-size: 19px; line-height: 1.45; }
-.s29-out code { font-family: var(--font-mono); font-size: 17px; color: var(--water); }
-#s29-decision .s29-guards { position: absolute; left: 72px; right: 72px; bottom: 30px; margin: 0; padding: 14px 0 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.35; color: var(--ink-soft); }
-.s29-guards b { display: block; font-family: var(--font-display); font-size: 21px; color: var(--ink); }
 
 /* 18 · eval */
 #s18-eval .s18-table { position: absolute; left: 72px; right: 72px; top: 168px; display: grid; gap: 6px; }
@@ -592,7 +547,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </svg>
   <aside class="notes" data-min="0.5">
     <p><b>Mở:</b> "Một model nhỏ chạy trên laptop biết rất ít. Hôm nay mình cho thấy cách làm nó trả lời đúng bằng dữ liệu, không phải bằng cách train lại."</p>
-    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, fine-tune và RAG khác nhau thế nào, RAG làm từng bước thế nào, hệ thống quanh model, rồi demo và số đo. Bấm → mạng sáng lên.</p>
+    <p><b>Ý chính:</b> Thứ tự: vì sao model nhỏ trả lời sai, fine-tune và RAG khác nhau thế nào, RAG làm từng bước thế nào, rồi demo và số đo. Bấm → mạng sáng lên.</p>
     <p><b>Chuyển:</b> "Bắt đầu từ một câu hỏi: vì sao model hay trả lời sai về chuyện của mình?"</p>
     <p><b>Nguồn:</b> dự án ai-server; dữ liệu ví dụ là hồ sơ giá đỗ <code>src/domain/knowledge/bean-sprout.json</code>.</p>
   </aside>
@@ -889,96 +844,63 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <text class="s22-lbl" x="462" y="664" text-anchor="middle">Streamed response</text>
     </g>
   </svg>
-  <aside class="notes" data-min="2">
+  <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Dự án chọn RAG. Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
     <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi: Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau.</p>
-    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF đã duyệt cùng hồ sơ cây (slide 7); mỗi chunk khoảng 600 ký tự (slide 8); embedding model là bge-m3, vector 1024 chiều (slide 9); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 10); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 11); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
-    <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu vào kho thế nào."</p>
-    <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>. Vị trí các chấm là minh hoạ.</p>
-    <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
+    <p><b>Ở dự án này:</b> Knowledge Base là 3 tài liệu PDF cùng hồ sơ cây và danh mục bệnh, và tài liệu chỉ vào kho sau khi người duyệt: máy đọc PDF ra chữ, để ở khu chờ; người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo (46.414 ký tự còn 9.952) rồi mới chép vào kho; mỗi chunk khoảng 600 ký tự (slide 7); embedding model là bge-m3, vector 1024 chiều (slide 8); vector database là một danh sách trong RAM, tìm theo nghĩa và theo từ khoá rồi giữ 4 chunk (slide 9); prompt gồm luật, hồ sơ cây, ví dụ mẫu, 4 chunk làm context và query (slide 10); LLM là qwen2.5 3B chạy trên máy, trả lời từng chữ qua <code>POST /chat/stream</code>, và server gắn dòng nguồn sau câu trả lời.</p>
+    <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành đoạn thế nào."</p>
+    <p><b>Nguồn:</b> luồng chuẩn bị: <code>src/rag/buildStore.ts</code>; luồng hỏi: <code>src/rag/retrieve.ts</code> (câu hỏi được embed bằng chính engine đã embed kho; chiều vector của câu hỏi khác chiều của kho thì bỏ qua bước tìm) và <code>src/agent/orchestrator.ts</code>; trả lời từng chữ: <code>src/http/routes.chat.ts</code>; kho trong RAM: <code>src/rag/store.ts</code>; duyệt tài liệu: khu chờ <code>data/staging/bean-sprout-docs.raw.jsonl</code>, kho <code>data/docs/bean-sprout.jsonl</code>, PDF đọc bằng <code>src/rag/scrape/pdf.ts</code>; commit f23bf40 ghi lại lượt duyệt: chỉ xoá, không viết thêm. Vị trí các chấm là minh hoạ.</p>
+    <p><b>Có thể bị hỏi:</b> "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: <code>POST /api/setup/rag/rebuild</code> dựng lại kho mà không cần khởi động lại. "Đổi embedding model thì sao?" Phải embed lại cả kho; cache vector ghi kèm tên model nên không dùng nhầm vector cũ (<code>src/rag/embedCache.ts</code>). "Sao không để máy tự lọc tài liệu?" Rác vào thì rác ra: một tóm tắt tiếng Anh hay danh sách tài liệu tham khảo lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Vector database có phải database thật không?" Ở đây chỉ là một danh sách trong RAM; vài trăm chunk thì so từng cái vẫn nhanh, kho rất lớn mới cần vector database riêng.</p>
   </aside>
 </section>
 
-<section class="slide" id="s07-ingest" data-part="nap-cat" data-steps="3">
-  <p class="eyebrow">Chuẩn bị · Document loading</p>
-  <h2 class="slide-title">Tài liệu chỉ vào kho sau khi người duyệt</h2>
-  <ul class="s07-loaders">
-    <li><span>PDF</span><span class="arrow" aria-hidden="true">→</span><span class="mono">opendataloader-pdf</span></li>
-    <li><span>Trang web</span><span class="arrow" aria-hidden="true">→</span><span class="mono">Crawl4AI <small>dự phòng: cheerio</small></span></li>
-    <li><span>Hồ sơ cây, danh mục bệnh</span><span class="arrow" aria-hidden="true">→</span><span class="mono">JSON soạn tay</span></li>
-  </ul>
-  <div class="s07-flow">
-    <div class="s07-box s07-pdfs">
-      <h3>3 tài liệu PDF</h3>
-      <div class="s07-pdf"><i aria-hidden="true"></i>Tạp chí VAAS số 7/2019, máy làm giá tự động</div>
-      <div class="s07-pdf"><i aria-hidden="true"></i>Tạp chí Khoa học ĐH Cần Thơ 2016, hệ thống ươm rau mầm</div>
-      <div class="s07-pdf"><i aria-hidden="true"></i>Tài liệu an toàn thực phẩm, UBND Ninh Bình</div>
-    </div>
-    <div class="s07-box s07-staging">
-      <h3>Khu chờ</h3>
-      <p class="path">data/staging · máy đọc PDF ra chữ</p>
-      <div class="s07-count">46.414<small>ký tự thô</small></div>
-      <div class="s07-strip"></div><div class="s07-strip"></div><div class="s07-strip"></div><div class="s07-strip"></div><div class="s07-strip"></div>
-    </div>
-    <div class="s07-gate"><span>Người duyệt</span><div class="bar"></div><div class="who" aria-hidden="true">✎</div></div>
-    <div class="s07-box s07-library">
-      <h3>Thư viện</h3>
-      <p class="path">data/docs · chỉ bản đã duyệt</p>
-      <div class="s07-count">9.952<small>ký tự được giữ</small></div>
-      <div class="s07-strip keep"></div><div class="s07-strip keep"></div>
-    </div>
-    <div class="s07-bin"><b>Người duyệt cắt bỏ</b>danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo, số liệu thừa</div>
-  </div>
-  <p class="s07-rule">Không có gì từ khu chờ tự đi vào thư viện.</p>
-  <p class="s07-lead">Một bản ghi trong thư viện: <code>data/docs/bean-sprout.jsonl</code>. Các trường này đi theo từng đoạn.</p>
-  <pre class="s07-record"><b>source_url</b>: ".../article/download/2390/1429"
-<b>plant</b>: "bean-sprout"
-<b>category</b>: "grow"
-<b>title</b>: "HỆ THỐNG ƯƠM RAU MẦM SẠCH TỰ ĐỘNG"
-<b>text</b>: "2.1.1 Môi trường sinh trưởng thích hợp với giá đậu xanh. Rau mầm đỗ xanh là …"</pre>
-  <p class="s07-clean">Làm sạch khi nạp: <code>30oC</code> → <code>30°C</code></p>
-  <aside class="notes" data-min="1.5">
-    <p><b>Mở:</b> "Bắt đầu phần chuẩn bị, từ ô Knowledge Base trên sơ đồ. Sách vào thư viện phải qua tay người."</p>
-    <p><b>Ý chính:</b> 3 tài liệu PDF tiếng Việt: Tạp chí VAAS số 7/2019 về máy làm giá tự động, Tạp chí Khoa học ĐH Cần Thơ 2016 về hệ thống ươm rau mầm, và tài liệu tuyên truyền an toàn thực phẩm của UBND Ninh Bình. Mỗi loại nguồn có bộ nạp riêng: PDF đọc bằng opendataloader-pdf; trang web qua Crawl4AI, dự phòng bằng cheerio; hồ sơ cây và danh mục bệnh là JSON soạn tay. Máy đọc PDF ra chữ và để ở khu chờ. Người duyệt cắt bỏ danh sách tác giả, tóm tắt tiếng Anh, tài liệu tham khảo, số liệu thừa: 46.414 ký tự còn 9.952. Chỉ bản đã duyệt mới vào thư viện. Bản ghi trên slide là dòng 2 của thư viện, tài liệu ĐH Cần Thơ: trường <code>text</code> được rút gọn, <code>source_url</code> được viết tắt. Trường <code>date</code> là tuỳ chọn và để trống với các PDF này, nên không hiện. Các trường này đi theo từng đoạn, và dòng "Nguồn tham khảo" lấy tên từ đó. Khi nạp, ký hiệu độ gõ nhầm <code>30oC</code> được sửa thành <code>30°C</code>.</p>
-    <p><b>Chuyển:</b> "Tài liệu đã duyệt vào kho rồi; bước tiếp theo là cắt thành đoạn."</p>
-    <p><b>Nguồn:</b> bộ nạp: <code>src/rag/scrape/pdf.ts</code>, <code>src/rag/scrape/run.ts</code>, <code>src/rag/ingest.ts</code>, <code>src/rag/ingestDiseases.ts</code>; làm sạch ký hiệu độ: <code>src/rag/scrape/markdown.ts</code>. Bản ghi: <code>data/docs/bean-sprout.jsonl</code>, dòng 2. Đếm trường <code>text</code> của <code>data/staging/bean-sprout-docs.raw.jsonl</code> và <code>data/docs/bean-sprout.jsonl</code>. Commit <code>f23bf40</code> ghi lại lượt duyệt: chỉ xoá, không viết thêm.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao không để máy tự lọc?" Rác vào thì rác ra. Một tóm tắt tiếng Anh hay danh sách tài liệu tham khảo lọt vào kho sẽ được tìm ra và chép vào prompt như thật.</p>
-  </aside>
-</section>
 
-<section class="slide" id="s08-chunk" data-part="nap-cat" data-steps="3">
+<section class="slide" id="s08-chunk" data-part="nap-cat" data-steps="4">
   <p class="eyebrow">Chuẩn bị · Chunking</p>
-  <h2 class="slide-title">Đoạn cắt theo câu và gối lên nhau</h2>
-  <p class="lead">Cắt theo câu, mỗi đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, tối đa 80 ký tự, được chép sang đầu đoạn sau.</p>
-  <div class="s08-page">
-    <p class="s08-src">Tạp chí Khoa học ĐH Cần Thơ 2016 · bản đã duyệt</p>
-    <p class="s08-text">Điều đáng chú ý là sau khi đậu nảy mầm, lượng nước quá nhiều hay thời gian ngâm trong nước quá lâu sẽ thiếu oxy, ảnh hưởng đến sự sinh trưởng của giá đậu, có thể làm giá đậu bị chết. Nhiệt độ: Sự sinh trưởng của mầm đậu xanh cần nhiệt độ ấm, nóng. Trong đó, nhiệt độ thấp nhất để giá đậu nảy mầm là 10°C, cao nhất là 28 – 30°C, không vượt quá 32°C. Nếu như nhiệt độ quá thấp, giá đậu sẽ sinh trưởng chậm, thời gian thu hoạch lâu, năng suất giảm. Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém. Do đó, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. Khi nhiệt độ cao, các mầm phát triển nhanh hơn nhưng mầm đậu xanh sẽ ốm hơn. Không khí: Khí oxy có tác dụng thúc đẩy quá trình hô hấp của mầm, giúp giải phóng nhiệt lượng, cung cấp cho hoạt động sinh trưởng của các loại mầm. Đồng thời, oxy lại có thể thúc đẩy hoạt tính của men tinh bột và các dưỡng chất khác.</p>
-  </div>
-  <div class="s08-chunks">
-    <div class="s08-chunk">
-      <h4>Đoạn 2 · 525 ký tự</h4>
-      <p class="s08-text">Điều đáng chú ý là sau khi đậu nảy mầm, lượng nước quá nhiều hay thời gian ngâm trong nước quá lâu sẽ thiếu oxy, ảnh hưởng đến sự sinh trưởng của giá đậu, có thể làm giá đậu bị chết. Nhiệt độ: Sự sinh trưởng của mầm đậu xanh cần nhiệt độ ấm, nóng. Trong đó, nhiệt độ thấp nhất để giá đậu nảy mầm là 10°C, cao nhất là 28 – 30°C, không vượt quá 32°C. Nếu như nhiệt độ quá thấp, giá đậu sẽ sinh trưởng chậm, thời gian thu hoạch lâu, năng suất giảm. <span class="s08-ov">Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém.</span></p>
+  <h2 class="slide-title">Bốn cách cắt tài liệu thành chunk</h2>
+  <p class="lead">Model không đọc cả tài liệu, mà đọc từng chunk. Cắt sai chỗ thì chunk mất nghĩa, và retrieval tìm sai.</p>
+  <div class="s08-ways">
+    <div class="s08-way">
+      <h3>Fixed-size</h3>
+      <p class="how">Cắt đúng mỗi N ký tự hoặc token.</p>
+      <svg class="s08-viz" viewBox="0 0 236 40" aria-hidden="true"><rect class="seg" x="0" y="12" width="52" height="16" rx="3"/><rect class="seg" x="56" y="12" width="38" height="16" rx="3"/><rect class="seg" x="98" y="12" width="60" height="16" rx="3"/><rect class="seg" x="162" y="12" width="30" height="16" rx="3"/><rect class="seg" x="196" y="12" width="40" height="16" rx="3"/><path class="cut" d="M78 4 V36 M157 4 V36"/></svg>
+      <p class="pro">Đơn giản, nhanh, chunk đều nhau.</p>
+      <p class="con">Cắt ngang câu, ngang ý.</p>
     </div>
-    <div class="s08-chunk">
-      <h4>Đoạn 3 · 472 ký tự</h4>
-      <p class="s08-text"><span class="s08-ov">Còn nếu nhiệt độ quá cao, giá đậu sinh trưởng nhanh, sợi nhiều, chất lượng kém.</span> <span class="s08-key">Do đó</span>, sản xuất giá đậu xanh có kết quả tốt nhất trong khoảng nhiệt độ 27 – 30°C. Khi nhiệt độ cao, các mầm phát triển nhanh hơn nhưng mầm đậu xanh sẽ ốm hơn. Không khí: Khí oxy có tác dụng thúc đẩy quá trình hô hấp của mầm, giúp giải phóng nhiệt lượng, cung cấp cho hoạt động sinh trưởng của các loại mầm. Đồng thời, oxy lại có thể thúc đẩy hoạt tính của men tinh bột và các dưỡng chất khác.</p>
+    <div class="s08-way">
+      <h3>Recursive</h3>
+      <p class="how">Tách theo đoạn → dòng → câu → từ, tới khi vừa chunk size.</p>
+      <svg class="s08-viz" viewBox="0 0 236 40" aria-hidden="true"><rect class="seg" x="0" y="12" width="52" height="16" rx="3"/><rect class="seg" x="56" y="12" width="38" height="16" rx="3"/><rect class="seg" x="98" y="12" width="60" height="16" rx="3"/><rect class="seg" x="162" y="12" width="30" height="16" rx="3"/><rect class="seg" x="196" y="12" width="40" height="16" rx="3"/><path class="cut" d="M96 4 V36 M194 4 V36"/></svg>
+      <p class="pro">Giữ trọn câu. Cách phổ biến nhất.</p>
+      <p class="con">Hai câu cùng ý vẫn có thể bị tách.</p>
+    </div>
+    <div class="s08-way">
+      <h3>Semantic</h3>
+      <p class="how">Embed từng câu, cắt ở chỗ hai câu liền nhau khác nghĩa nhất.</p>
+      <svg class="s08-viz" viewBox="0 0 236 40" aria-hidden="true"><rect class="seg a" x="0" y="12" width="52" height="16" rx="3"/><rect class="seg a" x="56" y="12" width="38" height="16" rx="3"/><rect class="seg a" x="98" y="12" width="60" height="16" rx="3"/><rect class="seg b" x="162" y="12" width="30" height="16" rx="3"/><rect class="seg b" x="196" y="12" width="40" height="16" rx="3"/><path class="cut" d="M160 4 V36"/></svg>
+      <p class="pro">Mỗi chunk nói một ý.</p>
+      <p class="con">Tốn embedding ngay lúc cắt, chunk dài ngắn không đều.</p>
+    </div>
+    <div class="s08-way">
+      <h3>Structure</h3>
+      <p class="how">Cắt theo cấu trúc có sẵn: heading, mục, bảng, hàm code.</p>
+      <svg class="s08-viz" viewBox="0 0 236 40" aria-hidden="true"><rect class="seg h" x="0" y="8" width="20" height="24" rx="3"/><rect class="seg" x="24" y="12" width="62" height="16" rx="3"/><rect class="seg" x="90" y="12" width="30" height="16" rx="3"/><rect class="seg h" x="128" y="8" width="20" height="24" rx="3"/><rect class="seg" x="152" y="12" width="84" height="16" rx="3"/><path class="cut" d="M124 4 V36"/></svg>
+      <p class="pro">Bám đúng cách tài liệu tự chia.</p>
+      <p class="con">Cần tài liệu có cấu trúc; mục dài vẫn phải cắt tiếp.</p>
     </div>
   </div>
-  <ul class="s08-strat">
-    <li><b>Kích thước cố định</b><span>Cắt mỗi N ký tự, không xét ranh giới câu</span><span class="no">Không dùng</span></li>
-    <li><b>Đệ quy</b><span>Tài liệu: dòng → câu → từ</span><span class="use">Dự án dùng cho tài liệu</span></li>
-    <li><b>Theo nghĩa</b><span>Cắt ở chỗ chủ đề đổi</span><span class="no">Không dùng</span></li>
-    <li><b>Theo cấu trúc</b><span>Hồ sơ cây: mỗi mục một phần, nhãn ở đầu</span><span class="use">Dự án dùng cho hồ sơ cây</span></li>
-  </ul>
-  <p class="s08-param">600 ký tự · gối 80 · đo bằng ký tự, không phải token</p>
-  <p class="s08-why">Nhờ phần gối, đoạn 3 vẫn biết chữ <span class="s08-key">"Do đó"</span> nói về cái gì.</p>
+  <div class="s08-params">
+    <p><b>Chunk size</b> mỗi chunk dài bao nhiêu (ký tự hoặc token)</p>
+    <p><b>Overlap</b> chunk sau lặp lại phần cuối của chunk trước</p>
+  </div>
+  <p class="s08-link">Xem trực quan, đổi kiểu cắt và thông số: <a href="https://www.chunkviz.com/" target="_blank" rel="noopener noreferrer">chunkviz.com</a></p>
   <aside class="notes" data-min="2">
-    <p><b>Mở:</b> "Tài liệu vào kho rồi thì cắt. Model không đọc nguyên cuốn sách, nó đọc từng mảnh."</p>
-    <p><b>Ý chính:</b> Tài liệu được cắt theo câu thành đoạn khoảng 600 ký tự. Câu cuối của đoạn trước, nếu không dài quá 80 ký tự, được chép sang đầu đoạn sau. Ví dụ thật trên slide: đoạn 3 có câu "Do đó, … tốt nhất trong khoảng 27–30°C". Không có phần gối thì "Do đó" đứng trơ trọi, không biết "do" cái gì. Nhờ gối, đoạn 3 mang theo câu "nhiệt độ quá cao thì giá sợi nhiều, chất lượng kém".</p>
-    <p><b>Bốn cách cắt:</b> theo kích thước cố định, đệ quy, theo nghĩa, theo cấu trúc. Dự án dùng hai cách. Tài liệu cắt kiểu đệ quy: tách theo dòng, rồi theo câu (dấu . ! ? ;), và câu nào dài quá 600 ký tự thì tách theo từ. Hồ sơ cây cắt theo cấu trúc: mỗi mục (tưới nước, thu hoạch…) là một phần riêng, mang nhãn tiếng Việt ở đầu; mục dài thì cắt tiếp bằng cùng bộ cắt tài liệu. Dự án không dùng cắt theo nghĩa. Độ dài tính theo ký tự, không phải token. Đoạn cuối mà phần mới ngắn hơn 1/3 cỡ đoạn thì gộp vào đoạn trước, và đoạn quá ngắn bị bỏ.</p>
-    <p><b>Chuyển:</b> "Có đoạn rồi; bước tiếp theo: làm sao máy biết đoạn nào gần câu hỏi."</p>
-    <p><b>Nguồn:</b> <code>src/rag/ingest.ts</code> (hồ sơ cây, nhãn mục), <code>src/config.ts</code> (<code>RAG_CHUNK_SIZE</code> 600, <code>RAG_CHUNK_OVERLAP</code> 80), bộ cắt <code>src/rag/textChunk.ts</code>. Hai đoạn trên slide là kết quả cắt thật tài liệu ĐH Cần Thơ trong <code>data/docs/bean-sprout.jsonl</code> (đoạn số 2 và 3, gối 79 ký tự). Gộp đoạn cuối (dưới 1/3) và bỏ đoạn ngắn: <code>chunkDocument</code> và <code>dropShortChunks</code> trong <code>src/rag/textChunk.ts</code>; ngưỡng bỏ mặc định của hàm là 40 ký tự, còn server chạy với <code>RAG_MIN_CHUNK_LEN</code> 60 trong <code>src/config.ts</code>.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao lại 600?" Đủ dài để chứa trọn một ý, đủ ngắn để mỗi đoạn chỉ nói một chuyện và số đoạn đưa vào đề (<code>RAG_TOP_K</code> 4) vừa prompt. "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ. Dự án đo độ dài đoạn bằng ký tự.</p>
+    <p><b>Mở:</b> "Bắt đầu phần chuẩn bị, từ mũi tên Chunking trên sơ đồ. Model không đọc nguyên cuốn sách, nó đọc từng mảnh, gọi là chunk. Cắt thế nào thì có bốn cách chính."</p>
+    <p><b>Ý chính:</b> Mỗi hình nhỏ là một đoạn văn: mỗi khối xám là một câu, vạch cam là chỗ cắt. Bấm lần một, <b>Fixed-size</b>: cắt đúng mỗi N ký tự hoặc token, không nhìn câu; nhanh và đều, nhưng vạch cắt rơi giữa câu. Bấm lần hai, <b>Recursive</b>: thử tách theo đoạn văn trước, đoạn còn quá dài thì theo dòng, rồi theo câu, cuối cùng theo từ, tới khi chunk vừa chunk size; vạch cắt rơi đúng chỗ hết câu. Đây là cách phổ biến nhất. Bấm lần ba, <b>Semantic</b>: embed từng câu, đo độ giống nhau của hai câu liền nhau, cắt ở chỗ nghĩa đổi nhiều nhất (hai màu trên hình là hai ý); mỗi chunk một ý, nhưng phải gọi embedding ngay từ lúc cắt và chunk dài ngắn không đều. Bấm lần bốn, <b>Structure</b>: dùng cấu trúc tài liệu có sẵn như heading, mục, bảng, hàm trong code; khối đậm trên hình là heading. Cách nào cũng có hai thông số: chunk size (dài bao nhiêu) và overlap (chép lại một phần cuối của chunk trước sang đầu chunk sau, để câu như "Do đó…" vẫn biết đang nói về cái gì). Bấm link chunkviz.com để cho xem trực tiếp: dán một đoạn văn, đổi kiểu cắt, kéo chunk size và overlap, các chunk đổi màu ngay. Phần demo RAG Lab cắt chính tài liệu của dự án bằng cả bốn cách, đặt hai cách cạnh nhau.</p>
+    <p><b>Ở dự án này:</b> tài liệu cắt kiểu recursive: tách theo dòng, rồi theo câu (dấu . ! ? ;), câu nào dài quá 600 ký tự thì tách theo từ. Chunk size 600 ký tự, overlap là câu cuối của chunk trước nếu câu đó không dài quá 80 ký tự. Hồ sơ cây cắt theo structure: mỗi mục (tưới nước, thu hoạch…) là một phần riêng, mang nhãn tiếng Việt ở đầu; mục dài thì cắt tiếp bằng bộ cắt recursive. Dự án không dùng semantic. Độ dài đo bằng ký tự, không phải token. Chunk cuối mà phần mới ngắn hơn 1/3 chunk size thì gộp vào chunk trước, và chunk quá ngắn bị bỏ. Ví dụ thật: tài liệu ĐH Cần Thơ, chunk 3 mở đầu bằng câu gối "Còn nếu nhiệt độ quá cao…" rồi mới tới "Do đó, … tốt nhất trong khoảng 27–30°C"; không có phần gối thì "Do đó" đứng trơ trọi.</p>
+    <p><b>Chuyển:</b> "Có chunk rồi; bước tiếp theo: làm sao máy biết chunk nào gần câu hỏi."</p>
+    <p><b>Nguồn:</b> <code>src/rag/ingest.ts</code> (hồ sơ cây, nhãn mục), <code>src/config.ts</code> (RAG_CHUNK_SIZE 600, RAG_CHUNK_OVERLAP 80), bộ cắt <code>src/rag/textChunk.ts</code>; bốn cách cắt của RAG Lab: <code>src/lab/chunkers.ts</code>. Ví dụ "Do đó" là chunk 2 và 3 của tài liệu ĐH Cần Thơ trong <code>data/docs/bean-sprout.jsonl</code> (gối 79 ký tự). Gộp chunk cuối (dưới 1/3) và bỏ chunk ngắn: <code>chunkDocument</code> và <code>dropShortChunks</code> trong <code>src/rag/textChunk.ts</code>; ngưỡng bỏ mặc định của hàm là 40 ký tự, còn server chạy với RAG_MIN_CHUNK_LEN 60 trong <code>src/config.ts</code>. Hình minh hoạ chỉ là sơ đồ, không phải số đo.</p>
+    <p><b>Có thể bị hỏi:</b> "Sao lại 600?" Đủ dài để chứa trọn một ý, đủ ngắn để mỗi chunk chỉ nói một chuyện và 4 chunk (RAG_TOP_K 4) vừa prompt. "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ. "Cách nào tốt nhất?" Tuỳ tài liệu: văn xuôi dùng recursive là đủ; tài liệu có heading rõ thì structure; semantic đáng thử khi một đoạn văn dài trộn nhiều ý. Chọn bằng cách đo retrieval, không chọn theo cảm giác.</p>
   </aside>
 </section>
 
@@ -1070,7 +992,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <span class="illus-tag">minh hoạ</span>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Phần chuẩn bị xong; giờ tới lúc có câu hỏi. Chỉ tìm theo nghĩa thì có lúc trượt những chữ hiếm, và tìm ra rồi còn phải chọn: prompt chỉ có chỗ cho 4 đoạn."</p>
-    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 9, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
+    <p><b>Ý chính:</b> Câu hỏi được ghép thêm câu hỏi trước đó của người dùng thành một truy vấn thứ hai; mỗi đoạn lấy điểm cao hơn của hai truy vấn. Server tìm hai cách cùng lúc. Theo nghĩa: so toạ độ như slide 8, giỏi khi câu hỏi và tài liệu dùng chữ khác nhau. Theo từ khoá (BM25): đếm chữ trùng, chữ càng hiếm càng được tính nặng, giỏi với tên riêng và mã như 6-BAP. Hai bảng xếp hạng được trộn lại (Reciprocal Rank Fusion): đoạn đứng cao ở cả hai thì lên đầu. Ví dụ thật: với câu hỏi nước kẹo, đoạn hồ sơ "chăm sóc" có điểm nghĩa thấp nhất (0,46), lẽ ra bị loại ở bước lọc điểm, nhưng đứng thứ 4 theo từ khoá nên được giữ; đoạn đó có câu "Không dùng bất kỳ chất kích thích sinh trưởng nào". Sau đó là hai bước chọn, minh hoạ trên câu hỏi nhiệt độ. Một: bỏ đoạn có điểm nghĩa thấp hơn đoạn tốt nhất quá 0,15, trừ đoạn lọt top 4 theo từ khoá. Hai: MMR chọn 4 đoạn vừa liên quan vừa khác nhau; đoạn gần trùng ý với đoạn đã chọn bị trừ điểm. λ = 0,7 nghĩa là 70% tính độ liên quan, 30% tính độ khác nhau. Không có bước này, 4 chỗ có thể bị chiếm bởi 4 đoạn cùng nói một câu.</p>
     <p><b>Chuyển:</b> "Có 4 đoạn rồi; bước cuối là ghép vào prompt. Nhưng nếu các đoạn nói số khác nhau thì sao?"</p>
     <p><b>Nguồn:</b> điểm nghĩa (cosine) của 4 đoạn nước kẹo: <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code>, case <code>bs-kb-banned</code>. Thứ hạng BM25 tính lại bằng <code>src/rag/lexical.ts</code> trên đúng 30 đoạn của kho. Trộn RRF với k = 60, đoạn lọt top 4 từ khoá được miễn bước lọc điểm; truy vấn ghép <code>prevQuery</code> và nhóm 12 ứng viên cho MMR (<code>topK</code> × 3) nằm trong <code>src/rag/retrieve.ts</code>. Bên trái chỉ liệt kê 4 đoạn cuối cùng, không phải cả bảng xếp hạng theo nghĩa. Ngưỡng và trọng số: <code>src/config.ts</code> (<code>RAG_REL_MARGIN</code> 0,15, <code>RAG_TOP_K</code> 4, <code>RAG_MMR_LAMBDA</code> 0,7). Điểm của 8 thẻ trong phần chọn đoạn là minh hoạ, không phải số đo.</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu, ví dụ hỏi "ủ" mà sách viết "ươm". Mỗi cách bù chỗ yếu của cách kia. "Sao lại 0,15?" Điểm của bge-m3 trên một kho chỉ nói về giá đỗ rất sát nhau, nên ngưỡng chỉ cắt phần đuôi khi có đoạn nổi hẳn lên; phần lớn câu hỏi vẫn giữ đủ 4 đoạn.</p>
@@ -1099,7 +1021,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <div class="s12-page"><div class="s12-num">22–24°C</div><div class="s12-hum">độ ẩm 95%</div></div>
     </div>
   </div>
-  <p class="s12-cap">Cả hai đoạn cùng được chép vào prompt cho một câu hỏi (slide 10). Model không tự phân xử được.</p>
+  <p class="s12-cap">Cả hai đoạn cùng được chép vào prompt cho một câu hỏi (slide 9). Model không tự phân xử được.</p>
   <div class="s12-flip">
     <div class="s12-face s12-front">
       <div>
@@ -1117,54 +1039,14 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s12-banner">Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tìm được 4 đoạn rồi; bước cuối là ghép chúng vào prompt. Và đây là slide quan trọng nhất của bài."</p>
-    <p><b>Ý chính:</b> Prompt gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào prompt: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Prompt có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 10, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào prompt cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
+    <p><b>Ý chính:</b> Prompt gửi model gồm năm phần: luật trả lời, khoảng tối ưu từ hồ sơ cây, 7 ví dụ mẫu của giá đỗ, các đoạn tài liệu tìm được (mỗi đoạn có nhãn và nguồn), rồi câu hỏi. Trong đó, ngoài sách, mỗi lượt hỏi server chèn một câu cố định vào prompt: khoảng tối ưu lấy từ hồ sơ cây, một file JSON. Prompt có luật: sách mâu thuẫn với khoảng này thì luôn theo khoảng này. Thêm một cây mới là thêm một file hồ sơ. Nhưng với giá đỗ, hai tài liệu nói khác nhau: ĐH Cần Thơ đo trên buồng ươm thực nghiệm được 27–30°C, độ ẩm 60–65%; Tạp chí VAAS trích một tài liệu nước ngoài nói 22–24°C, độ ẩm 95%. Ở slide 9, cả hai đoạn cùng lọt vào 4 đoạn được chọn, nên cả hai được chép vào prompt cho cùng một câu hỏi. Model không phân xử được, nó theo con số trong hồ sơ. Mà hồ sơ giá đỗ vẫn là bản nháp: 27–30°C là lựa chọn ban đầu của người soạn, chưa có người duyệt chốt.</p>
     <p><b>Trả lời câu hỏi soạn sẵn đầu tiên của demo:</b> đáp án "đúng" theo hệ thống là 27–30°C, nhưng đó là đáp án của một bản nháp.</p>
-    <p><b>Chuyển:</b> "Tới đây là phần biết. Hệ thống còn phần làm: đọc cảm biến và điều khiển thiết bị."</p>
+    <p><b>Chuyển:</b> "Lý thuyết đủ rồi, giờ hỏi thật."</p>
     <p><b>Nguồn:</b> <code>src/domain/knowledge/bean-sprout.json</code> (<code>temperature_range</code>, <code>humidity_range</code>, trường <code>notes</code> ghi "BẢN NHÁP chờ duyệt" và nêu hai nguồn chưa thống nhất). Linh xác nhận hồ sơ chưa duyệt ngày 19/11/2026. Câu chèn vào prompt do <code>summarizeRanges</code> (<code>src/domain/profiles.ts</code>) sinh ra; slide lược phần cuối của câu, "giờ chiếu sáng/ngày 0-0 giờ", vì giá ươm trong tối; luật ưu tiên là luật 10 trong <code>src/llm/prompt.ts</code>. Thứ tự năm phần của prompt: <code>src/llm/prompt.ts</code>; 7 ví dụ mẫu của giá đỗ: <code>src/domain/fewshot.ts</code>.</p>
     <p><b>Có thể bị hỏi:</b> "Vậy số nào đúng?" Chưa ai chốt. Muốn chốt cần người hiểu nghề, hoặc đo thật trên khay của mình bằng cảm biến rồi so năng suất.</p>
   </aside>
 </section>
 
-<section class="slide" id="s29-decision" data-part="he-thong" data-steps="4">
-  <p class="eyebrow">Agent · MCP</p>
-  <h2 class="slide-title">Lệnh điều khiển chỉ chạy sau chữ “có”</h2>
-  <p class="lead">Mỗi lượt, model trả về một quyết định: trả lời, hoặc gọi một công cụ.</p>
-  <div class="s29-cols">
-    <div class="s29-col reply">
-      <h3 class="s29-k">Trả lời</h3>
-      <div class="bubble user">Ngâm đỗ làm giá bao lâu là đúng?</div>
-      <p class="s29-arrow" aria-hidden="true">↓</p>
-      <p class="s29-out">Trả lời ngay từ tài liệu.</p>
-    </div>
-    <div class="s29-col read">
-      <h3 class="s29-k">Đọc</h3>
-      <div class="bubble user">Nhiệt độ buồng ươm thế nào?</div>
-      <p class="s29-arrow" aria-hidden="true">↓</p>
-      <p class="s29-out"><code>get_latest_sensor</code> chạy ngay, kết quả đưa lại cho model.</p>
-    </div>
-    <div class="s29-col control">
-      <h3 class="s29-k">Điều khiển</h3>
-      <div class="bubble user">Tưới khay giá esp32-01 trong 30 giây.</div>
-      <p class="s29-arrow" aria-hidden="true">↓</p>
-      <div class="bubble ai s29-ask">Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)</div>
-      <p class="s29-out">Chỉ chạy khi lượt sau trả lời "có".</p>
-    </div>
-  </div>
-  <ul class="s29-guards">
-    <li><b>Công cụ lạ</b>coi là điều khiển</li>
-    <li><b>Lệnh chờ</b>quá 30 phút thì bị bỏ</li>
-    <li><b>Chỉ "có" mới chạy</b>câu khác là yêu cầu mới</li>
-    <li><b>Tham số tự bịa</b>bị bỏ trước khi gửi</li>
-  </ul>
-  <aside class="notes" data-min="2">
-    <p><b>Mở:</b> "RAG lo phần biết. Còn phần làm: model không tự bấm nút nào. Mỗi lượt nó chỉ chọn một trong hai việc: trả lời, hoặc gọi một công cụ."</p>
-    <p><b>Ý chính:</b> Hỏi kiến thức như ngâm đỗ bao lâu thì trả lời luôn từ tài liệu. Hỏi số đo như nhiệt độ buồng ươm thì gọi công cụ đọc cảm biến: chạy ngay, kết quả đưa lại cho model rồi model mới trả lời. Yêu cầu điều khiển như tưới khay giá thì không chạy liền: server hỏi "Bạn xác nhận thực hiện …? (Có/Không)" và chỉ chạy khi lượt sau người dùng nói "có". Mỗi lượt tối đa 3 bước; chỉ nhánh đọc quay lại cho model quyết định tiếp.</p>
-    <p><b>Hàng dưới, bốn lớp chặn:</b> tất cả nằm trong code, không nằm trong lời dặn model. (1) Công cụ chưa có trong danh sách chỉ được coi là đọc khi tên bắt đầu bằng get_, list_, read_, fetch_, query_; còn lại phải hỏi lại. Thà hỏi thừa hơn chạy nhầm. (2) Lệnh chờ hết hạn sau 30 phút. (3) "có, ừ, ok, đồng ý…" thì chạy; "không, huỷ, thôi…" thì huỷ; câu khác bỏ lệnh đang chờ và coi là yêu cầu mới. (4) Tham số chỉ được lọc khi công cụ có mô tả tham số: khoá bịa ra bị bỏ trước khi gửi tới MCP. Công cụ không có mô tả tham số thì tham số được giữ nguyên, vì đoán bừa còn tệ hơn.</p>
-    <p><b>Chuyển:</b> "Giờ hỏi thật cả hệ thống."</p>
-    <p><b>Nguồn:</b> <code>src/agent/orchestrator.ts</code> (<code>runAgentLoop</code>, câu xác nhận dựng từ <code>pending.summary</code>), <code>src/agent/decision.ts</code> (schema quyết định), <code>src/agent/streamParser.ts</code> (chỉ <code>message</code> được stream), <code>src/agent/confirmation.ts</code> (<code>summarizeAction</code>: "Bật bơm nước thiết bị esp32-01"), <code>MAX_TOOL_STEPS</code> mặc định 3 trong <code>src/config.ts</code>, <code>src/mcp/knownTools.ts</code> (12 công cụ, 6 đọc 6 điều khiển). Câu hỏi "Ngâm đỗ…" và "Nhiệt độ buồng ươm…" lấy từ bộ ví dụ giá đỗ trong <code>src/domain/fewshot.ts</code>. An toàn: <code>src/mcp/policy.ts</code> (danh sách đọc / điều khiển, <code>READ_PREFIXES</code>); <code>PENDING_TTL_MS</code> / <code>pendingTtlMs</code> mặc định 30 phút trong <code>src/config.ts</code>; <code>src/agent/confirmation.ts</code> (<code>AFFIRM</code>, <code>NEGATE</code>) và nhánh "unknown" trong <code>src/agent/orchestrator.ts</code>; <code>sanitizeArgs</code> trong <code>src/mcp/args.ts</code>. Cho dev: phiếu quyết định là JSON theo schema; LM Studio ép schema lúc sinh, Zod kiểm lúc nhận; khi stream chỉ field <code>message</code> lên dây, tên công cụ chỉ đi trong frame trạng thái <code>tool_status</code>, và lệnh chờ xác nhận đi trong frame <code>done</code>.</p>
-    <p><b>Có thể bị hỏi:</b> "Model tự bật bơm được không?" Không. Model chỉ đề xuất; việc chạy lệnh nằm trong code và cần chữ "có" ở lượt sau. "MCP là gì?" Chuẩn để AI gọi công cụ ngoài; ở đây là server điều khiển thiết bị IoT. "Người dùng nói 30 giây, sao câu xác nhận không có?" <code>set_pump</code> không có tham số thời gian: thiết bị tự tắt bơm sau <code>pump_max_run_s</code>; nếu model tự thêm thời gian, <code>sanitizeArgs</code> bỏ đi (lớp 4). "Sao không để model tự quyết cho nhanh?" Một lệnh tưới nhầm có thể làm úng cả mẻ giá; hỏi lại chỉ tốn một lượt chat. "Đọc cảm biến có lúc cũng hỏi Có/Không?" Có: khi model trả lời một câu về triệu chứng rồi đề nghị đọc cảm biến (<code>get_latest_sensor</code>, <code>get_sensor_history</code>), lời đề nghị kèm "(Có/Không)" và chỉ đọc khi người dùng nói "có" (<code>CONFIRM_BEFORE_READ</code> trong <code>src/mcp/policy.ts</code>).</p>
-  </aside>
-</section>
 
 
 
@@ -1199,10 +1081,10 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="5">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một model 3B. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
-    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong prompt chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 15 quay lại. (4) "Tưới khay giá esp32-01 trong 30 giây." chỉ gửi bên phải: hiện câu hỏi Có/Không. MCP đang chạy thì bấm Có; không thì bấm Không để thấy lệnh bị huỷ.</p>
+    <p><b>Trình tự:</b> (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?", câu hỏi soạn sẵn đầu tiên: bên trái tự nói một con số, bên phải ra 27–30°C đúng khoảng của hồ sơ cây; câu này thường không có dòng nguồn, vì con số lấy từ hồ sơ trong prompt chứ không chép từ đoạn sách nào. (2) "Nước kẹo…": bên phải nêu 6-BAP, nguồn Ninh Bình. Dòng "Nguồn tham khảo" do server thêm sau khi model trả lời: đoạn tài liệu nào trùng với câu trả lời từ 3 cặp hai chữ hiếm trở lên thì được ghi tên nguồn, tối đa 3 tên (<code>src/agent/replyNotes.ts</code>). Model nhỏ hay quên hoặc ghi sai nguồn, nên việc này để code làm. (3) "Giá đỗ có cần chiếu đèn…": để ý câu về tưới, slide 13 quay lại.</p>
     <p><b>Khi demo hỏng:</b> một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …". Nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp.</p>
-    <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn; câu tưới dừng ở Có/Không. Lúc ghi MCP không chạy, nên trả lời "có" sẽ báo lỗi thiết bị.</p>
-    <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra <code>.env</code> không đặt <code>DEFAULT_PLANT</code> sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct, bật Enable CORS ở Developer → Server. (3) Tuỳ chọn: bật MCP <code>http://localhost:8100/mcp</code> nếu muốn trả lời "có" cho lệnh tưới. (4) Mở <code>gia-do-deck.html</code>, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới ngay trước buổi nói, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
+    <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn.</p>
+    <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra <code>.env</code> không đặt <code>DEFAULT_PLANT</code> sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct, bật Enable CORS ở Developer → Server. (3) Mở <code>gia-do-deck.html</code>, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (4) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới ngay trước buổi nói, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
     <p><b>Chuyển:</b> "Demo chỉ là vài câu; muốn tin thì phải đo."</p>
 </aside>
 </section>
@@ -1236,7 +1118,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Khung:</b> Đây là cách quyết định model nhỏ đã đủ cho một việc chưa: đo trên bộ câu hỏi của chính việc đó; đạt thì đủ, không đạt thì mới tính đến model lớn hơn.</p>
     <p><b>Chuyển:</b> "Nhưng điểm cao không có nghĩa là hết sai."</p>
     <p><b>Nguồn:</b> <code>data/eval/r0-bean-sprout-default-2026-11-16T13-34-06-975Z.json</code> và <code>data/eval/r4-bean-sprout-1-2026-11-19T13-53-01-529Z.json</code> (<code>summary</code>, <code>summaryR1</code>); vòng đầu chấm lại theo tiêu chí hiện tại trong <code>src/eval/dataset.ts</code> (sửa ở commit <code>af6c85a</code>). Chạy bằng <code>npm run eval</code>, cần LM Studio.</p>
-    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 15 là những lỗi mà các thước đo này chưa bắt được.</p>
+    <p><b>Có thể bị hỏi:</b> "12/12 nghĩa là AI không sai?" Không. Mỗi thước đo chỉ kiểm vài điều cụ thể. Slide 13 là những lỗi mà các thước đo này chưa bắt được.</p>
   </aside>
 </section>
 
@@ -1294,7 +1176,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <li data-part="rag">RAG là gì</li>
     <li data-part="nap-cat">Nạp &amp; cắt</li>
     <li data-part="tim-ghep">Tìm &amp; ghép</li>
-    <li data-part="he-thong">Hệ thống</li>
     <li data-part="do-demo">Đo &amp; demo</li>
     <li data-part="ket">Kết</li>
   </ol>
@@ -1491,8 +1372,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     { "id": "bs-kb-temp",   "question": "Ủ giá đỗ cần nhiệt độ bao nhiêu?",                    "sides": ["left", "right"] },
     { "id": "bs-kb-soak",   "question": "Ngâm đỗ xanh làm giá bao lâu, nước bao nhiêu độ?",    "sides": ["left", "right"] },
     { "id": "bs-kb-banned", "question": "Nước kẹo làm giá là gì, có nguy hiểm không?",         "sides": ["left", "right"] },
-    { "id": "bs-kb-light",  "question": "Giá đỗ có cần chiếu đèn hay phơi nắng không?",        "sides": ["left", "right"] },
-    { "id": "bs-water",     "question": "Tưới khay giá esp32-01 trong 30 giây.",               "sides": ["right"] }
+    { "id": "bs-kb-light",  "question": "Giá đỗ có cần chiếu đèn hay phơi nắng không?",        "sides": ["left", "right"] }
   ]
 }
 </script>
@@ -1510,8 +1390,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     "bs-kb-temp": "Để tối ưu phát triển cây giá đỗ, nhiệt độ ngâm và trồng nên nằm trong khoảng 27-30°C. Bạn hãy duy trì nhiệt độ này để đảm bảo cây giá đỗ khỏe mạnh và nảy mầm tốt.",
     "bs-kb-soak": "Nên ngâm đỗ xanh trong nước với nhiệt độ 35°C trong khoảng 4 giờ. Nhiệt độ nước tưới cho quy trình tự động cần là 28-30°C, chu kỳ tưới ngắn khoảng 30 phút mỗi lần, mỗi lần tưới trong 1 phút. Bạn có thể tham khảo thêm kỹ thuật trồng từ nguồn [https://tapchi.vaas.vn/sites/tapchi.vaas.vn/files/tapchi/2021-05/TC%20so%207-2019-08.pdf] để điều chỉnh phù hợp với hệ thống của mình.\n\nNguồn tham khảo: Tạp chí VAAS; ĐH Cần Thơ.",
     "bs-kb-banned": "Nước kẹo làm giá đỗ thường chứa 6-Benzylaminopurine (6-BAP), một chất kích thích sinh trưởng. Sử dụng lâu dài có thể gây rối loạn phát triển tế bào, ảnh hưởng đến hệ thần kinh và thậm chí gây dị tật thai nhi. Bạn nên tránh sử dụng nước kẹo trong quá trình sản xuất giá đỗ để đảm bảo an toàn thực phẩm.\n\nNguồn tham khảo: s3-cdn.ninhbinh.gov.vn; Tạp chí VAAS; ĐH Cần Thơ.",
-    "bs-kb-light": "Giá đỗ nên được ươm trong tối để tránh ánh sáng làm mầm đổi màu. Bạn chỉ cần tưới gián đoạn theo chu kỳ, không cần chiếu đèn hoặc phơi nắng. Nếu có bất kỳ triệu chứng khác như thân gầy dài, nhiều rễ sợi, kém giòn khớp với nhiệt độ quá nóng, bạn hãy kiểm tra cảm biến để xác định nguyên nhân và xử lý phù hợp.\n\nNguồn tham khảo: ĐH Cần Thơ; Tạp chí VAAS; UBND Ninh Bình.",
-    "bs-water": "Mình sẽ bật bơm tưới cho khay giá; giá đỗ nên tưới ngắn theo chu kỳ (khoảng 1 phút mỗi 30 phút) để đủ ẩm mà không bị ủng.\n\nBạn xác nhận thực hiện: \"Bật bơm nước thiết bị esp32-01\"? (Có/Không)"
+    "bs-kb-light": "Giá đỗ nên được ươm trong tối để tránh ánh sáng làm mầm đổi màu. Bạn chỉ cần tưới gián đoạn theo chu kỳ, không cần chiếu đèn hoặc phơi nắng. Nếu có bất kỳ triệu chứng khác như thân gầy dài, nhiều rễ sợi, kém giòn khớp với nhiệt độ quá nóng, bạn hãy kiểm tra cảm biến để xác định nguyên nhân và xử lý phù hợp.\n\nNguồn tham khảo: ĐH Cần Thơ; Tạp chí VAAS; UBND Ninh Bình."
   },
   "rightSource": "live"
 }</script>
@@ -1524,7 +1403,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   window.Deck = { register: function (id, build) { builders[id] = build } }
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']
+  var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
 
   function init() {
     var stage = document.getElementById('stage')
@@ -1820,54 +1699,18 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     return tl
   })
 
-  Deck.register('s07-ingest', function (el, gsap) {
-    var raw = $$(el, '.s07-staging .s07-strip')
-    var kept = $$(el, '.s07-library .s07-strip')
-    var loaders = $$(el, '.s07-loaders li')
-    var tl = gsap.timeline()
-    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
-    reveal(tl, loaders, 0.25, { stagger: 0.12 })
-    tl.fromTo($$(el, '.s07-pdfs, .s07-staging, .s07-gate, .s07-library, .s07-bin, .s07-rule, .s07-strip, .s07-count, .s07-lead, .s07-record, .s07-clean'),
-      { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
-    tl.addLabel('step0')
-    tl.to(loaders, { autoAlpha: 0, duration: 0.3 }, 'step0')
-    tl.to($(el, '.s07-pdfs'), { autoAlpha: 1, duration: 0.3 }, 'step0+=0.2')
-    tl.to($(el, '.s07-staging'), { autoAlpha: 1, duration: 0.3 }, '>')
-    tl.fromTo(raw, { x: -260 }, { x: 0, autoAlpha: 0.35, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, '>-0.1')
-    tl.to($(el, '.s07-staging .s07-count'), { autoAlpha: 1, duration: 0.3 }, '>-0.1')
-    tl.addLabel('step1')
-    tl.to($$(el, '.s07-gate, .s07-library'), { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 'step1')
-    tl.to([raw[1], raw[2], raw[4]], { x: 220, y: 150, autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: 'power1.in' }, 'step1+=0.4')
-    tl.to($(el, '.s07-bin'), { autoAlpha: 1, duration: 0.3 }, '<+0.3')
-    tl.fromTo(kept, { x: -420 }, { x: 0, autoAlpha: 0.9, duration: 0.6, stagger: 0.12, ease: 'power2.out' }, '<')
-    tl.to($(el, '.s07-library .s07-count'), { autoAlpha: 1, duration: 0.3 }, '>')
-    tl.to($(el, '.s07-rule'), { autoAlpha: 1, duration: 0.4 }, '>')
-    tl.addLabel('step2')
-    tl.to($$(el, '.s07-flow, .s07-rule'), { autoAlpha: 0, duration: 0.3 }, 'step2')
-    tl.to($$(el, '.s07-lead, .s07-record, .s07-clean'), { autoAlpha: 1, duration: 0.4, stagger: 0.15 }, 'step2+=0.25')
-    tl.addLabel('step3')
-    return tl
-  })
-
   Deck.register('s08-chunk', function (el, gsap) {
-    var chunks = $$(el, '.s08-chunk')
+    // One click per way of chunking, left to right; the two parameters and the link come with the last one.
+    var ways = $$(el, '.s08-way')
     var tl = gsap.timeline()
     reveal(tl, $$(el, '.eyebrow, .slide-title, .lead'), 0, { stagger: 0.1 })
-    reveal(tl, $(el, '.s08-page'), 0.35)
-    tl.fromTo(chunks.concat($(el, '.s08-why'), $(el, '.s08-strat'), $(el, '.s08-param')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
-    tl.addLabel('step0')
-    tl.to($(el, '.s08-page'), { autoAlpha: 0, duration: 0.3 }, 'step0')
-    tl.fromTo(chunks[0], { x: 140 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 'step0+=0.2')
-    tl.fromTo(chunks[1], { x: -140 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, '<')
-    tl.addLabel('step1')
-    tl.fromTo($$(el, '.s08-ov'), { '--hl': '0%' }, { '--hl': '100%', duration: 0.7, stagger: 0.35, ease: 'none' }, 'step1')
-    tl.to($(el, '.s08-why'), { autoAlpha: 1, duration: 0.4 }, '>')
-    tl.addLabel('step2')
-    tl.to(chunks.concat($(el, '.s08-why')), { autoAlpha: 0, duration: 0.3 }, 'step2')
-    tl.to($(el, '.s08-strat'), { autoAlpha: 1, duration: 0.4 }, 'step2+=0.25')
-    tl.fromTo($$(el, '.s08-strat li'), { y: 14 }, { y: 0, duration: 0.4, stagger: 0.12, ease: 'power2.out' }, '<')
-    tl.to($(el, '.s08-param'), { autoAlpha: 1, duration: 0.4 }, '>')
-    tl.addLabel('step3')
+    tl.fromTo(ways.concat($(el, '.s08-params'), $(el, '.s08-link')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    ways.forEach(function (w, i) {
+      tl.addLabel('step' + i)
+      tl.fromTo(w, { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: 'power2.out' }, 'step' + i)
+    })
+    tl.fromTo($$(el, '.s08-params, .s08-link'), { y: 10 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.15 }, 'step3+=0.35')
+    tl.addLabel('step4')
     return tl
   })
 
@@ -1992,26 +1835,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     return tl
   })
 
-  Deck.register('s29-decision', function (el, gsap) {
-    var cols = $$(el, '.s29-col')
-    var ask = $(el, '.s29-ask')
-    var guards = $$(el, '.s29-guards li')
-    var tl = gsap.timeline()
-    reveal(tl, $$(el, '.eyebrow, .slide-title, .lead'), 0, { stagger: 0.1 })
-    tl.fromTo(cols.concat(guards, $(el, '.s29-guards')), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
-    tl.addLabel('step0')
-    tl.fromTo(cols[0], { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step0')
-    tl.addLabel('step1')
-    tl.fromTo(cols[1], { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step1')
-    tl.addLabel('step2')
-    tl.fromTo(cols[2], { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.5 }, 'step2')
-    popIn(tl, ask, '>+0.1')
-    tl.addLabel('step3')
-    tl.to($(el, '.s29-guards'), { autoAlpha: 1, duration: 0.2 }, 'step3')
-    tl.fromTo(guards, { y: 12 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.15 }, 'step3')
-    tl.addLabel('step4')
-    return tl
-  })
   Deck.register('s18-eval', function (el, gsap) {
     var oldText = $$(el, '.s18-cell.old .s18-frac, .s18-cell.old.none')
     var newText = $$(el, '.s18-cell.new .s18-frac')

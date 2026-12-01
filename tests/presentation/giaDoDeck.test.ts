@@ -51,10 +51,9 @@ const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
-  ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2],
-  ['s07-ingest', 'nap-cat', 3, 1.5], ['s08-chunk', 'nap-cat', 3, 2], ['s09-embed', 'nap-cat', 4, 1.5],
+  ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
+  ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
-  ['s29-decision', 'he-thong', 4, 2],
   ['s19-demo', 'do-demo', 0, 5], ['s18-eval', 'do-demo', 2, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1],
 ]
 
@@ -84,9 +83,11 @@ describe('gia-do deck shell', () => {
     for (const s of slides) expect(s.notes.trim().length).toBeGreaterThan(0)
   })
 
-  it('has no external resources except Google Fonts', () => {
-    const urls = [...html.matchAll(/\b(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1])
-    for (const u of urls) expect(u).toMatch(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//)
+  it('has no external resources except Google Fonts, and links out only to chunkviz', () => {
+    const loaded = [...html.matchAll(/<(?!a\b)[a-z]+\b[^>]*\b(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1])
+    for (const u of loaded) expect(u).toMatch(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//)
+    const links = [...html.matchAll(/<a\b[^>]*\bhref="(https?:[^"]+)"/g)].map((m) => m[1])
+    expect(links).toEqual(['https://www.chunkviz.com/'])
   })
 
   it('slides 1-5 carry their pinned facts', () => {
@@ -95,9 +96,10 @@ describe('gia-do deck shell', () => {
   })
 
   it('slides 6-9 carry their pinned facts', () => {
-    expect(text('s07-ingest')).toMatch(/người duyệt/)
-    expect(text('s08-chunk')).toContain('600 ký tự')
-    expect(text('s08-chunk')).toContain('gối 80')
+    expect(html).not.toContain('s07-ingest')
+    expect(notes('s22-pipeline')).toMatch(/chỉ vào kho sau khi người duyệt/)
+    for (const s of ['Fixed-size', 'Recursive', 'Semantic', 'Structure', 'Chunk size', 'Overlap', 'chunkviz.com']) expect(text('s08-chunk')).toContain(s)
+    for (const s of ['600 ký tự', '80 ký tự']) expect(notes('s08-chunk')).toContain(s)
     expect(text('s09-embed')).toContain('bge-m3')
     expect(text('s09-embed')).toContain('1024')
     expect(text('s09-embed')).toContain('minh hoạ')
@@ -113,7 +115,6 @@ describe('gia-do deck shell', () => {
 
   it('slides on the prompt and the decision carry their pinned facts', () => {
     expect(text('s12-profile')).toContain('7 ví dụ')
-    expect(text('s29-decision')).toContain('Có/Không')
   })
 
   it('every "slide N" points at the slide it means after renumbering', () => {
@@ -121,7 +122,7 @@ describe('gia-do deck shell', () => {
     const refs = (s: string): number[] => [...s.matchAll(/[Ss]lide (\d+)/g)].map((m) => Number(m[1]))
     const found = Object.fromEntries(slides.map((s) => [s.id, refs(`${s.text} ${s.notes}`)]).filter(([, r]) => (r as number[]).length > 0))
     expect(found).toEqual({
-      's22-pipeline': [pos('s07-ingest'), pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
+      's22-pipeline': [pos('s08-chunk'), pos('s09-embed'), pos('s10-hybrid'), pos('s12-profile')],
       's10-hybrid': [pos('s09-embed')],
       's12-profile': [pos('s10-hybrid'), pos('s10-hybrid')],
       's18-eval': [pos('s20-still-wrong')],
@@ -197,8 +198,8 @@ describe('gia-do deck shell', () => {
 
   it('demo config and recordings blocks are valid', () => {
     const cfg = JSON.parse(extractScriptBlock(html, 'demo-config'))
-    expect(cfg.presets.map((p: { id: string }) => p.id)).toEqual(['bs-kb-temp', 'bs-kb-soak', 'bs-kb-banned', 'bs-kb-light', 'bs-water'])
-    expect(cfg.presets.find((p: { id: string }) => p.id === 'bs-water').sides).toEqual(['right'])
+    expect(cfg.presets.map((p: { id: string }) => p.id)).toEqual(['bs-kb-temp', 'bs-kb-soak', 'bs-kb-banned', 'bs-kb-light'])
+    expect(html).not.toMatch(/bs-water|esp32/)
     expect(cfg.bareSystemPrompt).toBe('Bạn là trợ lý nông nghiệp. Trả lời ngắn gọn bằng tiếng Việt.')
     const rec = JSON.parse(extractScriptBlock(html, 'demo-recordings'))
     expect(rec).toHaveProperty('left')
@@ -227,9 +228,9 @@ describe('gia-do deck shell', () => {
 
   it('notes are complete and the talk runs about 30 minutes', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
-    expect(total).toBeGreaterThanOrEqual(25)
+    expect(total).toBeGreaterThanOrEqual(20)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(27.5)
+    expect(total).toBe(24.5)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -246,10 +247,10 @@ describe('gia-do deck shell', () => {
 
 describe('gia-do deck makes a general point', () => {
   it('lists the parts in slide order and every slide names one of them', () => {
-    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']
+    const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
     const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
-    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['he-thong', 'Hệ thống'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
-    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']")
+    expect(strip).toEqual([['mo-dau', 'Mở đầu'], ['rag', 'RAG là gì'], ['nap-cat', 'Nạp &amp; cắt'], ['tim-ghep', 'Tìm &amp; ghép'], ['do-demo', 'Đo &amp; demo'], ['ket', 'Kết']])
+    expect(html).toContain("var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']")
     const idx = slides.map((s) => order.indexOf(s.part))
     expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
   })
@@ -290,7 +291,6 @@ describe('gia-do deck reads on a projector', () => {
     expect(section('s18-eval')).not.toContain('s18-track')
     expect(builder('s18-eval')).not.toContain('s18-track')
     expect(section('s21-recap')).not.toMatch(/<small>|class="n"/)
-    expect(section('s07-ingest')).not.toContain('<i>PDF</i>')
   })
 
   it('drops the card shell from the takeaways', () => {
@@ -518,25 +518,8 @@ describe('gia-do deck shows both ways to load documents before comparing them', 
 })
 
 describe('gia-do deck explains the system around the model', () => {
-  it('s29 shows one decision with three branches on bean sprout examples', () => {
-    for (const s of ['Lệnh điều khiển chỉ chạy sau chữ “có”', 'Trả lời', 'Đọc', 'Điều khiển',
-      'Ngâm đỗ làm giá bao lâu là đúng?', 'Nhiệt độ buồng ươm thế nào?', 'Tưới khay giá esp32-01 trong 30 giây.',
-      'Bạn xác nhận thực hiện: "Bật bơm nước thiết bị esp32-01"? (Có/Không)'])
-      expect(text('s29-decision')).toContain(s)
-    for (const s of ['src/agent/orchestrator.ts', 'src/agent/decision.ts', 'src/agent/streamParser.ts', 'src/agent/confirmation.ts', 'MAX_TOOL_STEPS', 'src/mcp/knownTools.ts', '3 bước'])
-      expect(notes('s29-decision')).toContain(s)
-  })
-
-  it('s29 lists the four safety layers in plain words under the branches', () => {
-    expect(section('s29-decision').split('<aside')[0]?.split('s29-guards')[1]?.match(/<li\b/g)?.length).toBe(4)
-    for (const s of ['30 phút', 'yêu cầu mới', 'bịa']) expect(text('s29-decision')).toContain(s)
-    for (const s of ['Thà hỏi thừa hơn chạy nhầm', 'src/mcp/policy.ts', 'READ_PREFIXES', 'PENDING_TTL_MS', 'sanitizeArgs', 'src/mcp/args.ts'])
-      expect(notes('s29-decision')).toContain(s)
-    expect(text('s29-decision')).not.toMatch(/sanitizeArgs|pendingAction|regex/)
-  })
-
   it('every new builder ends on its last step label', () => {
-    for (const [id, n] of [['s29-decision', 4], ['s31-why-rag', 2], ['s32-finetune', 2], ['s22-pipeline', 3]] as const)
+    for (const [id, n] of [['s31-why-rag', 2], ['s32-finetune', 2], ['s22-pipeline', 3]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })
