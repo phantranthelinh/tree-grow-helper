@@ -27,7 +27,7 @@ function overlapTail(items: string[], overlap: number): string[] {
 }
 
 /** Sentences split on . ! ? ; and newlines; a dot inside a number ("5.5") never splits. */
-function splitSentences(text: string): string[] {
+export function splitSentences(text: string): string[] {
   return text
     .split(/\n+/)
     .flatMap((line) => line.split(/(?<=[.!?;])\s+/))

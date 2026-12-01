@@ -31,6 +31,44 @@ export interface RetrieveOptions {
   mmrLambda?: number
   /** Fuse BM25 ranking with the dense ranking (reciprocal rank fusion). */
   hybrid?: boolean
+  /** Receives every candidate's scores and the step that kept or dropped it (the /lab page). */
+  onTrace?: (trace: RetrievalTrace) => void
+}
+
+export type TraceOutcome = 'picked' | 'min_score' | 'margin' | 'mmr' | 'outside_pool'
+
+export interface TraceCandidate {
+  id: string
+  /** Cosine score (max over the query variants) and its rank among all records, 0 = best. */
+  dense: number
+  denseRank: number
+  /** BM25 score and rank; absent when hybrid is off or the chunk shares no query term. */
+  lexical?: number
+  lexRank?: number
+  /** Rank after reciprocal rank fusion (the dense rank when hybrid is off). */
+  fusedRank: number
+  /** Relevance MMR weighs: the fused score scaled to the best, or the cosine. */
+  rel: number
+  outcome: TraceOutcome
+  /** Below the margin, but kept because its BM25 rank is inside the top-K. */
+  rescued: boolean
+  /** 1-based pick order. */
+  pick?: number
+  /** Picked: the closest earlier pick. Dropped by MMR: the closest pick overall. */
+  similarTo?: { id: string; sim: number }
+}
+
+export interface RetrievalTrace {
+  variants: string[]
+  top1: number
+  topK: number
+  minScore: number
+  margin: number
+  /** MMR weight in effect; 1 means MMR is off. */
+  lambda: number
+  hybrid: boolean
+  /** In fused order. */
+  candidates: TraceCandidate[]
 }
 
 const LEADING_LABEL = /^\[([^\]]+)\]\s*/
@@ -134,10 +172,14 @@ export async function retrieve(
   const top1 = store.search(vectors[0] as number[], 1)[0]?.score ?? 0
 
   let ordered: Candidate[]
+  const lexScoreById = new Map<string, number>()
   if (opts.hybrid) {
     const bm25 = new Bm25Index(records.map((r) => r.text))
     const lexScores = records.map(() => 0)
     for (const q of variants) bm25.scores(q).forEach((s, i) => (lexScores[i] = Math.max(lexScores[i] ?? 0, s)))
+    records.forEach((r, i) => {
+      if ((lexScores[i] ?? 0) > 0) lexScoreById.set(r.id, lexScores[i] as number)
+    })
     const lexRank = new Map<string, number>()
     records
       .map((r, i) => ({ id: r.id, s: lexScores[i] ?? 0 }))
@@ -169,6 +211,58 @@ export async function retrieve(
   const useMmr = lambda < 1
   const pool = gated.slice(0, useMmr ? topK * MMR_POOL_FACTOR : topK)
   const picked = useMmr ? mmrSelect(pool, topK, Math.max(0, lambda)) : pool
+
+  if (opts.onTrace) {
+    const pickOrder = new Map(picked.map((c, i) => [c.rec.id, i]))
+    const inPool = new Set(pool.map((c) => c.rec.id))
+    const denseRank = new Map(byScore.map((r, i) => [r.id, i]))
+    const belowMargin = (c: Candidate): boolean => margin > 0 && c.rec.score < top1 - margin
+    const closest = (c: Candidate, among: Candidate[]): TraceCandidate['similarTo'] => {
+      let best: TraceCandidate['similarTo']
+      for (const p of among) {
+        const sim = cosineSimilarity(c.rec.embedding, p.rec.embedding)
+        if (!best || sim > best.sim) best = { id: p.rec.id, sim }
+      }
+      return best
+    }
+    const candidates = ordered.map((c, fusedRank): TraceCandidate => {
+      const pick = pickOrder.get(c.rec.id)
+      let outcome: TraceOutcome
+      if (pick !== undefined) outcome = 'picked'
+      else if (minScore > 0 && c.rec.score < minScore) outcome = 'min_score'
+      else if (belowMargin(c) && !lexicalRescue(c)) outcome = 'margin'
+      else if (useMmr && inPool.has(c.rec.id)) outcome = 'mmr'
+      else outcome = 'outside_pool'
+      return {
+        id: c.rec.id,
+        dense: c.rec.score,
+        denseRank: denseRank.get(c.rec.id) ?? fusedRank,
+        lexical: lexScoreById.get(c.rec.id),
+        lexRank: c.lexRank,
+        fusedRank,
+        rel: c.rel,
+        outcome,
+        rescued: outcome !== 'min_score' && belowMargin(c) && lexicalRescue(c),
+        pick: pick === undefined ? undefined : pick + 1,
+        similarTo:
+          pick !== undefined
+            ? closest(c, picked.slice(0, pick))
+            : outcome === 'mmr'
+              ? closest(c, picked)
+              : undefined,
+      }
+    })
+    opts.onTrace({
+      variants,
+      top1,
+      topK,
+      minScore,
+      margin,
+      lambda: useMmr ? Math.max(0, lambda) : 1,
+      hybrid: Boolean(opts.hybrid),
+      candidates,
+    })
+  }
 
   const chunks: RetrievedChunk[] = picked.map(({ rec: h }) => ({
     id: h.id,

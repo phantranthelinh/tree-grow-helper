@@ -53,6 +53,7 @@ export function registerChatRoutes(app: FastifyInstance, state: AppState): void 
       docs: '/docs',
       endpoints: [
         { method: 'GET', path: '/setup' },
+        { method: 'GET', path: '/lab' },
         { method: 'GET', path: '/health' },
         { method: 'POST', path: '/chat/stream' },
         { method: 'POST', path: '/v1/chat/completions' },

@@ -212,6 +212,12 @@ runs them, no `tool_calls` echo needed) — the `/setup` UI + `/api/setup/*`
 re-ingests the RAG store at runtime and hot-swaps store+profile into the live orchestrator
 (synchronous; **build-then-swap** — a failed ingest keeps the old store; MCP/LLM/sessions untouched;
 503 not_configured / 409 busy|rag_disabled / 502 embed_failed).
+`GET /lab` is the RAG Lab demo page ([src/lab/](src/lab/), [routes.lab.ts](src/http/routes.lab.ts)): it chunks the
+reviewed docs with fixed-size / recursive / semantic / structure chunking (two side by side), runs the production
+`retrieve` with its `onTrace` callback to show each candidate's dense/BM25/RRF scores and the step (min score, margin,
+MMR, top-K) that kept or dropped it, and streams the same LLM's answer without and with the retrieved chunks. Each
+chunking config gets its own in-memory store; the lab reuses `data/cache/embeddings.jsonl` read-only and writes new
+vectors to `data/cache/lab-embeddings.jsonl`, because a production build prunes its cache to the keys it used.
 Before config completes, the chat endpoints return **503 `{error:"not_configured"}`**. Validation uses Zod DTOs
 ([src/http/dto.ts](src/http/dto.ts)) with `attachValidation: true` so failures return the
 `{error:"invalid_request", details}` envelope rather than Fastify's default.
