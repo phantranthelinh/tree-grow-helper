@@ -4,6 +4,7 @@ import { OpenAICompatEngine } from '../src/llm'
 import { LangChainEngine } from '../src/llm/langchain'
 import { LangChainMcpGateway } from '../src/mcp/langchain'
 import { PlantMcpClient } from '../src/mcp/client'
+import { LangChainRetriever } from '../src/rag/langchainRetriever'
 import { NativeRetriever } from '../src/rag/retriever'
 import { createAgent, createEngine, createMcp, createRetriever, describeImpl } from '../src/setup/impl'
 
@@ -19,9 +20,10 @@ describe('impl factories', () => {
     expect(createAgent('native', { llm } as never)).toBeInstanceOf(Orchestrator)
   })
 
-  it('langchain factories return the LangChain classes for LLM and MCP', () => {
+  it('langchain factories return the LangChain classes for LLM, MCP and RAG', () => {
     expect(createEngine('langchain', engineOpts)).toBeInstanceOf(LangChainEngine)
     expect(createMcp('langchain', 'http://x/mcp')).toBeInstanceOf(LangChainMcpGateway)
+    expect(createRetriever('langchain', createEngine('native', engineOpts), ragOpts)).toBeInstanceOf(LangChainRetriever)
   })
 
   it('describeImpl lists the four layers', () => {

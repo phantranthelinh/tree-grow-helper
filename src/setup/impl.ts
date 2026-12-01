@@ -5,6 +5,7 @@ import { OpenAICompatEngine, type EngineOptions, type LlmEngine } from '../llm'
 import { LangChainEngine } from '../llm/langchain'
 import { PlantMcpClient, type McpGateway } from '../mcp/client'
 import { LangChainMcpGateway } from '../mcp/langchain'
+import { LangChainRetriever } from '../rag/langchainRetriever'
 import { type KnowledgeRetriever, NativeRetriever, type RagOptions } from '../rag/retriever'
 
 /** The one place a layer's implementation is chosen; init and eval both come through here. */
@@ -21,7 +22,7 @@ export function createMcp(impl: Impl, url: string): McpGateway {
 }
 
 export function createRetriever(impl: Impl, llm: LlmEngine, opts: RagOptions): KnowledgeRetriever {
-  if (impl === 'langchain') throw notInstalled('RAG')
+  if (impl === 'langchain') return new LangChainRetriever(llm, opts)
   return new NativeRetriever(llm, opts)
 }
 
