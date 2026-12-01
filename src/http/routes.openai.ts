@@ -15,7 +15,7 @@ import {
   toCompletion,
 } from './openai/adapter'
 import { OpenAiChatRequestSchema } from './openai/dto'
-import { writeSseHead } from './sse'
+import { startSse } from './sse'
 
 // User namespace when the OpenAI `user` field is omitted. Sessions key on (user, session_id).
 const DEFAULT_USER = 'openai'
@@ -133,23 +133,11 @@ export function registerOpenAiRoutes(app: FastifyInstance, state: AppState): voi
       }
 
       // Streaming (OpenAI SSE). From here Fastify hands off the raw socket.
-      reply.hijack()
-      const raw = reply.raw
-      writeSseHead(raw, { 'X-Session-Id': sessionId })
-      const abort = new AbortController()
-      let finished = false
-      req.raw.on('close', () => {
-        if (!finished) abort.abort()
-      })
-      raw.on('error', () => {
-        if (!finished) abort.abort()
-      })
+      const { raw, signal, finish } = startSse(reply, { 'X-Session-Id': sessionId })
       try {
         raw.write(sseData(roleChunk(body.model, id, created)))
         let pendingView = null
-        for await (const event of orch.handleChatStream(userId, sessionId, thread.lastUserMessage, {
-          signal: abort.signal,
-        })) {
+        for await (const event of orch.handleChatStream(userId, sessionId, thread.lastUserMessage, { signal })) {
           if (event.type === 'token') {
             raw.write(sseData(contentChunk(event.text, body.model, id, created)))
           } else if (event.type === 'done') {
@@ -160,13 +148,12 @@ export function registerOpenAiRoutes(app: FastifyInstance, state: AppState): voi
         raw.write(sseData(finalChunk(pendingView, body.model, id, created)))
         raw.write(SSE_DONE)
       } catch (err) {
-        if (!abort.signal.aborted) {
+        if (!signal.aborted) {
           req.log.error(err)
           raw.write(sseData(oaiError('internal error', 'server_error', 'internal_error')))
         }
       } finally {
-        finished = true
-        if (!raw.writableEnded) raw.end()
+        finish()
       }
     },
   )
