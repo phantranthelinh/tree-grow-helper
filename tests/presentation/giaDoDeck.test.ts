@@ -53,7 +53,7 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 1, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
-  ['s10-hybrid', 'tim-ghep', 5, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
+  ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
   ['s19-demo', 'do-demo', 0, 5], ['s18-eval', 'do-demo', 2, 1.5], ['s20-still-wrong', 'do-demo', 2, 1.5], ['s21-recap', 'ket', 2, 1],
 ]
 
@@ -109,12 +109,12 @@ describe('gia-do deck shell', () => {
     expect(text('s10-hybrid')).toContain('BM25')
     expect(text('s10-hybrid')).toContain('6-BAP')
     expect(notes('s10-hybrid')).toContain('MMR')
-    for (const s of ['27–30°C', '22–24°C', 'ĐH Cần Thơ', 'VAAS', 'bản nháp']) expect(text('s12-profile')).toContain(s)
+    for (const s of ['27–30°C', '22–24°C', 'ĐH Cần Thơ', 'VAAS', 'bản nháp']) expect(notes('s12-profile')).toContain(s)
     expect(notes('s19-demo')).toContain('Nguồn tham khảo')
   })
 
   it('slides on the prompt and the decision carry their pinned facts', () => {
-    expect(text('s12-profile')).toContain('7 ví dụ')
+    expect(notes('s12-profile')).toContain('7 ví dụ')
   })
 
   it('every "slide N" points at the slide it means after renumbering', () => {
@@ -241,7 +241,7 @@ describe('gia-do deck shell', () => {
     expect(extractScriptBlock(html, 'gsap')).toContain('3.13.0')
     expect(html).toContain('prefers-reduced-motion')
     expect(html).toMatch(/<html lang="vi"/)
-    expect(html).toMatch(/<title>RAG với bộ não AI<\/title>/)
+    expect(html).toMatch(/<title>RAG từ nền tảng đến demo<\/title>/)
   })
 })
 
@@ -257,12 +257,14 @@ describe('gia-do deck makes a general point', () => {
 
   it('frames the talk as RAG with the model chosen for the task', () => {
     expect(html).not.toContain('Không cần model mạnh')
-    expect(text('s01-title')).toContain('Cho AI đọc trước khi trả lời')
+    expect(text('s01-title')).toContain('Cho LLM đọc trước khi trả lời')
     expect(text('s01-title')).not.toContain('Từ tài liệu đến câu trả lời')
-    expect(text('s01-title')).toContain('RAG với bộ não AI')
+    expect(text('s01-title')).toContain('RAG từ nền tảng đến demo')
+    expect(html).not.toContain('s01-meta')
+    expect(text('s01-title')).not.toMatch(/Tháng 11|ai-server/)
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
-    expect(text('s01-title')).toContain('Làm một model thông số thấp trả lời đúng nhờ dữ liệu: RAG từ nền tảng đến cách làm, và so với fine-tuning.')
-    expect(section('s01-title')).toContain('<span class="nobr">fine-tuning.</span>')
+    expect(text('s01-title')).toContain('Vì sao cần RAG, khác fine-tuning ở đâu, rồi đi từng bước: chunking, embedding, hybrid search, prompt.')
+    expect(section('s01-title')).toContain('<span class="nobr">prompt.</span>')
     expect(rule('.nobr')).toContain('white-space: nowrap')
     expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
@@ -297,10 +299,8 @@ describe('gia-do deck reads on a projector', () => {
     expect(rule('.s21-takes li')).not.toMatch(/background|border/)
   })
 
-  it('marks dropped retrieval cards without dimming them', () => {
+  it('shows hybrid search without dimmed cards', () => {
     expect(builder('s10-hybrid')).not.toMatch(/autoAlpha: 0\.\d/)
-    expect(section('s10-hybrid')).toContain('data-out="0"')
-    expect(builder('s10-hybrid')).toContain(`var cut = $$(el, '[data-k="cut"]')`)
     expect(extractScriptBlock(html, 'deck-slides')).not.toMatch(/\[[a-z-]+="[^"]*" [a-z-]+=/)
   })
 
@@ -382,7 +382,7 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
     expect(html).not.toContain('id="s02-question"')
     expect(html).not.toContain("Deck.register('s02-question'")
     expect(text('s18-eval')).toContain('Vòng mới nhất, model nhỏ đạt mọi tiêu chí')
-    expect(text('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
+    expect(notes('s12-profile')).toContain('Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.')
     expect(notes('s19-demo')).toContain('Ủ giá đỗ cần nhiệt độ bao nhiêu?')
   })
 })
