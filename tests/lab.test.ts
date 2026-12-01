@@ -67,7 +67,7 @@ const DOCS: SourceDoc[] = [
 const dirs: string[] = []
 afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
-function setup(engine: LlmEngine | null) {
+function setup(engine: LlmEngine | null, overrides: Partial<LabDeps> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'lab-'))
   dirs.push(dir)
   const deps: LabDeps = {
@@ -79,6 +79,7 @@ function setup(engine: LlmEngine | null) {
     rag: { chunkSize: 200, chunkOverlap: 40, minChunkLen: 20, topK: 3, minScore: 0, relMargin: 0.15, mmrLambda: 0.7 },
     sharedCachePath: join(dir, 'shared.jsonl'),
     labCachePath: join(dir, 'lab.jsonl'),
+    ...overrides,
   }
   const app = buildServer({ state: new AppState(), config, lab: new RagLab(deps) })
   return { app, deps, dir }
@@ -184,6 +185,24 @@ describe('POST /api/lab/search', () => {
     expect(llm.embedCalls).toBe(afterFirst + 1) // only the question
     expect(readFileSync(deps.sharedCachePath!, 'utf8')).toBe('')
     expect(existsSync(deps.labCachePath!)).toBe(true)
+  })
+
+  it('keeps only the eight most recently used chunking configs', async () => {
+    let builds = 0
+    const { app } = setup(new FakeLlm(), {
+      docs: () => {
+        builds++
+        return DOCS
+      },
+    })
+    const search = (size: number) => app.inject({ method: 'POST', url: '/api/lab/search', payload: { ...searchBody, size } })
+    const sizes = [200, 250, 300, 350, 400, 450, 500, 550, 600]
+    for (const size of sizes) await search(size)
+    expect(builds).toBe(9)
+    await search(600)
+    expect(builds).toBe(9) // still held
+    await search(200)
+    expect(builds).toBe(10) // the oldest was dropped, so it is built again
   })
 
   it('needs a connected LLM', async () => {
