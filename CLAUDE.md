@@ -258,7 +258,9 @@ measurements: [docs/langchain-comparison.md](docs/langchain-comparison.md).
   [src/agent/shared.ts](src/agent/shared.ts) — change them there, never in one implementation.
 - `LangChainEngine` passes the raw `response_format` per call, never `withStructuredOutput`, so the
   `MESSAGE_PATTERN` reaches LM Studio untouched; embeddings use `stripNewLines: false` and
-  `encodingFormat: 'float'` so query vectors match the embed cache.
+  `encodingFormat: 'float'` so query vectors match the embed cache. Both models use `maxRetries: 2`, the
+  OpenAI SDK default native relies on. `OpenAIEmbeddings` keeps the response order instead of re-sorting by
+  `index` like native, and batches requests at 512 inputs.
 - `LangChainRetriever` deliberately lacks the native margin cut, BM25 rescue, previous-turn query
   variant, MMR after RRF and trace — that gap is what the eval comparison measures. Its BM25 side wraps
   `Bm25Index`: `@langchain/community` (home of `BM25Retriever`) is deprecated and its non-optional

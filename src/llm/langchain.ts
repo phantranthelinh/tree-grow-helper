@@ -48,6 +48,7 @@ export class LangChainEngine implements LlmEngine {
       configuration: { baseURL: opts.baseURL },
       stripNewLines: false,
       encodingFormat: 'float',
+      maxRetries: 2,
     })
   }
 
@@ -59,7 +60,7 @@ export class LangChainEngine implements LlmEngine {
       configuration: { baseURL: this.opts.baseURL },
       useResponsesApi: false,
       temperature,
-      maxRetries: 0,
+      maxRetries: 2, // the OpenAI SDK default the native engine uses
       ...(opts?.maxTokens && opts.maxTokens > 0 ? { maxTokens: opts.maxTokens } : {}),
       ...(logprobs ? { logprobs: true, topLogprobs: TOP_LOGPROBS } : {}),
     })
