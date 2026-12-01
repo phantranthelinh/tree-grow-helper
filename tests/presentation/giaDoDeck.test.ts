@@ -392,7 +392,7 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
     expect(html).not.toContain('id="s25-rag-vs-ft"')
     expect(html).not.toContain("Deck.register('s25-rag-vs-ft'")
     const rows = [
-      ['Thay đổi gì', 'Trọng số model', 'Đề bài mỗi lượt hỏi'],
+      ['Thay đổi gì', 'Trọng số model', 'Prompt mỗi lượt hỏi'],
       ['Cập nhật kiến thức', 'Huấn luyện lại', 'Sửa tài liệu rồi nạp lại'],
       ['Truy nguồn', 'Không chỉ ra được', 'Ghi nguồn từng đoạn'],
       ['Mạnh ở', 'Cách nói, định dạng, giọng điệu', 'Kiến thức cụ thể, hay thay đổi'],
@@ -437,8 +437,8 @@ describe('gia-do deck maps the pipeline once', () => {
 
   it('numbers the five workflow steps in order', () => {
     const steps = [...svg().matchAll(/class="s22-step">[\s\S]*?class="s22-num"[^>]*>(\d)<\/text>([\s\S]*?)<\/g>/g)].map((m) => [Number(m[1]), plainText(m[2] as string)])
-    expect(steps).toEqual([[1, 'Người dùng nhập câu hỏi.'], [2, 'Retriever tìm thông tin liên quan đến câu hỏi.'], [3, 'Thông tin liên quan được ghép vào đề bài làm ngữ cảnh.'],
-      [4, 'LLM sinh câu trả lời cho đề bài.'], [5, 'Trả câu trả lời cho người dùng.']])
+    expect(steps).toEqual([[1, 'User nhập query.'], [2, 'Retriever tìm context liên quan đến query.'], [3, 'Context được ghép vào prompt cùng với query.'],
+      [4, 'LLM sinh response từ prompt.'], [5, 'Trả response về cho user.']])
   })
 
   it('draws one embedding model that both the chunks and the user query flow into', () => {
@@ -447,7 +447,7 @@ describe('gia-do deck maps the pipeline once', () => {
     const end = (group: string): number => Number(new RegExp(`class="${group}">\\s*<path[^>]* d="M\\d+ \\d+ H(\\d+)"`).exec(svg())?.[1])
     expect(embedLeft).toBe(692)
     for (const wire of ['s22-w-chunk', 's22-w-query']) expect([wire, embedLeft - end(wire)]).toEqual([wire, 6])
-    expect(notes('s22-pipeline')).toContain('chunk và câu hỏi đi qua cùng một embedding model')
+    expect(notes('s22-pipeline')).toContain('chunk và query đi qua cùng một embedding model')
     expect(text('s09-embed')).toContain('Câu hỏi qua cùng model đó')
     for (const s of ['src/rag/retrieve.ts', 'bỏ qua bước tìm', '/chat/stream', 'src/rag/embedCache.ts', 'bge-m3', 'qwen2.5 3B']) expect(notes('s22-pipeline')).toContain(s)
   })
@@ -483,7 +483,7 @@ describe('gia-do deck says why RAG exists before comparing it with fine-tuning',
 
   it('names the three gaps, the paste-a-file workaround and its limits', () => {
     for (const s of ['Model chỉ biết những gì có lúc train', 'Kiến thức dừng ở ngày train', 'Tài liệu riêng không có ở đâu', 'Không biết vẫn đoán', 'ảo giác',
-      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Đề bài có giới hạn', 'cần đưa tài liệu vào model một cách tự động'])
+      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Prompt có giới hạn', 'cần đưa tài liệu vào model một cách tự động'])
       expect(text('s31-why-rag')).toContain(s)
     expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
     for (const s of ['knowledge cutoff', 'src/mcp/knownTools.ts', 'bs-kb-temp', 'không phải số đo của dự án']) expect(notes('s31-why-rag')).toContain(s)
@@ -498,7 +498,7 @@ describe('gia-do deck shows both ways to load documents before comparing them', 
   it('sends one document down the two ways to load it: a fine-tuning lane and a RAG lane', () => {
     for (const s of ['Hai cách nạp tài liệu vào model', 'Tài liệu của mình', 'Fine-tuning', 'nạp vào trọng số', 'Soạn thành cặp hỏi–đáp',
       'Ngâm đỗ xanh bao lâu?', 'Ngâm 4 giờ ở 35°C.', 'Train trên GPU', 'chỉnh trọng số', 'Ra model mới', 'Đổi tài liệu là train lại',
-      'RAG', 'đưa vào đề bài', 'Cắt đoạn, cất vào kho', 'Tìm đoạn liên quan', 'Model gốc đọc rồi trả lời', 'LLM giữ nguyên trọng số'])
+      'RAG', 'đưa vào prompt', 'Cắt đoạn, cất vào kho', 'Tìm đoạn liên quan', 'Model gốc đọc rồi trả lời', 'LLM giữ nguyên trọng số'])
       expect(text('s32-finetune')).toContain(s)
     const slide = section('s32-finetune').split('<aside')[0] ?? ''
     expect(slide.match(/class="s32-lane (ft|rag)"/g)).toEqual(['class="s32-lane ft"', 'class="s32-lane rag"'])

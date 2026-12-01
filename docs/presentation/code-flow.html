@@ -158,7 +158,7 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: c
   <div class="slide">
   <p class="eyebrow">ai-server · luồng chat</p>
   <h2 class="title">Một câu hỏi đi qua sáu bước trong code</h2>
-  <svg class="flow" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ luồng code của một lượt chat: app gửi câu hỏi qua route, orchestrator xem lệnh chờ, tìm tài liệu, ghép đề bài, model chọn trả lời, đọc hoặc điều khiển, rồi server ghi lịch sử và gửi câu trả lời về app">
+  <svg class="flow" viewBox="0 0 1280 720" role="img" aria-label="Sơ đồ luồng code của một lượt chat: app gửi câu hỏi qua route, orchestrator xem lệnh chờ, tìm tài liệu, ghép prompt, model chọn trả lời, đọc hoặc điều khiển, rồi server ghi lịch sử và gửi câu trả lời về app">
     <defs>
       <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah ink" d="M0 0 L10 5 L0 10 Z"/></marker>
       <marker id="ah-bean" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah bean" d="M0 0 L10 5 L0 10 Z"/></marker>
@@ -203,7 +203,7 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: c
       <path class="wire ink" d="M764 226 H801" marker-end="url(#ah-ink)"/>
       <rect class="box" x="804" y="176" width="178" height="100" rx="10"/>
       <circle class="badge" cx="824" cy="176" r="14"/><text class="num" x="824" y="181" text-anchor="middle">4</text>
-      <text class="h" x="893" y="216" text-anchor="middle">Ghép đề bài</text>
+      <text class="h" x="893" y="216" text-anchor="middle">Ghép prompt</text>
       <text class="fn" x="893" y="242" text-anchor="middle">assembleMessages()</text>
       <text class="file" x="893" y="264" text-anchor="middle">llm/prompt.ts</text>
     </g>
@@ -284,7 +284,7 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: c
   <div class="explain">
     <div class="row say"><h3>Câu mở</h3><div><p>"Một câu hỏi đi qua code thế nào, từ lúc app gửi lên đến lúc chữ chạy về."</p></div></div>
     <div class="row"><h3>① ② Nhận câu hỏi</h3><div><p>(1) App gửi <code>POST /chat/stream</code> kèm userId, sessionId và câu hỏi; route kiểm body bằng Zod rồi mở luồng SSE. (2) <code>chatEvents()</code> là lõi của mọi lượt chat; việc đầu tiên nó làm là xem phiên này có lệnh nào đang chờ xác nhận không.</p></div></div>
-    <div class="row"><h3>③ ④ ⑤ RAG và quyết định</h3><div><p>Không có lệnh chờ thì vào phần RAG. (3) <code>retrieve()</code> embed câu hỏi (kèm câu hỏi trước nếu có), tìm theo nghĩa và theo từ khoá, giữ tối đa 4 đoạn. (4) <code>assembleMessages()</code> ghép đề bài: system prompt (luật, khoảng tối ưu, ví dụ mẫu, danh sách công cụ), lịch sử phiên, các đoạn tài liệu, rồi câu hỏi. (5) Model trả về một quyết định JSON, <code>type</code> là <code>reply</code> hoặc <code>tool</code>.</p></div></div>
+    <div class="row"><h3>③ ④ ⑤ RAG và quyết định</h3><div><p>Không có lệnh chờ thì vào phần RAG. (3) <code>retrieve()</code> embed câu hỏi (kèm câu hỏi trước nếu có), tìm theo nghĩa và theo từ khoá, giữ tối đa 4 đoạn. (4) <code>assembleMessages()</code> ghép prompt: system prompt (luật, khoảng tối ưu, ví dụ mẫu, danh sách công cụ), lịch sử phiên, các đoạn tài liệu, rồi câu hỏi. (5) Model trả về một quyết định JSON, <code>type</code> là <code>reply</code> hoặc <code>tool</code>.</p></div></div>
     <div class="row"><h3>Ba nhánh</h3><div><p><b>Trả lời:</b> server gắn thêm câu khoảng tối ưu và dòng nguồn. <b>Công cụ đọc:</b> server gọi MCP ngay, kết quả đưa lại cho model quyết định tiếp, tối đa 3 bước. <b>Công cụ điều khiển:</b> không gọi gì, chỉ lưu một lệnh chờ vào phiên và hỏi (Có/Không).</p></div></div>
     <div class="row"><h3>⑥ Gửi về, lượt sau</h3><div><p>(6) Chữ chạy về app qua frame <code>token</code> ngay lúc model đang viết; cuối lượt server ghi câu hỏi và câu trả lời vào lịch sử phiên rồi gửi frame <code>done</code>. Lượt sau người dùng nói "có": bước (2) bắt được lệnh chờ, và chỉ lúc đó <code>executeAction()</code> mới gọi MCP.</p></div></div>
     <div class="row"><h3>Có thể bị hỏi</h3><div><ul>
