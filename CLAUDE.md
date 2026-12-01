@@ -53,6 +53,9 @@ index → assemble the `Orchestrator` → mark ready.
 - **Graceful degradation is intentional**: if MCP won't connect, init falls back to the static
   [src/mcp/knownTools.ts](src/mcp/knownTools.ts) catalog (control commands then error until MCP is up);
   if embeddings fail, it runs with no RAG. Only an unexpected throw reaches the `error` phase.
+- `PlantMcpClient` drops a broken MCP session so the next call reconnects, and resends a call that got 404
+  "Session not found" (the MCP restarted) once on a new session. The server rejects such a call before running the
+  tool, so a control command never runs twice; no other failure is retried.
 - [config.ts](src/config.ts) `llmDefaults` **only prefill the setup form** — they never auto-connect.
   The saved `data/llm-config.json` is what auto-connects.
 - The MCP URL is likewise runtime-configured: the `/setup` form has an MCP URL field (+ a
