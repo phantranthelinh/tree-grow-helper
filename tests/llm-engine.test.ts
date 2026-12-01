@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import { OpenAICompatEngine, type TokenLogprob } from '../src/llm'
+import { LangChainEngine } from '../src/llm/langchain'
 
 let server: Server | undefined
 
@@ -72,7 +73,10 @@ async function chatServer(seen: Array<Record<string, unknown>>, logprobs: unknow
   return `http://127.0.0.1:${(server!.address() as AddressInfo).port}/v1`
 }
 
-const engine = (baseURL: string) => new OpenAICompatEngine({ baseURL, apiKey: 'x', model: 'chat', embedModel: 'embed' })
+const IMPLS = [
+  ['native', OpenAICompatEngine],
+  ['langchain', LangChainEngine],
+] as const
 const msgs = [{ role: 'user' as const, content: 'hi' }]
 
 async function drain(gen: AsyncGenerator<string>): Promise<string> {
@@ -81,7 +85,9 @@ async function drain(gen: AsyncGenerator<string>): Promise<string> {
   return out
 }
 
-describe('OpenAICompatEngine request options', () => {
+describe.each(IMPLS)('%s engine request options', (_name, Impl) => {
+  const engine = (baseURL: string) => new Impl({ baseURL, apiKey: 'x', model: 'chat', embedModel: 'embed' })
+
   it('sends neither a token cap nor log-probabilities unless asked', async () => {
     const seen: Array<Record<string, unknown>> = []
     const e = engine(await chatServer(seen))
@@ -124,5 +130,25 @@ describe('OpenAICompatEngine request options', () => {
     let got: TokenLogprob[] = []
     await e.completeJson(msgs, {}, 'd', { onLogprobs: (t) => (got = t) })
     expect(got).toEqual([{ token: 'reply', logprob: -0.1, top: [] }])
+  })
+
+  it('sends model, messages, temperature and response_format verbatim, with the pattern untouched', async () => {
+    const seen: Array<Record<string, unknown>> = []
+    const schema = { type: 'object', properties: { message: { type: 'string', pattern: '^[^"]*$' } } }
+    await engine(await chatServer(seen)).completeJson(msgs, schema, 'agent_decision')
+    expect(seen[0]).toMatchObject({ model: 'chat', messages: msgs, temperature: 0.1 })
+    expect(seen[0]?.response_format).toEqual({
+      type: 'json_schema',
+      json_schema: { name: 'agent_decision', strict: false, schema },
+    })
+    expect(seen[0]?.stream ?? false).toBe(false)
+  })
+
+  it('streams the decision with the same body plus stream:true', async () => {
+    const seen: Array<Record<string, unknown>> = []
+    const e = engine(await chatServer(seen))
+    expect(await drain(e.completeJsonStream(msgs, {}, 'd'))).toBe(DECISION)
+    expect(seen[0]).toMatchObject({ model: 'chat', messages: msgs, temperature: 0.1, stream: true })
+    expect(seen[0]?.response_format).toMatchObject({ type: 'json_schema' })
   })
 })
