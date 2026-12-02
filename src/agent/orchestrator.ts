@@ -51,23 +51,28 @@ export interface OrchestratorDeps {
   profile: PlantProfile
   tools: McpTool[]
   fewshot?: string
+  // init.ts passes every field below from config.ts, so the app runs on the config defaults (env var in
+  // brackets). "Unset" is what the orchestrator falls back to when a caller omits the field, e.g. tests.
+  /** Max agent turns per message. App default 3 (MAX_TOOL_STEPS). */
   maxToolSteps: number
+  /** Chunks kept for the prompt. App default 4 (RAG_TOP_K). */
   ragTopK: number
-  /** Drop retrieved chunks below this cosine score. Defaults to 0 (off) when unset. */
+  /** Drop retrieved chunks below this cosine score. App default 0 = off (RAG_MIN_SCORE); unset = 0. */
   ragMinScore?: number
-  /** Drop retrieved chunks scoring below top1 - margin. Defaults to off when unset. */
+  /** Drop retrieved chunks scoring below top1 - margin. App default 0.15 (RAG_REL_MARGIN); unset = off. */
   ragRelMargin?: number
-  /** MMR relevance weight for the final top-K. Defaults to 1 (plain top-K) when unset. */
+  /** MMR relevance weight for the final top-K. App default 0.7 (RAG_MMR_LAMBDA); unset = 1 (plain top-K). */
   ragMmrLambda?: number
-  /** Fuse BM25 with dense ranking. Defaults to off when unset. */
+  /** Fuse BM25 with dense ranking. App default on (RAG_HYBRID=0 turns it off); unset = off. */
   ragHybrid?: boolean
-  /** Temperature for the JSON decision call. Defaults to 0.1 when unset. */
+  /** Temperature for the JSON decision call. App default 0.1 (LLM_DECISION_TEMP); unset = 0.1. */
   decisionTemp?: number
-  /** Temperature for the free-text fallback answer. Defaults to 0.3 when unset. */
+  /** Temperature for the free-text fallback answer. App default 0.3 (LLM_REPLY_TEMP); unset = 0.3. */
   replyTemp?: number
   /**
-   * Token cap on each decision call; unset or 0 = none. A message string the model never closes otherwise runs to
-   * the context limit, and in stream mode every token of it reaches the client before the parse fails.
+   * Token cap on each decision call. App default 400 (LLM_DECISION_MAX_TOKENS); unset or 0 = none. A message string
+   * the model never closes otherwise runs to the context limit, and in stream mode every token of it reaches the
+   * client before the parse fails.
    */
   decisionMaxTokens?: number
 }
