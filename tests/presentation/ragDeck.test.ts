@@ -57,7 +57,7 @@ const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 3, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 10],
 ]
 
-describe('gia-do deck shell', () => {
+describe('rag deck shell', () => {
   it('navigates steps, then slides, and back to the end state', () => {
     const nav = logic.createNavigator([0, 2, 1])
     expect([nav.next(), nav.next(), nav.next(), nav.next(), nav.next(), nav.next()].map((m) => [m.slide, m.step, m.kind]))
@@ -241,7 +241,7 @@ describe('gia-do deck shell', () => {
   })
 })
 
-describe('gia-do deck makes a general point', () => {
+describe('rag deck makes a general point', () => {
   it('lists the parts in slide order and every slide names one of them', () => {
     const order = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'do-demo', 'ket']
     const strip = [...html.matchAll(/<li data-part="([^"]+)">([^<]+)<\/li>/g)].map((m) => [m[1], m[2]])
@@ -269,14 +269,14 @@ describe('gia-do deck makes a general point', () => {
   })
 })
 
-describe('gia-do deck names only what it explains', () => {
+describe('rag deck names only what it explains', () => {
   it('labels the full brain without guardrails, which no slide covers any more', () => {
     expect(html).not.toMatch(/[Ll]an can|rào chắn/)
     expect(text('s19-demo')).toContain('Cùng LLM, có RAG + ví dụ mẫu')
   })
 })
 
-describe('gia-do deck reads on a projector', () => {
+describe('rag deck reads on a projector', () => {
   const fontSize = (selector: string): number => Number(/font-size:\s*(\d+)px/.exec(rule(selector))?.[1])
 
   it('keeps the eyebrow only where it names something the title does not', () => {
@@ -369,7 +369,7 @@ describe('gia-do deck reads on a projector', () => {
   })
 })
 
-describe('gia-do deck keeps bean sprouts to the demo', () => {
+describe('rag deck keeps bean sprouts to the demo', () => {
   it('talks about RAG, not about bean sprouts, outside the demo', () => {
     const framing = /<(h1|h2)[^>]*>[\s\S]*?<\/\1>|<p class="(eyebrow|lead|s12-banner)[^"]*">[\s\S]*?<\/p>/g
     for (const s of slides.filter((x) => x.id !== 's19-demo'))
@@ -383,7 +383,7 @@ describe('gia-do deck keeps bean sprouts to the demo', () => {
   })
 })
 
-describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
+describe('rag deck compares RAG with fine-tuning on one slide', () => {
   it('shows the fork and four criteria, the rest in the notes', () => {
     expect(html).not.toContain('id="s25-rag-vs-ft"')
     expect(html).not.toContain("Deck.register('s25-rag-vs-ft'")
@@ -401,7 +401,7 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
   })
 })
 
-describe('gia-do deck keeps the main line to RAG', () => {
+describe('rag deck keeps the main line to RAG', () => {
   it('drops the model-name and kinds-of-RAG slides', () => {
     for (const id of ['s26-model-name', 's24-rag-types', 's30-safety']) {
       expect(html).not.toContain(`id="${id}"`)
@@ -420,7 +420,7 @@ describe('gia-do deck keeps the main line to RAG', () => {
   })
 })
 
-describe('gia-do deck maps the pipeline once', () => {
+describe('rag deck maps the pipeline once', () => {
   const svg = (): string => section('s22-pipeline').split('<aside')[0] as string
 
   it('draws the general RAG diagram: the workflow on top, the architecture below, and not again in the recap', () => {
@@ -459,7 +459,7 @@ describe('gia-do deck maps the pipeline once', () => {
   })
 })
 
-describe('gia-do deck credits no video and draws no bean sprout on the title slide', () => {
+describe('rag deck credits no video and draws no bean sprout on the title slide', () => {
   it('names no video or channel anywhere', () => {
     expect(html).not.toMatch(/youtu\.?be|video|kênh|channel/i)
   })
@@ -471,7 +471,7 @@ describe('gia-do deck credits no video and draws no bean sprout on the title sli
   })
 })
 
-describe('gia-do deck says why RAG exists before comparing it with fine-tuning', () => {
+describe('rag deck says why RAG exists before comparing it with fine-tuning', () => {
   it('opens the talk right after the title, before the local-model slide and the two ways to load documents', () => {
     expect(pos('s02-agenda')).toBe(pos('s01-title') + 1)
     expect(pos('s31-why-rag')).toBe(pos('s02-agenda') + 1)
@@ -488,7 +488,7 @@ describe('gia-do deck says why RAG exists before comparing it with fine-tuning',
   })
 })
 
-describe('gia-do deck shows both ways to load documents before comparing them', () => {
+describe('rag deck shows both ways to load documents before comparing them', () => {
   it('comes right before the comparison slide', () => {
     expect(pos('s05-train-or-read')).toBe(pos('s32-finetune') + 1)
   })
@@ -514,14 +514,14 @@ describe('gia-do deck shows both ways to load documents before comparing them', 
   })
 })
 
-describe('gia-do deck explains the system around the model', () => {
+describe('rag deck explains the system around the model', () => {
   it('every new builder ends on its last step label', () => {
     for (const [id, n] of [['s31-why-rag', 2], ['s32-finetune', 2], ['s22-pipeline', 3]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })
 
-describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
+describe('rag deck is the only deck and speaks only of bean sprouts', () => {
   it('never mentions strawberries, in slides, notes or paths', () => {
     expect(html).not.toMatch(/dâu|strawberry/i)
   })
@@ -531,7 +531,7 @@ describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
   })
 })
 
-describe('gia-do deck notes and labels match what the slides show', () => {
+describe('rag deck notes and labels match what the slides show', () => {
   it('reads the recap notes as the takeaways on screen', () => {
     for (const s of ['Kiến thức đến từ tài liệu, không từ train lại.', 'Mỗi bước đều quyết định chất lượng.', 'Đo, đừng đoán.', 'Kiến thức hay đổi và cần nguồn thì dùng RAG']) expect(notes('s21-recap')).toContain(s)
     expect(notes('s21-recap')).not.toMatch(/giá đỗ/i)

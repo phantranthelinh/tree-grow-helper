@@ -1,7 +1,7 @@
 # Tái cấu trúc deck: "Từ tài liệu đến câu trả lời: RAG với model nhỏ"
 
 Trạng thái: Đã duyệt (2026-11-20).
-Thay cho phần dàn ý của `2026-11-19-gia-do-presentation-design.md`; các ràng buộc kỹ thuật của deck trong spec đó vẫn giữ.
+Thay cho phần dàn ý của `2026-11-19-rag-presentation-design.md`; các ràng buộc kỹ thuật của deck trong spec đó vẫn giữ.
 
 ## Ý định
 
@@ -33,7 +33,7 @@ Nội dung tham khảo: hai infographic Linh gửi ("Nền tảng về RAG", "Do
 
 ## Ràng buộc
 
-- Deck hiện tại: `docs/presentation/gia-do-deck.html`. 17 slide, mỗi slide có `data-part`, `data-steps`, ghi chú `<aside class="notes" data-min>`, builder GSAP `Deck.register(id, …)`; test ở `tests/presentation/giaDoDeck.test.ts`.
+- Deck hiện tại: `docs/presentation/rag-deck.html`. 17 slide, mỗi slide có `data-part`, `data-steps`, ghi chú `<aside class="notes" data-min>`, builder GSAP `Deck.register(id, …)`; test ở `tests/presentation/ragDeck.test.ts`.
 - Tổng `data-min` từ 27 đến 33 phút; demo 6 phút.
 - Mọi chữ "slide N" trong slide và ghi chú phải trỏ đúng slide sau khi đánh số lại (test đã có, cập nhật bảng mong đợi).
 - Từ ngữ đã chốt: "rào chắn" (không dùng "lan can"); "model" (không đổi thành "mô hình").

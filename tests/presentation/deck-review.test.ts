@@ -50,7 +50,7 @@ describe('presenter window for a screen share', () => {
 
   it('opens the notes, the step, the next slide and a timer in their own window, on the P key only', () => {
     expect(html).not.toMatch(/btn-presenter|btn-notes|notes-panel|toggleNotes/)
-    for (const s of ["case 'p': case 'P': openPresenter()", "window.open('', 'gia-do-presenter'", 'p-notes', 'p-next', 'p-time', "presenter.document.addEventListener('keydown', onKey)"])
+    for (const s of ["case 'p': case 'P': openPresenter()", "window.open('', 'rag-deck-presenter'", 'p-notes', 'p-next', 'p-time', "presenter.document.addEventListener('keydown', onKey)"])
       expect(html).toContain(s)
   })
 })

@@ -1464,7 +1464,7 @@ Context không có thì nói không biết.</pre></div>
     }
     function openPresenter() {
       if (presenter && !presenter.closed) { presenter.focus(); return }
-      presenter = window.open('', 'gia-do-presenter', 'width=760,height=900')
+      presenter = window.open('', 'rag-deck-presenter', 'width=760,height=900')
       if (!presenter) return
       presenter.document.open()
       presenter.document.write(PRESENTER_PAGE)
@@ -1483,14 +1483,14 @@ Context không có thì nói không biết.</pre></div>
       if (value) document.documentElement.dataset.theme = value
       else delete document.documentElement.dataset.theme
       THEMES.forEach(function (t) { if (t[0] === value) themeBtn.textContent = t[1] })
-      try { localStorage.setItem('gia-do-deck-theme', value) } catch (e) { /* storage blocked */ }
+      try { localStorage.setItem('rag-deck-theme', value) } catch (e) { /* storage blocked */ }
     }
     themeBtn.addEventListener('click', function () {
       var now = document.documentElement.dataset.theme || ''
       var idx = THEMES.findIndex(function (t) { return t[0] === now })
       setTheme(THEMES[(idx + 1) % THEMES.length][0])
     })
-    try { setTheme(localStorage.getItem('gia-do-deck-theme') || '') } catch (e) { setTheme('') }
+    try { setTheme(localStorage.getItem('rag-deck-theme') || '') } catch (e) { setTheme('') }
 
     function fullscreen() {
       var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
@@ -1863,7 +1863,7 @@ Context không có thì nói không biết.</pre></div>
   var cfg = readJson('demo-config')
   var rec = readJson('demo-recordings')
   if (!cfg) return
-  var STORE_KEY = 'gia-do-deck-demo'
+  var STORE_KEY = 'rag-deck-demo'
   var online = L.isOnlineCopy(location)
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   var settings = loadSettings()

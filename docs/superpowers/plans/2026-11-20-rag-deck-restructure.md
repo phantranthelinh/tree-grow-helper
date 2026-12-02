@@ -4,7 +4,7 @@
 
 **Goal:** Turn the 17-slide deck into the approved 19-slide talk "Từ tài liệu đến câu trả lời: RAG với model nhỏ", with RAG as the spine and bean sprouts only as the worked example.
 
-**Architecture:** Edit the existing single-file deck in place. Existing slides keep their ids and builders; three old slides come back from git (`b328740`), three non-RAG slides merge into one new slide, two slides are new. Every task changes `docs/presentation/gia-do-deck.html` and pins what it changed in `tests/presentation/giaDoDeck.test.ts`.
+**Architecture:** Edit the existing single-file deck in place. Existing slides keep their ids and builders; three old slides come back from git (`b328740`), three non-RAG slides merge into one new slide, two slides are new. Every task changes `docs/presentation/rag-deck.html` and pins what it changed in `tests/presentation/ragDeck.test.ts`.
 
 **Tech Stack:** hand-written HTML/CSS, GSAP 3.13.0 inlined, vitest + `node:vm` for deck logic, Playwright browser tool for visual checks.
 
@@ -12,11 +12,11 @@
 
 ## Global Constraints
 
-- Files: deck `docs/presentation/gia-do-deck.html`, tests `tests/presentation/giaDoDeck.test.ts`. No change under `src/**`, no new dependency, demo logic and `demo-recordings` untouched.
+- Files: deck `docs/presentation/rag-deck.html`, tests `tests/presentation/ragDeck.test.ts`. No change under `src/**`, no new dependency, demo logic and `demo-recordings` untouched.
 - Old slide source: `git show b328740:docs/presentation/gia-do-deck.html` holds sections `s08-chunk`, `s11-select`, `s13-sources`, their CSS blocks (`/* 8 · chunking */`, `/* 11 · selection */`, `/* 13 · sources */`) and builders `Deck.register('s08-chunk' | 's11-select' | 's13-sources', …)`.
 - Copy: Vietnamese, formal register, no casual phrasing. Use "rào chắn" (never "lan can") and "model" (never "mô hình"). The string "Không cần model mạnh" must not appear anywhere.
 - Every number on a slide traces to a repo file named in that slide's notes, or sits under a visible "minh hoạ" label. No cost or speed figures.
-- Projector rules, enforced by the existing `gia-do deck reads on a projector` tests:
+- Projector rules, enforced by the existing `rag deck reads on a projector` tests:
   - Slide CSS font sizes are 15px or more, except the exempt selectors already listed in that test.
   - No card shells (border plus background) around text-only groups.
   - No bars that are full in every row.
@@ -35,7 +35,7 @@
 ```js
 async (page) => {
   const IDS = ['s01-title']  // set per task
-  const deck = 'file:///D:/workspace/ai-server/docs/presentation/gia-do-deck.html'
+  const deck = 'file:///D:/workspace/ai-server/docs/presentation/rag-deck.html'
   const dir = 'C:/Users/theli/AppData/Local/Temp/claude/dc62b41af6943922/ccddf2a3-ac74-468a-ae2c-5da963df59f4/scratchpad/check/'
   const errors = []; page.on('pageerror', (e) => errors.push(e.message))
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -96,7 +96,7 @@ Expected for every task: `pageerrors: []` and no other lines. The demo slide's `
 
 ### Task 1: Parts, title and the "chọn model theo việc" opening
 
-**Files:** Modify `docs/presentation/gia-do-deck.html` (`<title>`, `#parts` list, `var PART_ORDER`, every section's `data-part`, `s01-title`, `s03-local`, `s21-recap` takeaway 1, notes of s01/s03/s21). Test: `tests/presentation/giaDoDeck.test.ts`.
+**Files:** Modify `docs/presentation/rag-deck.html` (`<title>`, `#parts` list, `var PART_ORDER`, every section's `data-part`, `s01-title`, `s03-local`, `s21-recap` takeaway 1, notes of s01/s03/s21). Test: `tests/presentation/ragDeck.test.ts`.
 
 **Interfaces:**
 - Produces part keys `mo-dau | rag | nap-cat | tim-ghep | do-demo | ket`.
@@ -105,7 +105,7 @@ Expected for every task: `pageerrors: []` and no other lines. The demo slide's `
 - [ ] **Step 1: Hoist the helpers, then write the failing tests.**
   - In `SLIDE_TABLE`, set the parts: s04–s06 `rag`; s07, s09 `nap-cat`; s10, s12, s14, s16, s17 `tim-ghep`; s18–s20 `do-demo`. Change the s04 minutes from 2 to 1.
   - In the GSAP test, expect `<title>RAG với model nhỏ</title>`.
-  - Replace the body of `gia-do deck makes a general point` with:
+  - Replace the body of `rag deck makes a general point` with:
 
 ```ts
 it('lists the parts in slide order and every slide names one of them', () => {

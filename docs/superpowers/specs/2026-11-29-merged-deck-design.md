@@ -3,22 +3,22 @@
 Trạng thái: Đã duyệt (2026-11-29).
 Bổ sung cho `2026-11-20-rag-deck-restructure-design.md`. Ý định, giọng văn, mục "Tránh" và các ràng buộc kỹ thuật
 của spec đó vẫn giữ. Spec này bỏ dòng "Không thay hay xoá `deck.html` cũ" trong
-`2026-11-19-gia-do-presentation-design.md`.
+`2026-11-19-rag-presentation-design.md`.
 
 ## Ý định
 
 Linh sẽ trình bày **một buổi chung cho cả dev lẫn non-dev, khoảng 30 phút**, nên chỉ cần một deck. Hiện có hai deck:
 
-- `docs/presentation/gia-do-deck.html`: "RAG với bộ não AI", 21 slide, 33 phút. Linh thấy deck này "hơi thừa nhiều".
+- `docs/presentation/rag-deck.html`: "RAG với bộ não AI", 21 slide, 33 phút. Linh thấy deck này "hơi thừa nhiều".
 - `docs/presentation/deck.html`: "Bộ não quyết định", 16 slide, viết cho dev, ví dụ dâu tây, có chỗ đã cũ so với code.
 
-Kết quả là một deck duy nhất: gia-do-deck rút gọn, nhận thêm phần "hệ thống quanh model" lấy ý từ deck dev nhưng viết
+Kết quả là một deck duy nhất: rag-deck rút gọn, nhận thêm phần "hệ thống quanh model" lấy ý từ deck dev nhưng viết
 lại cho người không đọc code. **Không còn chữ dâu tây nào trong slide và ghi chú.** Ngoài ra, cây mặc định của server
 chuyển sang giá đỗ.
 
 ## Mục tiêu
 
-- Một file deck: `docs/presentation/gia-do-deck.html` (giữ tên để test, `scripts/record-deck-demo.ts` và bản ghi demo
+- Một file deck: `docs/presentation/rag-deck.html` (giữ tên để test, `scripts/record-deck-demo.ts` và bản ghi demo
   dùng tiếp). Xoá `docs/presentation/deck.html` (lịch sử vẫn trong git).
 - Tổng `data-min` từ 31 đến 33 phút. Linh muốn khoảng 30 phút nhưng chọn **giữ đủ dàn ý dưới đây, chưa cắt gì**,
   và sẽ tự lược bớt sau. Phần RAG là trọng tâm, không cắt. Hai chỗ đã bàn nếu sau này cần cắt: bỏ slide "Tên và file
@@ -45,12 +45,12 @@ chuyển sang giá đỗ.
 
 ## Cách làm đã chọn
 
-**Phương án A (Linh chọn):** lấy gia-do-deck làm xương sống, gộp các slide trùng, tách phần "Ngoài RAG" thành 2–3
+**Phương án A (Linh chọn):** lấy rag-deck làm xương sống, gộp các slide trùng, tách phần "Ngoài RAG" thành 2–3
 slide có ý từ deck dev, xoá `deck.html`.
 
 Phương án đã cân nhắc:
 - **B:** như A, thêm 3–4 slide phụ lục cho dev sau "Hỏi đáp". Loại: tốn công, có thể không bao giờ chiếu.
-- **Làm deck mới chia đôi RAG/hệ thống:** loại vì mất animation và bộ test đang có, trong khi gia-do-deck đã đúng
+- **Làm deck mới chia đôi RAG/hệ thống:** loại vì mất animation và bộ test đang có, trong khi rag-deck đã đúng
   thông điệp "chọn model theo việc".
 
 ## Dàn ý
@@ -135,7 +135,7 @@ Slide 16 và 17 có thể gộp làm một nếu cần thời gian; ý "đọc c
 
 ## Test
 
-- `tests/presentation/giaDoDeck.test.ts` và `deck-t*.test.ts` cập nhật theo slide đã gộp/thêm: bảng
+- `tests/presentation/ragDeck.test.ts` và `deck-t*.test.ts` cập nhật theo slide đã gộp/thêm: bảng
   `[id, part, steps, min]`, các khẳng định cho s26/s27/s25/s05/s23, tham chiếu "slide N".
 - Thêm khẳng định: toàn file deck (slide, ghi chú, cả tên code và đường dẫn) không khớp `/dâu|strawberry/i`. Ghi chú
   slide 15 dẫn tới `src/domain/fewshot.ts` mà không gọi tên bộ ví dụ; bỏ nguồn `data/eval/r4-strawberry-*.json` cùng

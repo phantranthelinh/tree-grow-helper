@@ -61,7 +61,7 @@ màn hình.
 
 ### 5.1 File và cấu trúc
 
-- File mới: `docs/presentation/gia-do-deck.html`.
+- File mới: `docs/presentation/rag-deck.html`.
 - Sau khi xong, publish bản đó thành Artifact để Linh gửi đồng nghiệp. Ở bản online, demo không gọi được
   `localhost` nên tự chuyển sang câu trả lời đã ghi sẵn (5.5).
 - Sân khấu cố định 16:9 (ví dụ canvas 1280×720) được scale vừa cửa sổ, để vị trí animation luôn ổn định.
@@ -178,7 +178,7 @@ không?").
 1. `.env` đổi `DEFAULT_PLANT=strawberry` thành `DEFAULT_PLANT=bean-sprout`, khởi động lại server.
 2. Bật LM Studio, nạp model qwen2.5-3b-instruct, bật **Enable CORS** trong phần Developer/Server.
 3. (Tuỳ chọn) bật MCP (`http://localhost:8100/mcp`) nếu muốn trả lời "có" cho lệnh tưới.
-4. Mở `gia-do-deck.html`, vào slide 19, kiểm tra hai đèn trạng thái đều xanh, chạy thử một câu.
+4. Mở `rag-deck.html`, vào slide 19, kiểm tra hai đèn trạng thái đều xanh, chạy thử một câu.
 
 ## 7. Bảng số liệu được phép dùng
 

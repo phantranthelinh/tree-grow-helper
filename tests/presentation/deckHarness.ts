@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { extractScriptBlock } from '../../scripts/deck-blocks'
 
-export const DECK_PATH = fileURLToPath(new URL('../../docs/presentation/gia-do-deck.html', import.meta.url))
+export const DECK_PATH = fileURLToPath(new URL('../../docs/presentation/rag-deck.html', import.meta.url))
 
 export interface SlideInfo {
   id: string

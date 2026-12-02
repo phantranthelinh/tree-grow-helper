@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Một deck duy nhất `docs/presentation/gia-do-deck.html` (gộp slide trùng, thêm phần "Hệ thống" lấy ý từ deck dev, không còn dâu tây), xoá `deck.html`, và cây mặc định của server là `bean-sprout`.
+**Goal:** Một deck duy nhất `docs/presentation/rag-deck.html` (gộp slide trùng, thêm phần "Hệ thống" lấy ý từ deck dev, không còn dâu tây), xoá `deck.html`, và cây mặc định của server là `bean-sprout`.
 
 **Architecture:** Deck là một file HTML tự chứa: mỗi slide là `<section class="slide" id data-part data-steps>` kèm `<aside class="notes" data-min>`, animation đăng ký bằng `Deck.register(id, fn)` trả về GSAP timeline có nhãn `step0…stepN`. Test đọc HTML qua `tests/presentation/deckHarness.ts` (`text`, `notes`, `section`, `builder`, `rule`, `pos`, `slides`). Mỗi task sửa HTML và test cùng lúc, giữ `npm test` xanh sau từng task.
 
@@ -77,15 +77,15 @@ describe('config.defaultPlant', () => {
 ### Task 2: Gộp "Ý nghĩa tên model" + "Định dạng và mức nén" thành "Tên và file model"
 
 **Files:**
-- Modify: `docs/presentation/gia-do-deck.html` (section `s26-model-name`, xoá section `s27-model-file`, builder `s26-model-name`, xoá builder `s27-model-file`, CSS `.s26-*`/`.s27-*` không còn dùng)
-- Test: `tests/presentation/giaDoDeck.test.ts` (`SLIDE_TABLE`, tổng phút, describe `reads model names and files`)
+- Modify: `docs/presentation/rag-deck.html` (section `s26-model-name`, xoá section `s27-model-file`, builder `s26-model-name`, xoá builder `s27-model-file`, CSS `.s26-*`/`.s27-*` không còn dùng)
+- Test: `tests/presentation/ragDeck.test.ts` (`SLIDE_TABLE`, tổng phút, describe `reads model names and files`)
 
 **Interfaces:** Produces section id `s26-model-name` (giữ id), `data-steps="2"`, `data-min="2"`. Không còn id `s27-model-file`.
 
-- [ ] **Step 1: Write the failing test** — thay describe `gia-do deck reads model names and files` bằng:
+- [ ] **Step 1: Write the failing test** — thay describe `rag deck reads model names and files` bằng:
 
 ```ts
-describe('gia-do deck reads a model name and file on one slide', () => {
+describe('rag deck reads a model name and file on one slide', () => {
   it('merges the name and the file slides', () => {
     expect(html).not.toContain('id="s27-model-file"')
     expect(html).not.toContain("Deck.register('s27-model-file'")
@@ -112,7 +112,7 @@ Trong `SLIDE_TABLE`: bỏ hàng `s27-model-file`, sửa `s26-model-name` thành 
 - [ ] **Step 2: Run** `npx vitest run tests/presentation` — Expected: FAIL (s27 còn tồn tại, tiêu đề cũ).
 - [ ] **Step 3: Implement** — section `s26-model-name` (không eyebrow), theo thứ tự: tiêu đề "Tên và file model"; một hàng `.s26-name` cho `Qwen2.5-3B-Instruct` (giữ nguyên markup hàng đầu hiện có, kể cả `.s26-own` "Dự án dùng"); hàng `.s27-name` đường dẫn GGUF (nguyên markup cũ); cột `.s27-levels` ba mức nén; dòng `.s27-cap` "Dự án dùng: bge-m3 để embedding, Qwen2.5-3B để trả lời." (bỏ cột `.s27-files` và 5 thanh file); `.s27-rule` ước lượng; `.s26-line`. Ghi chú: gộp hai ghi chú cũ — Ý chính giải thích tên (B, Instruct/Base), GGUF, mức nén; đoạn "Có thể bị hỏi" mang phần gemma E2B / Qwen3 A3B / MoE / 2507 và danh sách 5 file với số byte (giữ khoảng trắng nghìn như `634 553 760`); Nguồn giữ hai model card và thư mục model LM Studio. Builder: lúc vào hiện tiêu đề, hàng tên, đường dẫn (tái dùng hiệu ứng từng mảnh `code`/`small` của hai builder cũ); `step0` → cột mức nén + thanh; `step1` → caption + ước lượng + `.s26-line`; kết thúc `addLabel('step2')`. Xoá builder `s27-model-file` và CSS `.s27-files`, `.s27-f*` không còn dùng. Sửa mọi "slide N"/`<b>N</b>` lệch vì bớt một slide.
 - [ ] **Step 4: Run** `npx vitest run tests/presentation` — Expected: PASS.
-- [ ] **Step 5: Kiểm bằng mắt (Claude in Chrome, không dùng Playwright)** — chạy nền `python -m http.server 8000 -d docs/presentation`; trong Chrome mở tab mới `http://localhost:8000/gia-do-deck.html` (`tabs_context_mcp` trước, rồi `tabs_create_mcp`), cửa sổ cỡ 1280×800 (`resize_window`). Đi tới slide 3 bằng phím `→`, chụp (`computer` screenshot) ở mỗi step; bấm `#btn-theme` để đổi Sáng và chụp lại; từ slide 4 bấm `←` để lùi vào slide 3 (trạng thái cuối, cùng đường code với reduced motion). Mong đợi: không chồng chữ, không tràn khung. Không bấm gì gây hộp thoại.
+- [ ] **Step 5: Kiểm bằng mắt (Claude in Chrome, không dùng Playwright)** — chạy nền `python -m http.server 8000 -d docs/presentation`; trong Chrome mở tab mới `http://localhost:8000/rag-deck.html` (`tabs_context_mcp` trước, rồi `tabs_create_mcp`), cửa sổ cỡ 1280×800 (`resize_window`). Đi tới slide 3 bằng phím `→`, chụp (`computer` screenshot) ở mỗi step; bấm `#btn-theme` để đổi Sáng và chụp lại; từ slide 4 bấm `←` để lùi vào slide 3 (trạng thái cuối, cùng đường code với reduced motion). Mong đợi: không chồng chữ, không tràn khung. Không bấm gì gây hộp thoại.
 - [ ] **Step 6: Commit** — `git commit -am "docs(presentation): one slide for the model name and file"`
 
 ---
@@ -120,15 +120,15 @@ Trong `SLIDE_TABLE`: bỏ hàng `s27-model-file`, sửa `s26-model-name` thành 
 ### Task 3: Gộp "Train hay cho đọc sách?" + "RAG và fine-tuning"
 
 **Files:**
-- Modify: `docs/presentation/gia-do-deck.html` (section + builder `s05-train-or-read`; xoá section + builder `s25-rag-vs-ft`; CSS `.s05-*`, `.s25-*`)
-- Test: `tests/presentation/giaDoDeck.test.ts` (`SLIDE_TABLE`, tổng, `slides 1-5…`, `compares RAG with fine-tuning`, danh sách `dropped` của eyebrow)
+- Modify: `docs/presentation/rag-deck.html` (section + builder `s05-train-or-read`; xoá section + builder `s25-rag-vs-ft`; CSS `.s05-*`, `.s25-*`)
+- Test: `tests/presentation/ragDeck.test.ts` (`SLIDE_TABLE`, tổng, `slides 1-5…`, `compares RAG with fine-tuning`, danh sách `dropped` của eyebrow)
 
 **Interfaces:** Produces `s05-train-or-read` với `data-steps="3"`, `data-min="2"`; giữ eyebrow "Fine-tune hay RAG", tiêu đề "“Train” hay cho đọc sách?". Không còn id `s25-rag-vs-ft`.
 
 - [ ] **Step 1: Write the failing test** — thay describe `compares RAG with fine-tuning`:
 
 ```ts
-describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
+describe('rag deck compares RAG with fine-tuning on one slide', () => {
   it('shows the fork and four criteria, the rest in the notes', () => {
     expect(html).not.toContain('id="s25-rag-vs-ft"')
     expect(html).not.toContain("Deck.register('s25-rag-vs-ft'")
@@ -160,8 +160,8 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
 ### Task 4: Phần "Hệ thống": viết lại s23, thêm s29 và s30
 
 **Files:**
-- Modify: `docs/presentation/gia-do-deck.html` (thanh `#parts`, `PART_ORDER`, section + builder `s23-beyond`, chuyển `s24-rag-types` lên trước `s23-beyond`, thêm section + builder + CSS `s29-decision`, `s30-safety`)
-- Test: `tests/presentation/giaDoDeck.test.ts`, `tests/presentation/deck-t6.test.ts`
+- Modify: `docs/presentation/rag-deck.html` (thanh `#parts`, `PART_ORDER`, section + builder `s23-beyond`, chuyển `s24-rag-types` lên trước `s23-beyond`, thêm section + builder + CSS `s29-decision`, `s30-safety`)
+- Test: `tests/presentation/ragDeck.test.ts`, `tests/presentation/deck-t6.test.ts`
 
 **Interfaces:**
 - Part mới `he-thong`, nhãn "Hệ thống", nằm giữa `tim-ghep` và `do-demo`: `var PART_ORDER = ['mo-dau', 'rag', 'nap-cat', 'tim-ghep', 'he-thong', 'do-demo', 'ket']`.
@@ -169,10 +169,10 @@ describe('gia-do deck compares RAG with fine-tuning on one slide', () => {
 
 - [ ] **Step 1: Write the failing tests**
 
-`giaDoDeck.test.ts`: `SLIDE_TABLE` = bảng cuối cùng ở Global Constraints; tổng `33`; trong `lists the parts…` thêm `'he-thong'` vào `order`, thêm `['he-thong', 'Hệ thống']` vào `strip`, sửa chuỗi `PART_ORDER`; trong `slides on the prompt and the guardrails…` bỏ `Có/Không` khỏi s23 và thêm `expect(text('s29-decision')).toContain('Có/Không')`; thêm `'s30-safety'` vào mảng `dropped` (s29 giữ eyebrow); `every "slide N"…` giữ nguyên bảng mong đợi (pos tự tính). Thêm:
+`ragDeck.test.ts`: `SLIDE_TABLE` = bảng cuối cùng ở Global Constraints; tổng `33`; trong `lists the parts…` thêm `'he-thong'` vào `order`, thêm `['he-thong', 'Hệ thống']` vào `strip`, sửa chuỗi `PART_ORDER`; trong `slides on the prompt and the guardrails…` bỏ `Có/Không` khỏi s23 và thêm `expect(text('s29-decision')).toContain('Có/Không')`; thêm `'s30-safety'` vào mảng `dropped` (s29 giữ eyebrow); `every "slide N"…` giữ nguyên bảng mong đợi (pos tự tính). Thêm:
 
 ```ts
-describe('gia-do deck explains the system around the model', () => {
+describe('rag deck explains the system around the model', () => {
   it('s29 shows one decision with three branches on bean sprout examples', () => {
     for (const s of ['Model chỉ chọn một trong hai', 'Trả lời', 'Đọc', 'Điều khiển',
       'Ngâm đỗ làm giá bao lâu là đúng?', 'Nhiệt độ buồng ươm thế nào?', 'Tưới khay giá esp32-01 trong 30 giây.',
@@ -222,14 +222,14 @@ describe('gia-do deck explains the system around the model', () => {
 ### Task 5: Bỏ dâu tây khỏi deck, xoá deck cũ
 
 **Files:**
-- Modify: `docs/presentation/gia-do-deck.html` (ghi chú `s07-ingest`, section + ghi chú `s18-eval`, ghi chú `s19-demo`)
+- Modify: `docs/presentation/rag-deck.html` (ghi chú `s07-ingest`, section + ghi chú `s18-eval`, ghi chú `s19-demo`)
 - Delete: `docs/presentation/deck.html`
-- Test: `tests/presentation/giaDoDeck.test.ts`
+- Test: `tests/presentation/ragDeck.test.ts`
 
 - [ ] **Step 1: Write the failing test** — thêm:
 
 ```ts
-describe('gia-do deck is the only deck and speaks only of bean sprouts', () => {
+describe('rag deck is the only deck and speaks only of bean sprouts', () => {
   it('never mentions strawberries, in slides, notes or paths', () => {
     expect(html).not.toMatch(/dâu|strawberry/i)
   })
@@ -247,7 +247,7 @@ Trong `slides 18, 20, 21…` bỏ `'52/52'`. Trong `notes are complete…` thay 
   - `s18-eval`: xoá thẻ "Dâu tây" trong `.s18-side` (còn thẻ "4 câu khó thêm sau"; chỉnh CSS `.s18-side` nếu bố cục hai thẻ không còn hợp); Ý chính bỏ câu "Dâu tây có bộ 52 câu…"; Nguồn bỏ vế "dâu tây `data/eval/r4-strawberry-…`".
   - `s19-demo` "Chuẩn bị trước buổi nói": (1) thành "Khởi động server (`npm start`); cây mặc định là giá đỗ."; (5) bỏ "với `DEFAULT_PLANT=bean-sprout`".
   - `git rm docs/presentation/deck.html`.
-  - Chạy `grep -niE "dâu|strawberry" docs/presentation/gia-do-deck.html` — Expected: không dòng nào.
+  - Chạy `grep -niE "dâu|strawberry" docs/presentation/rag-deck.html` — Expected: không dòng nào.
 - [ ] **Step 4: Run** `npm test && npm run typecheck` — Expected: PASS toàn bộ.
 - [ ] **Step 5: Kiểm bằng mắt** như Task 2 (Claude in Chrome) — slide 18 (bố cục còn một thẻ), hai theme. Xong thì dừng server `http.server`.
 - [ ] **Step 6: Commit** — `git add -A docs/presentation tests/presentation && git commit -m "docs(presentation): bean sprouts only, retire the developer deck"`
@@ -257,7 +257,7 @@ Trong `slides 18, 20, 21…` bỏ `'52/52'`. Trong `notes are complete…` thay 
 ### Task 6: Ghi lại spec và dọn tham chiếu
 
 **Files:**
-- Modify: `docs/superpowers/specs/2026-11-19-gia-do-presentation-design.md:13-15,30` (ghi chú rằng `deck.html` đã gộp vào deck này theo spec 2026-11-29)
+- Modify: `docs/superpowers/specs/2026-11-19-rag-presentation-design.md:13-15,30` (ghi chú rằng `deck.html` đã gộp vào deck này theo spec 2026-11-29)
 - Add: `docs/superpowers/specs/2026-11-29-merged-deck-design.md`, plan này
 
 - [ ] **Step 1:** Ở dòng 30 của spec 2026-11-19, thay "Không thay hay xoá `deck.html` cũ." bằng "~~Không thay hay xoá `deck.html` cũ.~~ Đã gộp và xoá theo `2026-11-29-merged-deck-design.md`."

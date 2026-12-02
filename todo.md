@@ -1,6 +1,6 @@
 # TODO trước buổi trình bày
 
-Deck: [docs/presentation/gia-do-deck.html](docs/presentation/gia-do-deck.html) · Sổ tay demo RAG Lab: [docs/presentation/rag-lab-demo.html](docs/presentation/rag-lab-demo.html)
+Deck: [docs/presentation/rag-deck.html](docs/presentation/rag-deck.html) · Sổ tay demo RAG Lab: [docs/presentation/rag-lab-demo.html](docs/presentation/rag-lab-demo.html)
 
 ## Chuẩn bị máy (làm trước, khi còn thời gian sửa)
 
@@ -14,7 +14,7 @@ Deck: [docs/presentation/gia-do-deck.html](docs/presentation/gia-do-deck.html) �
 
 ## Thử deck và demo một lượt
 
-- [ ] Mở deck qua Live Server: `http://127.0.0.1:5500/docs/presentation/gia-do-deck.html`.
+- [ ] Mở deck qua Live Server: `http://127.0.0.1:5500/docs/presentation/rag-deck.html`.
 - [ ] Bấm **P** để mở cửa sổ người nói. Nếu Chrome chặn popup: bấm biểu tượng chặn trên thanh địa chỉ → "Luôn cho phép" cho `127.0.0.1:5500`.
 - [ ] Kiểm tra cửa sổ người nói đổi theo khi bấm → / ← (slide, bước, ghi chú, slide tiếp theo, đồng hồ).
 - [ ] Slide 15 (demo): hai đèn xanh, chạy thử đủ 4 câu soạn sẵn.

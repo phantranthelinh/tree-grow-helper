@@ -108,7 +108,7 @@ interface CliArgs {
 }
 
 function parseArgs(argv: string[]): CliArgs {
-  const out: CliArgs = { deck: 'docs/presentation/gia-do-deck.html', partial: false }
+  const out: CliArgs = { deck: 'docs/presentation/rag-deck.html', partial: false }
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i + 1]
     if (argv[i] === '--partial') out.partial = true
