@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyTool, confirmsBeforeRead, isReadOnly, requiresConfirmation } from '../src/mcp/policy'
+import { classifyTool, confirmsBeforeRead } from '../src/mcp/policy'
 
 const READ = [
   'list_devices',
@@ -16,15 +16,12 @@ describe('tool policy', () => {
   it('classifies the read-only tools', () => {
     for (const n of READ) {
       expect(classifyTool(n)).toBe('read')
-      expect(isReadOnly(n)).toBe(true)
-      expect(requiresConfirmation(n)).toBe(false)
     }
   })
 
   it('classifies the control tools as requiring confirmation', () => {
     for (const n of CONTROL) {
       expect(classifyTool(n)).toBe('control')
-      expect(requiresConfirmation(n)).toBe(true)
     }
   })
 
@@ -50,6 +47,5 @@ describe('confirmsBeforeRead', () => {
 
   it('keeps sensor reads classified as read (over-confirm is a UX layer, not a safety reclassification)', () => {
     expect(classifyTool('get_latest_sensor')).toBe('read')
-    expect(isReadOnly('get_latest_sensor')).toBe(true)
   })
 })

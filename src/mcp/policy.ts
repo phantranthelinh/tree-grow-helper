@@ -47,11 +47,3 @@ export function classifyTool(name: string): ToolSafety {
 export function confirmsBeforeRead(name: string): boolean {
   return CONFIRM_BEFORE_READ.has(name)
 }
-
-export function isReadOnly(name: string): boolean {
-  return classifyTool(name) === 'read'
-}
-
-export function requiresConfirmation(name: string): boolean {
-  return classifyTool(name) === 'control'
-}

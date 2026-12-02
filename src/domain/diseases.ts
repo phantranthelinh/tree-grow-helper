@@ -39,7 +39,6 @@ export const DiseaseKbSchema = z.object({
 })
 
 export type Disease = z.infer<typeof DiseaseSchema>
-export type DiseaseKb = z.infer<typeof DiseaseKbSchema>
 
 const here = dirname(fileURLToPath(import.meta.url))
 const knowledgeDir = join(here, 'knowledge')
