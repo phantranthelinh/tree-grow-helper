@@ -50,7 +50,8 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 0, 0.5], ['s02-agenda', 'mo-dau', 0, 0.5], ['s31-why-rag', 'mo-dau', 2, 1], ['s03-local', 'mo-dau', 2, 1],
+  ['s01-title', 'mo-dau', 0, 0.5], ['s02-agenda', 'mo-dau', 0, 0.5], ['s03-local', 'mo-dau', 2, 1],
+  ['s33-model-name', 'mo-dau', 2, 1.5], ['s34-model-file', 'mo-dau', 3, 1.5], ['s31-why-rag', 'mo-dau', 2, 1],
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
@@ -222,11 +223,11 @@ describe('rag deck shell', () => {
     expect(html).toContain('fonts.googleapis.com/css2')
   })
 
-  it('notes are complete and the talk runs about 30 minutes', () => {
+  it('notes are complete and the talk runs about 33 minutes', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(20)
     expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(30)
+    expect(total).toBe(33)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -260,7 +261,8 @@ describe('rag deck makes a general point', () => {
     expect(html).not.toContain('s01-meta')
     expect(text('s01-title')).not.toMatch(/Tháng 11|ai-server/)
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
-    for (const s of ['Hôm nay đi qua năm bước', 'Vì sao LLM cần đọc tài liệu', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo']) expect(text('s02-agenda')).toContain(s)
+    for (const s of ['Hôm nay đi qua sáu bước', 'Vì sao LLM cần đọc tài liệu', 'Chọn model chạy trên máy', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo']) expect(text('s02-agenda')).toContain(s)
+    expect([...section('s02-agenda').matchAll(/<li>/g)].length).toBe(6)
     expect(rule('.nobr')).toContain('white-space: nowrap')
     expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
@@ -403,7 +405,7 @@ describe('rag deck compares RAG with fine-tuning on one slide', () => {
 })
 
 describe('rag deck keeps the main line to RAG', () => {
-  it('drops the model-name and kinds-of-RAG slides', () => {
+  it('drops the kinds-of-RAG and safety slides', () => {
     for (const id of ['s26-model-name', 's24-rag-types', 's30-safety']) {
       expect(html).not.toContain(`id="${id}"`)
       expect(html).not.toContain(`Deck.register('${id}'`)
@@ -473,11 +475,24 @@ describe('rag deck credits no video and draws no bean sprout on the title slide'
 })
 
 describe('rag deck says why RAG exists before comparing it with fine-tuning', () => {
-  it('opens the talk right after the title, before the local-model slide and the two ways to load documents', () => {
+  it('opens with the local model and how to pick one, then why it needs documents, right before the two ways to load them', () => {
     expect(pos('s02-agenda')).toBe(pos('s01-title') + 1)
-    expect(pos('s31-why-rag')).toBe(pos('s02-agenda') + 1)
-    expect(pos('s03-local')).toBe(pos('s31-why-rag') + 1)
-    expect(pos('s32-finetune')).toBe(pos('s03-local') + 1)
+    expect(pos('s03-local')).toBe(pos('s02-agenda') + 1)
+    expect(pos('s33-model-name')).toBe(pos('s03-local') + 1)
+    expect(pos('s34-model-file')).toBe(pos('s33-model-name') + 1)
+    expect(pos('s31-why-rag')).toBe(pos('s34-model-file') + 1)
+    expect(pos('s32-finetune')).toBe(pos('s31-why-rag') + 1)
+  })
+
+  it('lists the agenda in the order the slides run', () => {
+    const items = [...section('s02-agenda').matchAll(/<li><span class="n">\d<\/span>([^<]+)/g)].map((m) => m[1])
+    expect(items).toEqual(['Chọn model chạy trên máy', 'Vì sao LLM cần đọc tài liệu', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo'])
+  })
+
+  it('hands over from picking a model to the knowledge gap, and from the gap to the two ways', () => {
+    expect(notes('s34-model-file')).toContain('Chuyển: "Chọn được model rồi.')
+    expect(notes('s31-why-rag')).toContain('Chuyển: "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."')
+    expect(notes('s03-local')).not.toContain('Model nào cũng thiếu kiến thức')
   })
 
   it('names the three gaps, the paste-a-file workaround and its limits', () => {
@@ -486,6 +501,47 @@ describe('rag deck says why RAG exists before comparing it with fine-tuning', ()
       expect(text('s31-why-rag')).toContain(s)
     expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
     for (const s of ['Knowledge cutoff', 'hallucination', 'Context window', 'lost in the middle']) expect(notes('s31-why-rag')).toContain(s)
+  })
+})
+
+describe('rag deck shows how to pick a local model from its name', () => {
+  it('splits one model name into family, size and tuning, then groups the other parts by what they mean', () => {
+    for (const s of ['Tên model nói nó to cỡ nào và để làm gì', 'Qwen2.5', '3B', 'Instruct', 'tỷ tham số', 'Base',
+      '30B-A3B', 'MoE', 'E2B', 'Thinking', 'Distill', 'Coder', 'VL', 'bge-m3', 'không chat', '2507'])
+      expect(text('s33-model-name')).toContain(s)
+    expect([...section('s33-model-name').matchAll(/class="s33-row /g)].length).toBe(4)
+    for (const s of ['Mixture of Experts', '30,5 tỷ', '3,3 tỷ', 'hiệu dụng', 'model card']) expect(notes('s33-model-name')).toContain(s)
+  })
+
+  it('names the reranker and the context-length suffix on the slide, the rarer kinds in the notes', () => {
+    for (const s of ['bge-reranker', 'reranker', '1M · 128K', 'ngữ cảnh']) expect(text('s33-model-name')).toContain(s)
+    for (const s of ['gemma-3-4b-pt', '/no_think', 'abliterated', 'Math', 'Omni', 'Llama-Guard-3-8B', 'Qwen2.5-7B-Instruct-1M'])
+      expect(notes('s33-model-name')).toContain(s)
+    for (const s of ['AWQ', 'GPTQ', 'FP8']) expect(notes('s34-model-file')).toContain(s)
+  })
+
+  it('reads the file name, the bits per parameter, the memory estimate and how to choose', () => {
+    for (const s of ['Mức nén quyết định máy có chạy nổi không', '.gguf', 'BF16', 'Q8_0', 'Q4_K_M',
+      'GB ≈ tỷ tham số × số bit ÷ 8', '2,1 GB', '4,9 GB', 'Instruct', 'embedding model', 'Q4_K_M', 'đo'])
+      expect(text('s34-model-file')).toContain(s)
+    for (const s of ['k-quant', 'safetensors', 'llama.cpp', 'KV cache', '2 104 932 768', '4 920 739 168']) expect(notes('s34-model-file')).toContain(s)
+  })
+
+  it('splits a full MoE file name into every part and shows that A3B sets speed, not memory', () => {
+    const name = section('s34-model-file').match(/<div class="s34-name">([\s\S]*?)\n  <\/div>/)?.[1] ?? ''
+    expect([...name.matchAll(/<code>([^<]+)<\/code>/g)].map((m) => m[1])).toEqual(['Qwen3', '30B', 'A3B', 'Instruct', '2507', 'Q4_K_M', '.gguf'])
+    for (const s of ['30B-A3B · Q4_K_M', '18,6 GB', 'nhanh như 3B', 'nặng như 30B']) expect(text('s34-model-file')).toContain(s)
+    for (const s of ['active', '18 556 685 824', 'UD-Q4_K_XL', '00001-of-00002', 'mmproj']) expect(notes('s34-model-file')).toContain(s)
+  })
+
+  it('reveals each group on its own click and ends on the last step label', () => {
+    for (const [id, n] of [['s33-model-name', 2], ['s34-model-file', 3]] as const)
+      for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
+  })
+
+  it('leaves the parameter and quantization questions to the new slides', () => {
+    expect(notes('s03-local')).not.toMatch(/Tham số là gì|quantization/)
+    expect(notes('s03-local')).toContain('Chuyển: "Chọn local model nào?')
   })
 })
 

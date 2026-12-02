@@ -229,8 +229,8 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s01-node-lit { fill: var(--bloom); opacity: 0; }
 
 /* 2 · agenda */
-#s02-agenda .s02-flow { position: absolute; left: 72px; right: 72px; top: 196px; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: none; }
-.s02-flow li { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1.2; }
+#s02-agenda .s02-flow { position: absolute; left: 72px; right: 72px; top: 196px; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: none; }
+.s02-flow li { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1.2; }
 .s02-flow li:last-child { border-bottom: 0; }
 .s02-flow .n { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--bean); }
 .s02-flow small { grid-column: 2; display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 18px; font-weight: 400; color: var(--ink-soft); }
@@ -256,6 +256,49 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s03-ic-lobe { fill: var(--sprout); stroke: var(--root); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .s03-ic-fold { fill: none; stroke: var(--root); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 #s03-local .s03-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
+
+/* model name, then model file */
+.mk-ver { --c: var(--water); }
+.mk-size { --c: var(--bean); }
+.mk-kind { --c: var(--warn); }
+.mk-job { --c: var(--root); }
+.mk-fmt { --c: var(--line); }
+.mk-quant { --c: var(--ink); }
+#s34-model-file .slide-title { max-width: none; }
+#s33-model-name .s33-name, #s34-model-file .s34-name { position: absolute; left: 72px; right: 72px; top: 196px; display: flex; align-items: flex-start; gap: 0 12px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
+.s33-seg, .s34-seg { display: grid; gap: 8px; align-content: start; }
+.s33-seg code, .s34-seg code { justify-self: start; padding: 0 6px 2px; border-bottom: 5px solid var(--c); font-family: var(--font-mono); font-size: 34px; font-weight: 600; line-height: 1.2; }
+.s33-seg small, .s34-seg small { padding-left: 6px; font-size: 17px; line-height: 1.3; color: var(--ink-soft); }
+.s33-sep, .s34-sep { font-family: var(--font-mono); font-size: 34px; line-height: 1.2; color: var(--ink-soft); }
+#s34-model-file .s34-seg code, #s34-model-file .s34-sep { font-size: 28px; }
+#s34-model-file .s34-seg small { font-size: 16px; }
+#s33-model-name .s33-rows { position: absolute; left: 72px; right: 72px; top: 300px; }
+.s33-row { display: grid; grid-template-columns: 172px 1fr; column-gap: 20px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.s33-row:last-child { border-bottom: 0; }
+.s33-k { padding-left: 12px; border-left: 4px solid var(--c); font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.3; }
+.s33-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 24px; }
+.s33-chips div { display: grid; gap: 2px; align-content: start; }
+.s33-chips code { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+.s33-chips div > span { font-size: 17px; line-height: 1.3; color: var(--ink-soft); text-wrap: pretty; }
+#s34-model-file .s34-lvls { position: absolute; left: 72px; top: 300px; width: 590px; }
+.s34-lvl { display: grid; grid-template-columns: 116px 1fr; column-gap: 16px; row-gap: 4px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.s34-lvl:last-child { border-bottom: 0; }
+.s34-lvl code { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+.s34-bar { display: block; height: 18px; width: var(--w); border-radius: 3px; background: var(--ink-soft); transform-origin: left; }
+.s34-lvl.pick .s34-bar { background: var(--bean); }
+.s34-what { font-size: 18px; line-height: 1.3; color: var(--ink-soft); }
+.s34-what b { color: var(--ink); font-weight: 600; }
+#s34-model-file .s34-rule { position: absolute; left: 712px; right: 72px; top: 308px; padding: 12px 18px; border-left: 4px solid var(--bean); }
+.s34-formula { margin: 0; font-family: var(--font-mono); font-size: 22px; font-weight: 600; line-height: 1.35; }
+.s34-plus { margin: 4px 0 0; font-size: 18px; color: var(--ink-soft); }
+.s34-eg { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 21px; }
+.s34-eg code { font-family: var(--font-mono); font-size: 19px; }
+.s34-moe { margin: 10px 0 0; font-size: 18px; font-weight: 600; color: var(--warn); }
+#s34-model-file .s34-pick { position: absolute; left: 72px; right: 72px; bottom: 40px; }
+.s34-pick h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 23px; }
+.s34-pick ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; font-size: 21px; line-height: 1.35; }
+.s34-pick li { display: flex; gap: 10px; align-items: baseline; }
+.s34-pick li::before { content: "→"; color: var(--bean); font-weight: 700; }
 
 /* 5 · what a bare model lacks, and why pasting files does not scale */
 #s31-why-rag .s31-gaps { position: absolute; left: 72px; top: 196px; width: 570px; margin: 0; padding: 0; list-style: none; display: grid; gap: 36px; }
@@ -523,44 +566,19 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s02-agenda" data-part="mo-dau" data-steps="0">
   <p class="eyebrow">Nội dung</p>
-  <h2 class="slide-title">Hôm nay đi qua năm bước</h2>
+  <h2 class="slide-title">Hôm nay đi qua sáu bước</h2>
   <ol class="s02-flow">
-    <li><span class="n">1</span>Vì sao LLM cần đọc tài liệu</li>
-    <li><span class="n">2</span>RAG hay fine-tuning</li>
-    <li><span class="n">3</span>RAG từng bước<small>chunking → embedding → hybrid search → augmentation</small></li>
-    <li><span class="n">4</span>Đo xem RAG có đúng không</li>
-    <li><span class="n">5</span>Demo</li>
+    <li><span class="n">1</span>Chọn model chạy trên máy<small>đọc tên model và mức nén</small></li>
+    <li><span class="n">2</span>Vì sao LLM cần đọc tài liệu</li>
+    <li><span class="n">3</span>RAG hay fine-tuning</li>
+    <li><span class="n">4</span>RAG từng bước<small>chunking → embedding → hybrid search → augmentation</small></li>
+    <li><span class="n">5</span>Đo xem RAG có đúng không</li>
+    <li><span class="n">6</span>Demo</li>
   </ol>
   <aside class="notes" data-min="0.5">
     <p><b>Mở:</b> "Trước khi vào, đây là đường đi của buổi hôm nay."</p>
-    <p><b>Ý chính:</b> Đọc nhanh, không giải thích sâu. Một: vì sao LLM cần đọc tài liệu. Hai: hai cách đưa tài liệu vào, fine-tuning và RAG, và vì sao chọn RAG. Ba: đi từng bước của RAG: chunking, embedding, hybrid search, augmentation. Bốn: làm sao đo RAG có đúng không, và những lỗi eval chưa bắt được. Năm: demo hỏi thật. Thanh tiến độ phía dưới màn hình cho biết đang ở phần nào.</p>
-    <p><b>Chuyển:</b> "Bắt đầu từ một câu hỏi: vì sao model hay trả lời sai về chuyện của mình?"</p>
-  </aside>
-</section>
-
-<section class="slide" id="s31-why-rag" data-part="mo-dau" data-steps="2">
-  <p class="eyebrow">Knowledge cutoff · Ảo giác</p>
-  <h2 class="slide-title">Model chỉ biết những gì có lúc train</h2>
-  <ul class="s31-gaps">
-    <li><b>Kiến thức dừng ở ngày train</b><span>Chatbot trên cloud tự lên mạng tìm. Model chạy trên máy thì không.</span></li>
-    <li><b>Tài liệu riêng không có ở đâu</b><span>Tài liệu nội bộ, số đo của mình: không có lúc train, không có trên mạng.</span></li>
-    <li><b>Không biết vẫn đoán</b><span>Trả lời trôi chảy, nghe hợp lý, nhưng sai: ảo giác.</span></li>
-  </ul>
-  <div class="card s31-patch">
-    <h3>Chữa cháy: đính kèm tài liệu</h3>
-    <p class="sub">Dán file vào chat: "trả lời theo tài liệu này".</p>
-    <ul>
-      <li>Lần nào hỏi cũng phải đính kèm lại</li>
-      <li>Không phải lúc nào cũng có file, hay biết nó nằm đâu</li>
-      <li>Prompt có giới hạn: nhiều file thì không vừa</li>
-    </ul>
-  </div>
-  <p class="s31-line">Đính kèm tay thì không bền: cần đưa tài liệu vào model một cách tự động.</p>
-  <aside class="notes" data-min="1">
-    <p><b>Mở:</b> "Model nào cũng chỉ biết những gì nó đã thấy lúc train."</p>
-    <p><b>Ý chính:</b> Ba chỗ hụt của mọi LLM. (1) <b>Knowledge cutoff</b>: model học từ dữ liệu tới một ngày nhất định; chuyện sau ngày đó nó không biết. Chatbot trên cloud bù bằng cách tự tìm trên web; model chạy trên máy thì không có bước đó. (2) <b>Dữ liệu riêng</b>: tài liệu nội bộ, quy trình, số đo của mình không có trong dữ liệu train, cũng không có trên mạng. (3) <b>Ảo giác</b> (hallucination): LLM sinh chữ bằng cách đoán token tiếp theo có xác suất cao; nó không có cơ chế tự biết mình không biết, nên khi thiếu kiến thức vẫn viết ra câu trôi chảy nhưng sai. Bấm lần một: cách chữa cháy quen thuộc là dán tài liệu vào khung chat. Nhưng lần nào cũng phải dán lại, người hỏi chưa chắc có file, và prompt có giới hạn độ dài. Bấm lần hai: cần một cách đưa đúng tài liệu vào, tự động.</p>
-    <p><b>Có thể bị hỏi:</b> "Context window là gì?" Số token tối đa model đọc được trong một lượt, tính cả prompt lẫn câu trả lời. Nhồi càng nhiều thì càng chậm, càng tốn, và model dễ bỏ sót thông tin nằm giữa một đoạn dài (hiện tượng "lost in the middle", Liu và cộng sự, 2023). "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ.</p>
-    <p><b>Chuyển:</b> "Còn nếu chọn model nhỏ chạy trên máy thì chuyện thiếu kiến thức càng rõ. Vì sao lại chọn nó?"</p>
+    <p><b>Ý chính:</b> Đọc nhanh, không giải thích sâu. Một: chọn model chạy trên máy, đọc tên model và tên file để biết nó to cỡ nào, làm được gì, máy có chạy nổi không. Hai: vì sao model nào cũng cần đọc tài liệu. Ba: hai cách đưa tài liệu vào, fine-tuning và RAG, và vì sao chọn RAG. Bốn: đi từng bước của RAG: chunking, embedding, hybrid search, augmentation. Năm: làm sao đo RAG có đúng không, và những lỗi eval chưa bắt được. Sáu: demo hỏi thật. Thanh tiến độ phía dưới màn hình cho biết đang ở phần nào.</p>
+    <p><b>Chuyển:</b> "Bắt đầu từ chỗ model chạy: trên cloud, hay ngay trên máy mình?"</p>
   </aside>
 </section>
 
@@ -605,9 +623,139 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <p class="s03-line">Model nhỏ chỉ thua ở kiến thức, mà kiến thức thì nạp vào được bằng tài liệu. Nạp cách nào, và model nhỏ cộng RAG có đủ không?</p>
   <aside class="notes" data-min="1">
-    <p><b>Mở:</b> "Model nào cũng thiếu kiến thức, mà model nhỏ chạy trên máy còn biết ít hơn. Sao không dùng luôn model lớn trên cloud? Vì chọn model là chọn theo việc."</p>
+    <p><b>Mở:</b> "Muốn dùng LLM thì có hai đường: gọi model lớn trên cloud, hoặc chạy model ngay trên máy mình. Chọn đường nào là chọn theo việc."</p>
     <p><b>Ý chính:</b> Đọc bảng theo từng hàng. Bấm lần một: cột cloud. LLM lớn trên cloud có rất nhiều tham số nên biết rộng, nhưng câu hỏi và tài liệu phải gửi lên máy chủ của nhà cung cấp, trả tiền theo lượt gọi hoặc theo token, và mất mạng là dừng. Bấm lần hai: <b>local model</b>, tức model chạy ngay trên máy mình. Ba hàng dưới nó thắng; chỉ thua đúng một hàng: kiến thức, vì model nhỏ hơn nhiều, thường vài tỷ tham số. Mà kiến thức thì đưa vào được bằng tài liệu, không cần đổi model. Câu hỏi của cả bài: với một việc hẹp, local model cộng RAG đã đủ chưa?</p>
-    <p><b>Có thể bị hỏi:</b> "Tham số là gì?" Các con số (trọng số) bên trong mạng nơ-ron, học được lúc train; càng nhiều tham số thì model nhớ được càng nhiều, nhưng càng cần nhiều bộ nhớ và máy mạnh. "Sao model vài tỷ tham số chạy được trên laptop?" Nhờ <b>quantization</b>: lưu mỗi trọng số bằng ít bit hơn (ví dụ 4 bit thay vì 16 bit), giảm bộ nhớ nhiều lần, đổi lại sai số nhỏ. Các công cụ như LM Studio, Ollama, llama.cpp chạy những bản đã quantize này. "Model lớn có cần RAG không?" Có: model lớn biết rộng nhưng vẫn không biết tài liệu riêng và vẫn có knowledge cutoff.</p>
+    <p><b>Có thể bị hỏi:</b> "Model lớn có cần RAG không?" Có: model lớn biết rộng nhưng vẫn không biết tài liệu riêng và vẫn có knowledge cutoff.</p>
+    <p><b>Chuyển:</b> "Chọn local model nào? Nhìn tên là đọc được gần hết."</p>
+  </aside>
+</section>
+
+<section class="slide" id="s33-model-name" data-part="mo-dau" data-steps="2">
+  <p class="eyebrow">Chọn local model · Tên model</p>
+  <h2 class="slide-title">Tên model nói nó to cỡ nào và để làm gì</h2>
+  <div class="s33-name">
+    <div class="s33-seg mk-ver"><code>Qwen2.5</code><small>họ Qwen, phiên bản 2.5</small></div>
+    <span class="s33-sep">-</span>
+    <div class="s33-seg mk-size"><code>3B</code><small>B là tỷ: 3 tỷ tham số</small></div>
+    <span class="s33-sep">-</span>
+    <div class="s33-seg mk-kind"><code>Instruct</code><small>đã dạy để làm theo lệnh</small></div>
+  </div>
+  <div class="s33-rows">
+    <div class="s33-row mk-size">
+      <span class="s33-k">Cỡ</span>
+      <div class="s33-chips">
+        <div><code>7B · 70B</code><span>7 hay 70 tỷ tham số</span></div>
+        <div><code>30B-A3B</code><span>MoE: tổng 30 tỷ, mỗi token chỉ chạy 3 tỷ</span></div>
+        <div><code>E2B</code><span>chạy nhẹ như model 2 tỷ</span></div>
+        <div><code>1M · 128K</code><span>độ dài ngữ cảnh tối đa</span></div>
+      </div>
+    </div>
+    <div class="s33-row mk-kind">
+      <span class="s33-k">Kiểu</span>
+      <div class="s33-chips">
+        <div><code>Instruct · it</code><span>làm theo lệnh, để chat</span></div>
+        <div><code>Base</code><span>hoặc không đuôi: <span class="nobr">chỉ viết tiếp chữ</span></span></div>
+        <div><code>Thinking</code><span>nghĩ trước, trả lời sau</span></div>
+        <div><code>Distill</code><span>model nhỏ học theo <span class="nobr">model lớn</span></span></div>
+      </div>
+    </div>
+    <div class="s33-row mk-job">
+      <span class="s33-k">Chuyên môn</span>
+      <div class="s33-chips">
+        <div><code>Coder</code><span>chuyên viết code</span></div>
+        <div><code>VL</code><span>đọc được cả ảnh</span></div>
+        <div><code>bge-m3 · e5</code><span>embedding: biến chữ thành vector, không chat</span></div>
+        <div><code>bge-reranker</code><span>reranker: chấm lại chunk nào khớp câu hỏi</span></div>
+      </div>
+    </div>
+    <div class="s33-row mk-ver">
+      <span class="s33-k">Phiên bản</span>
+      <div class="s33-chips">
+        <div><code>2.5 · 3.1</code><span>thế hệ: số lớn là mới</span></div>
+        <div><code>2507</code><span>phát hành tháng 7/2025</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes" data-min="1.5">
+    <p><b>Mở:</b> "Vào Hugging Face hay LM Studio sẽ thấy hàng nghìn tên như Qwen2.5-3B-Instruct. Nhìn thì rối, nhưng mỗi đoạn trong tên có một nghĩa."</p>
+    <p><b>Ý chính:</b> Lúc vào slide: tách một cái tên thành ba đoạn. Qwen2.5 là họ model (Qwen, của Alibaba) và phiên bản 2.5. 3B là số tham số, B là billion, tức 3 tỷ. Tham số là các con số (trọng số) bên trong mạng nơ-ron, học được lúc train; càng nhiều thì model nhớ được càng nhiều, nhưng càng cần nhiều bộ nhớ. Instruct là bản đã được train thêm để làm theo lệnh và trò chuyện. Bản <b>Base</b>, thường không có đuôi, chỉ học viết tiếp chữ: hỏi nó một câu, nó có thể viết tiếp thành một câu hỏi khác. Bấm lần một: cỡ và kiểu. 7B, 70B là số tỷ tham số. 30B-A3B là model <b>MoE</b> (Mixture of Experts): tổng 30,5 tỷ tham số, nhưng mỗi token chỉ đi qua khoảng 3,3 tỷ, nên chạy nhanh gần như model 3 tỷ mà vẫn phải chứa đủ 30 tỷ trong bộ nhớ. E2B của Gemma 3n là số tham số hiệu dụng: tổng số tham số lớn hơn, nhưng khi chạy chỉ cần bộ nhớ cỡ model 2 tỷ. 1M hay 128K ở cuối tên là độ dài ngữ cảnh tối đa, tính bằng token: Qwen2.5-7B-Instruct-1M đọc được khoảng một triệu token trong một lượt. Về kiểu: it (Gemma) và Chat (Llama 2, DeepSeek) cùng nghĩa với Instruct; bản Base của Gemma ghi là pt (pretrained), như gemma-3-4b-pt. Thinking là bản viết phần suy luận ra trước rồi mới trả lời: đúng hơn ở bài nhiều bước, nhưng chậm và tốn token hơn. Bản Qwen3 đầu tiên là hybrid, không có đuôi: cùng một model, bật tắt phần suy luận bằng /think và /no_think; từ bản 2507, Qwen tách riêng Instruct và Thinking. Distill là model nhỏ được train lại từ câu trả lời của một model lớn, ví dụ DeepSeek-R1-Distill-Qwen-7B là Qwen 7B học theo DeepSeek-R1. Tên có abliterated hay uncensored là bản cộng đồng sửa lại để gỡ phần từ chối, không phải bản của hãng. Bấm lần hai: chuyên môn và phiên bản. Coder chuyên viết code; Math chuyên toán; VL (vision-language) đọc được cả ảnh; Omni nghe, nhìn và nói được. bge-m3, e5, nomic-embed là embedding model: không trả lời câu hỏi, chỉ biến chữ thành vector, đúng thứ RAG cần ở bước tìm kiếm. Reranker, như bge-reranker-v2-m3, cũng không chat: nó nhận câu hỏi cùng từng chunk tìm được, chấm lại xem chunk nào khớp nhất, rồi xếp hạng lại. Guard, như Llama-Guard-3-8B, chỉ phân loại một câu là an toàn hay không. Số sau tên họ là thế hệ; 2507 là ngày phát hành viết theo năm-tháng, tức tháng 7/2025.</p>
+    <p><b>Có thể bị hỏi:</b> "Model to hơn thì luôn tốt hơn?" Thường đúng trong cùng một họ, cùng thế hệ. Khác họ, khác thế hệ thì model mới mà nhỏ có thể hơn model cũ mà lớn; muốn biết thì đo trên câu hỏi của mình. "Tên không ghi đủ thì xem ở đâu?" Xem <b>model card</b> trên Hugging Face: số tham số, độ dài ngữ cảnh, ngôn ngữ hỗ trợ, giấy phép. "Model có biết tiếng Việt không?" Tên không nói. Xem phần ngôn ngữ trong model card, rồi thử vài câu thật.</p>
+    <p><b>Tham khảo:</b> Model card của Qwen3-30B-A3B-Instruct-2507 (30,5 tỷ tham số, 3,3 tỷ chạy mỗi token) và của Gemma 3n trên Hugging Face.</p>
+    <p><b>Chuyển:</b> "Tên model nói cỡ và kiểu. Tên file còn nói thêm một thứ quyết định máy có chạy nổi không: mức nén."</p>
+  </aside>
+</section>
+
+<section class="slide" id="s34-model-file" data-part="mo-dau" data-steps="3">
+  <p class="eyebrow">Chọn local model · Quantization · GGUF</p>
+  <h2 class="slide-title">Mức nén quyết định máy có chạy nổi không</h2>
+  <div class="s34-name">
+    <div class="s34-seg mk-ver"><code>Qwen3</code><small>Qwen thế hệ 3</small></div>
+    <span class="s34-sep">-</span>
+    <div class="s34-seg mk-size"><code>30B</code><small>tổng 30 tỷ</small></div>
+    <span class="s34-sep">-</span>
+    <div class="s34-seg mk-size"><code>A3B</code><small>chỉ chạy 3 tỷ</small></div>
+    <span class="s34-sep">-</span>
+    <div class="s34-seg mk-kind"><code>Instruct</code><small>làm theo lệnh</small></div>
+    <span class="s34-sep">-</span>
+    <div class="s34-seg mk-ver"><code>2507</code><small>tháng 7/2025</small></div>
+    <span class="s34-sep">-</span>
+    <div class="s34-seg mk-quant"><code>Q4_K_M</code><small>mức nén</small></div>
+    <div class="s34-seg mk-fmt"><code>.gguf</code><small>định dạng file</small></div>
+  </div>
+  <div class="s34-lvls">
+    <div class="s34-lvl"><code>BF16</code><span class="s34-bar" style="--w: 100%"></span><span class="s34-what"><b>16 bit</b> mỗi tham số · bản gốc, như lúc train</span></div>
+    <div class="s34-lvl"><code>Q8_0</code><span class="s34-bar" style="--w: 50%"></span><span class="s34-what"><b>≈ 8 bit</b> · chất lượng gần như không đổi</span></div>
+    <div class="s34-lvl pick"><code>Q4_K_M</code><span class="s34-bar" style="--w: 31%"></span><span class="s34-what"><b>≈ 5 bit</b> · mức hay dùng; K: k-quant, M: cỡ vừa</span></div>
+  </div>
+  <div class="s34-rule">
+    <p class="s34-formula">GB ≈ tỷ tham số × số bit ÷ 8</p>
+    <p class="s34-plus">cộng thêm bộ nhớ cho ngữ cảnh</p>
+    <ul class="s34-eg">
+      <li><code>3B · Q4_K_M</code> → <b>2,1 GB</b></li>
+      <li><code>8B · Q4_K_M</code> → <b>4,9 GB</b></li>
+      <li><code>30B-A3B · Q4_K_M</code> → <b>18,6 GB</b></li>
+    </ul>
+    <p class="s34-moe">A3B: nhanh như 3B, nhưng nặng như 30B</p>
+  </div>
+  <div class="s34-pick">
+    <h3>Chọn thế nào</h3>
+    <ul>
+      <li>Để chat thì lấy bản Instruct</li>
+      <li>Làm RAG thì cần thêm một embedding model</li>
+      <li>Bắt đầu từ Q4_K_M, dư bộ nhớ thì lên Q8_0</li>
+      <li>Chọn xong thì đo trên câu hỏi của chính việc mình</li>
+    </ul>
+  </div>
+  <aside class="notes" data-min="1.5">
+    <p><b>Mở:</b> "Tải model về máy là tải một file, và tên file dài hơn tên model: cuối tên có thêm mức nén và định dạng."</p>
+    <p><b>Ý chính:</b> Lúc vào slide: đây là tên một file có thật, đọc từ trái sang phải. Qwen3 là họ Qwen thế hệ 3. 30B là tổng số tham số. A3B là chữ A của active: mỗi token chỉ chạy qua khoảng 3 tỷ tham số, tức đây là model MoE. Instruct là bản làm theo lệnh, 2507 là bản phát hành tháng 7/2025. Hai khúc cuối thuộc về file. Q4_K_M là mức nén, tức <b>quantization</b>: lưu mỗi tham số bằng ít bit hơn. .gguf là định dạng file của llama.cpp, phần chạy model bên dưới LM Studio và Ollama. Bản gốc trên Hugging Face thường là file safetensors ở BF16; bản có chữ MLX là bản dành cho máy Mac chip Apple; tên có AWQ, GPTQ hay FP8 là bản nén cho vLLM và các server chạy GPU, không phải GGUF. Có bản còn thêm khúc khác: UD trong UD-Q4_K_XL là cách nén riêng của Unsloth, giữ nhiều bit hơn ở các lớp quan trọng; đuôi như -00001-of-00002 nghĩa là file lớn bị chia làm nhiều phần, phải tải đủ các phần; model đọc ảnh thường kèm một file mmproj, phần chuyển ảnh thành thứ model đọc được. Bấm lần một: các mức nén. BF16 là 16 bit mỗi tham số, đúng như lúc train. Q8_0 khoảng 8 bit (8,5 nếu tính cả hệ số tỉ lệ), chất lượng gần như không đổi. Q4_K_M phần lớn là 4 bit, một số lớp quan trọng giữ 6 bit, trung bình gần 5 bit. K là k-quant: nén theo từng khối nhỏ, mỗi khối có hệ số riêng; S, M, L là bản nhỏ, vừa, lớn trong cùng một mức. Tên bắt đầu bằng IQ, như IQ4_XS, là i-quant: nén chặt hơn nữa, hợp khi máy rất thiếu bộ nhớ. Nén càng mạnh thì file càng nhẹ nhưng sai số càng lớn; xuống dưới 4 bit, model nhỏ thường trả lời kém đi thấy rõ. Bấm lần hai: ước bộ nhớ. Mỗi tham số chiếm số bit chia 8 byte, nên số GB xấp xỉ tỷ tham số nhân số bit chia 8. Hai file thật: Qwen2.5-3B-Instruct bản Q4_K_M nặng 2 104 932 768 byte, khoảng 2,1 GB; Llama 3.1 8B Instruct bản Q4_K_M nặng 4 920 739 168 byte, khoảng 4,9 GB. Còn file trên đầu slide, Qwen3-30B-A3B-Instruct-2507 bản Q4_K_M, nặng 18 556 685 824 byte, khoảng 18,6 GB: bộ nhớ tính theo tổng 30 tỷ tham số, không theo 3 tỷ. A3B chỉ làm model chạy nhanh, vì mỗi token chỉ tính trên 3 tỷ tham số; máy vẫn phải chứa đủ cả 30 tỷ. Ngoài file, model còn cần bộ nhớ cho ngữ cảnh: <b>KV cache</b>, phần giữ lại các token đã đọc, lớn dần theo độ dài prompt. Nên chừa thêm một đến vài GB. Bấm lần ba: cách chọn. Để chat thì lấy bản Instruct. Làm RAG thì cần thêm một embedding model riêng cho bước tìm kiếm. Bắt đầu từ Q4_K_M; còn dư bộ nhớ thì lên Q8_0. Chọn xong thì đo trên câu hỏi của chính việc mình, vì bảng xếp hạng chung không nói model làm tốt việc của mình hay không.</p>
+    <p><b>Có thể bị hỏi:</b> "Máy không có GPU có chạy được không?" Được: llama.cpp chạy trên CPU, chỉ chậm hơn. Có GPU thì đưa được bao nhiêu lớp lên GPU là tuỳ VRAM. "Cùng bộ nhớ, nên lấy model to bản Q4 hay model nhỏ bản Q8?" Model to bản Q4 thường trả lời tốt hơn, nhưng vẫn phải đo. "Máy 16 GB có chạy được 30B-A3B không?" Bản Q4_K_M nặng 18,6 GB nên không vừa; phải chọn mức nén thấp hơn hoặc model nhỏ hơn.</p>
+    <p><b>Chuyển:</b> "Chọn được model rồi. Nhưng hỏi nó chuyện của mình thì nó biết tới đâu?"</p>
+  </aside>
+</section>
+
+<section class="slide" id="s31-why-rag" data-part="mo-dau" data-steps="2">
+  <p class="eyebrow">Knowledge cutoff · Ảo giác</p>
+  <h2 class="slide-title">Model chỉ biết những gì có lúc train</h2>
+  <ul class="s31-gaps">
+    <li><b>Kiến thức dừng ở ngày train</b><span>Chatbot trên cloud tự lên mạng tìm. Model chạy trên máy thì không.</span></li>
+    <li><b>Tài liệu riêng không có ở đâu</b><span>Tài liệu nội bộ, số đo của mình: không có lúc train, không có trên mạng.</span></li>
+    <li><b>Không biết vẫn đoán</b><span>Trả lời trôi chảy, nghe hợp lý, nhưng sai: ảo giác.</span></li>
+  </ul>
+  <div class="card s31-patch">
+    <h3>Chữa cháy: đính kèm tài liệu</h3>
+    <p class="sub">Dán file vào chat: "trả lời theo tài liệu này".</p>
+    <ul>
+      <li>Lần nào hỏi cũng phải đính kèm lại</li>
+      <li>Không phải lúc nào cũng có file, hay biết nó nằm đâu</li>
+      <li>Prompt có giới hạn: nhiều file thì không vừa</li>
+    </ul>
+  </div>
+  <p class="s31-line">Đính kèm tay thì không bền: cần đưa tài liệu vào model một cách tự động.</p>
+  <aside class="notes" data-min="1">
+    <p><b>Mở:</b> "Model nào cũng chỉ biết những gì nó đã thấy lúc train."</p>
+    <p><b>Ý chính:</b> Ba chỗ hụt của mọi LLM. (1) <b>Knowledge cutoff</b>: model học từ dữ liệu tới một ngày nhất định; chuyện sau ngày đó nó không biết. Chatbot trên cloud bù bằng cách tự tìm trên web; model chạy trên máy thì không có bước đó. (2) <b>Dữ liệu riêng</b>: tài liệu nội bộ, quy trình, số đo của mình không có trong dữ liệu train, cũng không có trên mạng. (3) <b>Ảo giác</b> (hallucination): LLM sinh chữ bằng cách đoán token tiếp theo có xác suất cao; nó không có cơ chế tự biết mình không biết, nên khi thiếu kiến thức vẫn viết ra câu trôi chảy nhưng sai. Bấm lần một: cách chữa cháy quen thuộc là dán tài liệu vào khung chat. Nhưng lần nào cũng phải dán lại, người hỏi chưa chắc có file, và prompt có giới hạn độ dài. Bấm lần hai: cần một cách đưa đúng tài liệu vào, tự động.</p>
+    <p><b>Có thể bị hỏi:</b> "Context window là gì?" Số token tối đa model đọc được trong một lượt, tính cả prompt lẫn câu trả lời. Nhồi càng nhiều thì càng chậm, càng tốn, và model dễ bỏ sót thông tin nằm giữa một đoạn dài (hiện tượng "lost in the middle", Liu và cộng sự, 2023). "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ.</p>
     <p><b>Chuyển:</b> "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."</p>
   </aside>
 </section>
@@ -828,7 +976,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </svg>
   <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
-    <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi (gọi là indexing): Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau. Các slide sau đi lần lượt: chunking (slide 8), embedding (slide 9), tìm kiếm (slide 10), ghép prompt (slide 11).</p>
+    <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi (gọi là indexing): Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau. Các slide sau đi lần lượt: chunking (slide 10), embedding (slide 11), tìm kiếm (slide 12), ghép prompt (slide 13).</p>
     <p><b>Có thể bị hỏi:</b> "Knowledge Base nên chứa gì?" Chỉ tài liệu đã được người duyệt: rác vào thì rác ra. Một tóm tắt sai, một danh sách tài liệu tham khảo hay một bản nháp lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: nạp lại kho (re-index), không cần train. "Vector database là gì?" Database chuyên lưu vector và tìm nhanh các vector gần nhất, ví dụ FAISS, Chroma, Qdrant, pgvector; kho lớn dùng chỉ mục tìm gần đúng (ANN, như HNSW). Kho vài trăm chunk thì so từng cái trong RAM là đủ.</p>
     <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành chunk thế nào."</p>
   </aside>
@@ -958,7 +1106,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Phần chuẩn bị xong; giờ tới lúc có câu hỏi. Tìm chunk nào cho câu hỏi này? Không chỉ một cách, mà hai cách cùng lúc: đó là hybrid search."</p>
-    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 9. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b> (sparse search): chấm điểm theo những chữ của query có trong chunk. Ba ý: chữ xuất hiện nhiều lần trong chunk thì điểm cao hơn nhưng có giới hạn (TF bão hoà); chữ càng hiếm trong cả kho càng được tính nặng (IDF), nên "6-BAP" được tính rất nặng; chunk dài được chuẩn hoá để không thắng chỉ vì dài. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(k + hạng) ở từng bảng, thường k = 60. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi <b>MMR</b> (Maximal Marginal Relevance) chọn từng chunk theo công thức λ × độ liên quan − (1 − λ) × độ giống chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu.</p>
+    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 11. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b> (sparse search): chấm điểm theo những chữ của query có trong chunk. Ba ý: chữ xuất hiện nhiều lần trong chunk thì điểm cao hơn nhưng có giới hạn (TF bão hoà); chữ càng hiếm trong cả kho càng được tính nặng (IDF), nên "6-BAP" được tính rất nặng; chunk dài được chuẩn hoá để không thắng chỉ vì dài. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(k + hạng) ở từng bảng, thường k = 60. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi <b>MMR</b> (Maximal Marginal Relevance) chọn từng chunk theo công thức λ × độ liên quan − (1 − λ) × độ giống chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu.</p>
     <p><b>Tham khảo:</b> BM25: Robertson và Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009). RRF: Cormack, Clarke và Büttcher (2009), nơi đề xuất k = 60. MMR: Carbonell và Goldstein (1998).</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu. "Sao không chỉ dùng nghĩa?" Nghĩa trượt chữ hiếm, mã, tên riêng. Mỗi cách bù chỗ yếu của cách kia. "Sao RRF dùng hạng mà không cộng điểm?" Điểm cosine (khoảng 0–1) và điểm BM25 (không giới hạn) không cùng thang; hạng thì so được. k càng lớn thì chênh lệch giữa các hạng đầu càng nhỏ. "Còn re-ranker?" Một cách nâng cao: dùng một model cross-encoder chấm lại từng cặp (query, chunk) trong top vài chục, chính xác hơn nhưng chậm hơn.</p>
     <p><b>Chuyển:</b> "Có top-K chunk rồi; bước cuối là ghép vào prompt. Nhưng nếu các chunk nói số khác nhau thì sao?"</p>
@@ -984,7 +1132,7 @@ Context không có thì nói không biết.</pre></div>
   <p class="s12-banner">Hai chunk nói hai số khác nhau? LLM không tự phân xử được: cần một nguồn do người chọn (ví dụ một file cấu hình) để chốt số, và một luật trong instruction bảo LLM theo nguồn đó.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tìm được chunk rồi; bước cuối là chữ A trong RAG, Augmentation: ghép chunk vào prompt. LLM không tự đi tìm tài liệu, nó chỉ đọc những gì server đặt vào prompt."</p>
-    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b> (thường đặt trong system prompt): lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 10, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và người đọc kiểm chứng được. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
+    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b> (thường đặt trong system prompt): lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 12, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và người đọc kiểm chứng được. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
     <p><b>Có thể bị hỏi:</b> "Sao query đặt cuối?" Model đọc từ trên xuống và sinh chữ ngay sau phần cuối prompt; câu hỏi nằm sát chỗ bắt đầu trả lời thì model bám câu hỏi tốt hơn. "Chunk nào nên đứng đầu context?" Model chú ý tốt nhất ở đầu và cuối một đoạn dài, kém hơn ở giữa (lost in the middle), nên chunk quan trọng nhất nên ở đầu. "Sao không nhồi hết tài liệu vào prompt?" Prompt có giới hạn độ dài, và càng nhiều chữ thừa thì model, nhất là model nhỏ, càng dễ lạc; nên chỉ đưa top-K chunk. "Vậy số nào đúng?" Người hiểu nghề chọn, hoặc đo thật rồi chọn.</p>
     <p><b>Chuyển:</b> "Đủ các bước rồi. Nhưng làm sao biết RAG có thật sự đúng? Phải đo."</p>
   </aside>
@@ -1101,8 +1249,8 @@ Context không có thì nói không biết.</pre></div>
   </div>
   <aside class="notes" data-min="10">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một LLM. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
-    <p><b>Phần 1, slide này (khoảng 4 phút):</b> Bấm lần lượt bốn câu soạn sẵn. (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?": bên trái tự nói một con số; bên phải ra 27–30°C, đúng khoảng của nguồn chốt số (slide 11); câu này thường không có dòng nguồn, vì con số lấy từ phần chốt số trong prompt chứ không chép từ đoạn sách nào. (2) "Ngâm đỗ xanh làm giá bao lâu, nước bao nhiêu độ?": bên trái nói theo kinh nghiệm chung (ngâm 8–12 giờ); bên phải ra ngâm ở 35°C trong 4 giờ, lấy từ tài liệu, kèm dòng "Nguồn tham khảo". Đây là câu cho thấy rõ nhất RAG đưa đúng số liệu của tài liệu vào câu trả lời. (3) "Nước kẹo làm giá là gì, có nguy hiểm không?": bên phải nêu 6-BAP, kèm nguồn; dòng "Nguồn tham khảo" do server thêm sau khi model trả lời, dựa trên đoạn tài liệu trùng với câu trả lời, vì model nhỏ hay quên hoặc ghi sai nguồn. (4) "Giá đỗ có cần chiếu đèn hay phơi nắng không?": để ý câu về tưới, đúng loại lỗi "trộn hai nguồn" ở slide 13.</p>
-    <p><b>Phần 2, RAG Lab (khoảng 5–7 phút):</b> Mở <code>http://localhost:8787/lab</code> ở một tab mới trong cùng cửa sổ trình duyệt, để Teams vẫn share đúng cửa sổ đó. Đi theo sổ tay <code>docs/presentation/rag-lab-demo.html</code>. (a) Chunking, nối với slide 8: A = Recursive, B = Fixed-size, chọn một tài liệu; chỉ các dấu ✂ cắt giữa câu bên B và phần gối (overlap) tô vàng bên A; đổi B sang Semantic. (b) Retrieval, nối với slide 10: bấm câu soạn sẵn "6-BAP là gì?", đi dọc bảng Dense, BM25, RRF, rồi cột Kết quả; chỉ dòng "BM25 cứu"; tắt rồi bật lại Hybrid hoặc MMR để thấy kết quả đổi. (c) Trước và sau RAG, nối với slide 11: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM, so các cột, mở "Xem prompt gửi cho LLM" để thấy instruction, context, query. Câu chốt: "RAG chỉ tốt bằng các chunk nó tìm được."</p>
+    <p><b>Phần 1, slide này (khoảng 4 phút):</b> Bấm lần lượt bốn câu soạn sẵn. (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?": bên trái tự nói một con số; bên phải ra 27–30°C, đúng khoảng của nguồn chốt số (slide 13); câu này thường không có dòng nguồn, vì con số lấy từ phần chốt số trong prompt chứ không chép từ đoạn sách nào. (2) "Ngâm đỗ xanh làm giá bao lâu, nước bao nhiêu độ?": bên trái nói theo kinh nghiệm chung (ngâm 8–12 giờ); bên phải ra ngâm ở 35°C trong 4 giờ, lấy từ tài liệu, kèm dòng "Nguồn tham khảo". Đây là câu cho thấy rõ nhất RAG đưa đúng số liệu của tài liệu vào câu trả lời. (3) "Nước kẹo làm giá là gì, có nguy hiểm không?": bên phải nêu 6-BAP, kèm nguồn; dòng "Nguồn tham khảo" do server thêm sau khi model trả lời, dựa trên đoạn tài liệu trùng với câu trả lời, vì model nhỏ hay quên hoặc ghi sai nguồn. (4) "Giá đỗ có cần chiếu đèn hay phơi nắng không?": để ý câu về tưới, đúng loại lỗi "trộn hai nguồn" ở slide 15.</p>
+    <p><b>Phần 2, RAG Lab (khoảng 5–7 phút):</b> Mở <code>http://localhost:8787/lab</code> ở một tab mới trong cùng cửa sổ trình duyệt, để Teams vẫn share đúng cửa sổ đó. Đi theo sổ tay <code>docs/presentation/rag-lab-demo.html</code>. (a) Chunking, nối với slide 10: A = Recursive, B = Fixed-size, chọn một tài liệu; chỉ các dấu ✂ cắt giữa câu bên B và phần gối (overlap) tô vàng bên A; đổi B sang Semantic. (b) Retrieval, nối với slide 12: bấm câu soạn sẵn "6-BAP là gì?", đi dọc bảng Dense, BM25, RRF, rồi cột Kết quả; chỉ dòng "BM25 cứu"; tắt rồi bật lại Hybrid hoặc MMR để thấy kết quả đổi. (c) Trước và sau RAG, nối với slide 13: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM, so các cột, mở "Xem prompt gửi cho LLM" để thấy instruction, context, query. Câu chốt: "RAG chỉ tốt bằng các chunk nó tìm được."</p>
     <p><b>Khi demo hỏng:</b> Ở slide này: một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …"; nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp. RAG Lab không có bản ghi: nếu LM Studio không trả lời thì vẫn demo được phần Chunking; phần Retrieval và Hỏi LLM cần LLM và embedding model đang chạy.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn. Nên ghi lại bản mới trước buổi nói (bước 7 bên dưới).</p>
     <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra .env không đặt DEFAULT_PLANT sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct và embedding model bge-m3, bật Enable CORS ở Developer → Server. (3) Mở <code>http://localhost:8787/setup</code>, chờ trạng thái sẵn sàng; mở <code>http://localhost:8787/lab</code>, kiểm tra chấm xanh "LLM sẵn sàng". (4) Mở deck qua Live Server, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Bấm P để mở cửa sổ người nói; nếu Chrome chặn popup thì bấm biểu tượng chặn trên thanh địa chỉ và chọn "Luôn cho phép". (6) Teams: Share → Window, chọn cửa sổ trình duyệt có deck (không share cả màn hình); để cửa sổ người nói ở màn hình khác, hoặc đặt cạnh, không chồng lên cửa sổ deck. (7) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
@@ -1614,6 +1762,39 @@ Context không có thì nói không biết.</pre></div>
     tl.fromTo($(el, '.s03-fix'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, '>+0.1')
     tl.fromTo($(el, '.s03-line'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, '>')
     tl.addLabel('step2')
+    return tl
+  })
+
+  Deck.register('s33-model-name', function (el, gsap) {
+    var rows = $$(el, '.s33-row')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0)
+    tl.fromTo($$(el, '.s33-seg, .s33-sep'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.08 }, 0.25)
+    tl.fromTo(rows, { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo(rows.slice(0, 2), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, 'step0')
+    tl.addLabel('step1')
+    tl.fromTo(rows.slice(2), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, 'step1')
+    tl.addLabel('step2')
+    return tl
+  })
+
+  Deck.register('s34-model-file', function (el, gsap) {
+    var lvls = $$(el, '.s34-lvl')
+    var rule = $(el, '.s34-rule')
+    var pick = $(el, '.s34-pick')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0)
+    tl.fromTo($$(el, '.s34-seg, .s34-sep'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.08 }, 0.25)
+    tl.fromTo(lvls.concat(rule, pick), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo(lvls, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 'step0')
+    tl.fromTo($$(el, '.s34-bar'), { scaleX: 0 }, { scaleX: 1, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 'step0+=0.1')
+    tl.addLabel('step1')
+    tl.fromTo(rule, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step1')
+    tl.addLabel('step2')
+    tl.fromTo(pick, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step2')
+    tl.addLabel('step3')
     return tl
   })
 
