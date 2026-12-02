@@ -237,7 +237,7 @@ describe('rag deck shell', () => {
     expect(extractScriptBlock(html, 'gsap')).toContain('3.13.0')
     expect(html).toContain('prefers-reduced-motion')
     expect(html).toMatch(/<html lang="vi"/)
-    expect(html).toMatch(/<title>RAG từ nền tảng đến demo<\/title>/)
+    expect(html).toMatch(/<title>Mở rộng kiến thức của LLM<\/title>/)
   })
 })
 
@@ -251,11 +251,12 @@ describe('rag deck makes a general point', () => {
     expect(idx.every((v, k) => v >= 0 && (k === 0 || v >= (idx[k - 1] as number)))).toBe(true)
   })
 
-  it('frames the talk as RAG with the model chosen for the task', () => {
+  it('frames the talk as extending what an LLM knows, RAG being one of the ways', () => {
     expect(html).not.toContain('Không cần model mạnh')
-    expect(text('s01-title')).toContain('Cho LLM đọc trước khi trả lời')
+    expect(text('s01-title')).toContain('Mở rộng kiến thức của LLM')
+    expect(text('s01-title')).toContain('Local model · Fine-tuning · RAG · Eval')
     expect(text('s01-title')).not.toContain('Từ tài liệu đến câu trả lời')
-    expect(text('s01-title')).toContain('RAG từ nền tảng đến demo')
+    expect(html).not.toMatch(/RAG từ nền tảng đến demo|Cho LLM đọc trước khi trả lời|Cho LLM trả lời theo tài liệu của mình/)
     expect(html).not.toContain('s01-meta')
     expect(text('s01-title')).not.toMatch(/Tháng 11|ai-server/)
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')

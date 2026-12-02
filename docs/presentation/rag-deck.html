@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>RAG từ nền tảng đến demo</title>
+<title>Mở rộng kiến thức của LLM</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 // Added from script so the request never blocks rendering: on a network that drops packets
@@ -221,7 +221,6 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.s01-h .sub { display: block; margin-top: 12px; font-size: 42px; letter-spacing: -0.01em; color: var(--bean); }
 #s01-title .lead { font-size: 25px; }
 #s01-title .s01-art { position: absolute; right: 70px; top: 52px; width: 500px; height: 620px; }
 .s01-edge { stroke: var(--line); stroke-width: 2; }
@@ -509,16 +508,15 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 
 <section class="slide" id="s01-title" data-part="mo-dau" data-steps="0">
   <div class="s01-text">
-    <p class="eyebrow">RAG · Retrieval-Augmented Generation</p>
-    <h1 class="s01-h">Cho LLM đọc trước khi trả lời<span class="sub">RAG từ nền tảng đến demo</span></h1>
+    <p class="eyebrow">Local model · Fine-tuning · RAG · Eval</p>
+    <h1 class="s01-h"><span class="nobr">Mở rộng</span> <span class="nobr">kiến thức</span> của LLM</h1>
   </div>
   <svg class="s01-art" viewBox="0 0 500 620" aria-hidden="true">
     <g class="s01-net"></g>
   </svg>
   <aside class="notes" data-min="0.5">
-    <p><b>Mở:</b> "LLM trả lời trôi chảy, nhưng không biết tài liệu của mình. Hôm nay nói về cách cho nó đọc đúng tài liệu ngay lúc hỏi, gọi là RAG, thay vì train lại."</p>
-    <p><b>Ý chính:</b> RAG là viết tắt của <b>Retrieval-Augmented Generation</b>. Retrieval: tìm những đoạn tài liệu liên quan tới câu hỏi. Augmented: ghép các đoạn đó vào prompt. Generation: LLM sinh câu trả lời dựa trên prompt đã có tài liệu. Thứ tự hôm nay: vì sao LLM cần đọc tài liệu, RAG khác fine-tuning thế nào, RAG làm từng bước thế nào, rồi số đo, và cuối cùng là demo.</p>
-    <p><b>Có thể bị hỏi:</b> "RAG có từ bao giờ?" Tên gọi xuất hiện trong bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research; từ đó nó thành cách phổ biến nhất để cho LLM dùng tài liệu riêng.</p>
+    <p><b>Mở:</b> "LLM nói gì cũng trôi chảy, nhưng hỏi chuyện nó chưa từng đọc thì nó đoán. Hôm nay nói về cách mở rộng kiến thức của nó, và cách đo xem nó trả lời có đúng không."</p>
+    <p><b>Ý chính:</b> Dòng chữ nhỏ trên tiêu đề là bốn chủ đề của buổi nói: local model, fine-tuning, RAG và eval. Chưa giải thích chữ nào ở đây, slide sau mới đi qua thứ tự.</p>
     <p><b>Chuyển:</b> "Trước hết, buổi hôm nay gồm những phần này."</p>
   </aside>
 </section>
@@ -650,9 +648,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <p class="s32-line">Cùng một tài liệu: fine-tune nạp vào trọng số, RAG đưa vào prompt lúc hỏi.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Slide trước hỏi: nạp tài liệu vào model cách nào? Có hai cách: fine-tune và RAG. Cùng một tài liệu, xem mỗi cách đi đường nào."</p>
-    <p><b>Ý chính:</b> Bên trái là tài liệu. Bấm lần một, làn trên, <b>fine-tuning</b>: lấy một model đã train sẵn (pre-trained) rồi train tiếp trên dữ liệu của mình. Tài liệu không đưa thẳng vào được mà phải soạn lại thành rất nhiều cặp hỏi–đáp, vì muốn model nhớ một sự kiện thì sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Huấn luyện: model đoán câu đáp, tính sai số (loss) so với đáp án mẫu, dùng gradient descent chỉnh trọng số cho gần hơn, lặp nhiều vòng (epoch) trên GPU. Ra một model mới cùng kích thước, chỉ khác trọng số. Có hai kiểu: full fine-tune chỉnh toàn bộ trọng số, cần GPU nhiều bộ nhớ; LoRA giữ nguyên model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp, nhẹ hơn nhiều. Kiểu nào thì kiến thức cũng nằm trong trọng số: tài liệu đổi một con số là phải soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Bấm lần hai, làn dưới, <b>RAG</b>: tài liệu cắt thành đoạn, cất vào kho một lần. Mỗi câu hỏi, hệ thống tìm vài đoạn sát nhất và ghép vào prompt; model gốc đọc rồi trả lời, trọng số không đổi. Đổi tài liệu chỉ cần nạp lại kho.</p>
+    <p><b>Ý chính:</b> Bên trái là tài liệu. Bấm lần một, làn trên, <b>fine-tuning</b>: lấy một model đã train sẵn (pre-trained) rồi train tiếp trên dữ liệu của mình. Tài liệu không đưa thẳng vào được mà phải soạn lại thành rất nhiều cặp hỏi–đáp, vì muốn model nhớ một sự kiện thì sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Huấn luyện: model đoán câu đáp, tính sai số (loss) so với đáp án mẫu, dùng gradient descent chỉnh trọng số cho gần hơn, lặp nhiều vòng (epoch) trên GPU. Ra một model mới cùng kích thước, chỉ khác trọng số. Có hai kiểu: full fine-tune chỉnh toàn bộ trọng số, cần GPU nhiều bộ nhớ; LoRA giữ nguyên model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp, nhẹ hơn nhiều. Kiểu nào thì kiến thức cũng nằm trong trọng số: tài liệu đổi một con số là phải soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Bấm lần hai, làn dưới, <b>RAG</b>, viết tắt của <b>Retrieval-Augmented Generation</b>: tài liệu cắt thành đoạn, cất vào kho một lần. Mỗi câu hỏi, hệ thống tìm vài đoạn sát nhất (retrieval) và ghép vào prompt (augmented); model gốc đọc rồi sinh câu trả lời (generation), trọng số không đổi. Đổi tài liệu chỉ cần nạp lại kho.</p>
     <p><b>Tham khảo:</b> LoRA (Hu và cộng sự, 2021) giữ trọng số gốc đứng yên và chỉ train các ma trận nhỏ gắn thêm; với GPT-3 175B, số trọng số phải train giảm khoảng 10.000 lần. QLoRA (Dettmers và cộng sự, 2023) kết hợp LoRA với quantization, fine-tune được model 65B trên một GPU 48 GB. Ovadia và cộng sự, 2023 ("Fine-Tuning or Retrieval?") đo thấy RAG đưa kiến thức mới vào model tốt hơn fine-tune trên văn bản tài liệu, và model chỉ học được sự kiện mới khi thấy nó dưới nhiều cách diễn đạt. Gekhman và cộng sự, 2024 thấy fine-tune trên kiến thức model chưa biết làm model dễ bịa hơn.</p>
-    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA và QLoRA. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức.</p>
+    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA và QLoRA. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. "RAG có từ bao giờ?" Tên gọi có từ bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research.</p>
     <p><b>Chuyển:</b> "Đã thấy hai cách chạy ra sao; giờ đặt chúng cạnh nhau để chọn."</p>
   </aside>
 </section>
@@ -1322,19 +1320,19 @@ Context không có thì nói không biết.</pre></div>
 </script>
 
 <script id="demo-recordings" type="application/json">{
-  "recordedAt": "2026-11-20",
+  "recordedAt": "2026-12-02",
   "model": "qwen2.5-3b-instruct",
   "left": {
-    "bs-kb-temp": "Ủ giá đỗ thường được thực hiện ở nhiệt độ phòng (khoảng 20-25°C). Nhiệt độ này giúp tạo ra một môi trường thuận lợi cho quá trình lên men mà không làm hỏng chất lượng của nguyên liệu.",
-    "bs-kb-soak": "Đỗ xanh thường được ngâm trong khoảng 8-12 giờ để nở mềm. Nước dùng để ngâm đỗ nên được giữ ở nhiệt độ phòng (khoảng 20-25 độ C).",
-    "bs-kb-banned": "Nước kẹo làm giá là một loại nước giải nhiệt được sử dụng trong công nghiệp sản xuất kẹo. Nó không phải là một thuật ngữ phổ biến và thường không liên quan đến \"giá\" như nhiệt độ. Sử dụng nó trong quá trình sản xuất có thể gây nguy hiểm nếu không tuân thủ các quy định an toàn nghiêm ngặt.",
+    "bs-kb-temp": "Ủ giá đỗ thường được làm ở nhiệt độ phòng (khoảng 25-30°C). Tuy nhiên, có thể điều chỉnh tùy theo sở thích và mục đích sử dụng.",
+    "bs-kb-soak": "Đỗ xanh thường được ngâm trong khoảng 8-12 giờ để nở mềm. Nước dùng để ngâm đỗ nên được lọc sạch và có thể thêm một chút muối hoặc giấm để tăng hương vị và làm sạch.",
+    "bs-kb-banned": "Nước kẹo làm giá là một loại nước giải khát được tạo ra từ các thành phần như đường, sorbitol (hay gọi là nước kẹo), và thường thêm hương vị. Nó không phải là nước làm lạnh thực sự mà chỉ giúp giảm nhiệt độ cơ thể tạm thời. Không có nguy hiểm nếu sử dụng đúng cách nhưng cần thận trọng với lượng lớn vì có thể gây đầy hơi hoặc khó tiêu.",
     "bs-kb-light": "Giá đỗ không cần phải chiếu đèn hoặc phơi nắng. Chúng chỉ cần được trồng trong điều kiện đủ ánh sáng tự nhiên và nước ẩm thích hợp."
   },
   "right": {
-    "bs-kb-temp": "Để tối ưu phát triển cây giá đỗ, nhiệt độ ngâm và trồng nên nằm trong khoảng 27-30°C. Bạn hãy duy trì nhiệt độ này để đảm bảo cây giá đỗ khỏe mạnh và nảy mầm tốt.",
-    "bs-kb-soak": "Nên ngâm đỗ xanh trong nước với nhiệt độ 35°C trong khoảng 4 giờ. Nhiệt độ nước tưới cho quy trình tự động cần là 28-30°C, chu kỳ tưới ngắn khoảng 30 phút mỗi lần, mỗi lần tưới trong 1 phút. Bạn có thể tham khảo thêm kỹ thuật trồng từ nguồn [https://tapchi.vaas.vn/sites/tapchi.vaas.vn/files/tapchi/2021-05/TC%20so%207-2019-08.pdf] để điều chỉnh phù hợp với hệ thống của mình.\n\nNguồn tham khảo: Tạp chí VAAS; ĐH Cần Thơ.",
+    "bs-kb-temp": "Để tối ưu phát triển cây giá đỗ, nhiệt độ ngâm và ủ hạt nên nằm trong khoảng từ 27°C đến 30°C. Đây là điều kiện lý tưởng cho quá trình nảy mầm và sinh trưởng của giá đỗ.",
+    "bs-kb-soak": "Nên ngâm đỗ xanh trong nước với nhiệt độ 35°C trong khoảng 4 giờ. Nhiệt độ nước tưới cho quy trình tự động nên giữ ở mức 28-30°C để tạo điều kiện tốt nhất cho cây giá phát triển.\n\nNguồn tham khảo: tapchi.vaas.vn.",
     "bs-kb-banned": "Nước kẹo làm giá đỗ thường chứa 6-Benzylaminopurine (6-BAP), một chất kích thích sinh trưởng. Sử dụng lâu dài có thể gây rối loạn phát triển tế bào, ảnh hưởng đến hệ thần kinh và thậm chí gây dị tật thai nhi. Bạn nên tránh sử dụng nước kẹo trong quá trình sản xuất giá đỗ để đảm bảo an toàn thực phẩm.\n\nNguồn tham khảo: s3-cdn.ninhbinh.gov.vn; Tạp chí VAAS; ĐH Cần Thơ.",
-    "bs-kb-light": "Giá đỗ nên được ươm trong tối để tránh ánh sáng làm mầm đổi màu. Bạn chỉ cần tưới gián đoạn theo chu kỳ, không cần chiếu đèn hoặc phơi nắng. Nếu có bất kỳ triệu chứng khác như thân gầy dài, nhiều rễ sợi, kém giòn khớp với nhiệt độ quá nóng, bạn hãy kiểm tra cảm biến để xác định nguyên nhân và xử lý phù hợp.\n\nNguồn tham khảo: ĐH Cần Thơ; Tạp chí VAAS; UBND Ninh Bình."
+    "bs-kb-light": "Giá đỗ nên được ươm trong tối để tránh ánh sáng làm mầm đổi màu. Bạn chỉ cần tưới gián đoạn theo chu kỳ và giữ buồng ươm thoáng khí, không cần chiếu đèn hoặc phơi nắng.\n\nNguồn tham khảo: ĐH Cần Thơ; Tạp chí VAAS; UBND Ninh Bình."
   },
   "rightSource": "live"
 }</script>

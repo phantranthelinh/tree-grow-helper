@@ -12,7 +12,13 @@ describe('notes say what the merged deck and the code do', () => {
   it('s01 gives the agenda without the dropped system part', () => {
     expect(notes('s01-title')).not.toContain('bài có ba phần')
     expect(notes('s01-title')).not.toContain('hệ thống quanh model')
-    expect(notes('s01-title')).toContain('RAG làm từng bước thế nào, rồi số đo, và cuối cùng là demo')
+    expect(notes('s01-title')).not.toContain('Thứ tự hôm nay')
+  })
+
+  it('defines RAG where it first appears, not on the cover', () => {
+    expect(notes('s01-title')).not.toMatch(/Retrieval-Augmented|Lewis/)
+    for (const s of ['Retrieval-Augmented Generation', 'Lewis và cộng sự (2020)']) expect(notes('s32-finetune')).toContain(s)
+    expect(notes('s32-finetune')).not.toContain('phổ biến nhất')
   })
 })
 
