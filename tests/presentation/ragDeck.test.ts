@@ -50,7 +50,7 @@ interface DeckLogic {
 const logic = deckLogic<DeckLogic>()
 
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
-  ['s01-title', 'mo-dau', 0, 0.5], ['s02-agenda', 'mo-dau', 0, 0.5], ['s03-local', 'mo-dau', 2, 1],
+  ['s01-title', 'mo-dau', 0, 1], ['s03-local', 'mo-dau', 2, 1],
   ['s33-model-name', 'mo-dau', 2, 1.5], ['s34-model-file', 'mo-dau', 3, 1.5], ['s31-why-rag', 'mo-dau', 2, 1],
   ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
@@ -261,8 +261,7 @@ describe('rag deck makes a general point', () => {
     expect(html).not.toContain('s01-meta')
     expect(text('s01-title')).not.toMatch(/Tháng 11|ai-server/)
     expect(text('s01-title')).not.toContain('RAG với model nhỏ')
-    for (const s of ['Hôm nay đi qua sáu bước', 'Vì sao LLM cần đọc tài liệu', 'Chọn model chạy trên máy', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo']) expect(text('s02-agenda')).toContain(s)
-    expect([...section('s02-agenda').matchAll(/<li>/g)].length).toBe(6)
+    expect(html).not.toMatch(/id="s02-agenda"|Deck\.register\('s02-agenda'|\.s02-flow/)
     expect(rule('.nobr')).toContain('white-space: nowrap')
     expect(text('s03-local')).toContain('Model trên máy giữ dữ liệu, nhưng biết ít')
     expect(text('s03-local')).toContain('model nhỏ cộng RAG có đủ không')
@@ -476,17 +475,15 @@ describe('rag deck credits no video and draws no bean sprout on the title slide'
 
 describe('rag deck says why RAG exists before comparing it with fine-tuning', () => {
   it('opens with the local model and how to pick one, then why it needs documents, right before the two ways to load them', () => {
-    expect(pos('s02-agenda')).toBe(pos('s01-title') + 1)
-    expect(pos('s03-local')).toBe(pos('s02-agenda') + 1)
+    expect(pos('s03-local')).toBe(pos('s01-title') + 1)
     expect(pos('s33-model-name')).toBe(pos('s03-local') + 1)
     expect(pos('s34-model-file')).toBe(pos('s33-model-name') + 1)
     expect(pos('s31-why-rag')).toBe(pos('s34-model-file') + 1)
     expect(pos('s32-finetune')).toBe(pos('s31-why-rag') + 1)
   })
 
-  it('lists the agenda in the order the slides run', () => {
-    const items = [...section('s02-agenda').matchAll(/<li><span class="n">\d<\/span>([^<]+)/g)].map((m) => m[1])
-    expect(items).toEqual(['Chọn model chạy trên máy', 'Vì sao LLM cần đọc tài liệu', 'RAG hay fine-tuning', 'RAG từng bước', 'Đo xem RAG có đúng không', 'Demo'])
+  it('lets the cover say the order out loud, then hand over to the local model', () => {
+    for (const s of ['bài đi đúng thứ tự đó', 'demo', 'Chuyển: "Bắt đầu từ chỗ model chạy']) expect(notes('s01-title')).toContain(s)
   })
 
   it('hands over from picking a model to the knowledge gap, and from the gap to the two ways', () => {
