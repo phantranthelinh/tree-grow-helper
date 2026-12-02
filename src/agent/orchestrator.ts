@@ -198,7 +198,7 @@ export class Orchestrator {
     return this.chatEvents(userId, sessionId, message, 'stream', opts?.signal)
   }
 
-  /** Confirm/cancel a pending action via the explicit endpoint. */
+  /** Confirm/cancel a pending action by id (no HTTP route calls this now; free-text yes/no goes through chatEvents). */
   async confirm(userId: string, sessionId: string, actionId: string, approved: boolean): Promise<ChatResult> {
     const { sessions, mcp } = this.deps
     const pending = sessions.getPending(userId, sessionId)
@@ -218,8 +218,8 @@ export class Orchestrator {
 
   /**
    * Return a clone that runs against a different SessionStore, sharing every
-   * other dep. Lets the OpenAI facade drive the unchanged agent core with a
-   * per-request ephemeral store instead of the persistent one.
+   * other dep. Lets a caller drive the unchanged agent core with a different
+   * (e.g. ephemeral) store instead of the persistent one. No HTTP route uses it now.
    */
   withSessions(sessions: SessionStore): Orchestrator {
     return new Orchestrator({ ...this.deps, sessions })
@@ -329,7 +329,7 @@ export class Orchestrator {
   /**
    * One chat turn as an event stream — the single core behind both public
    * paths. Buffered mode keeps the original non-streaming LLM calls so
-   * POST /chat behavior is unchanged at the provider level; only 'stream'
+   * the buffered path's behavior is unchanged at the provider level; only 'stream'
    * mode uses the streaming LLM methods. The last event on the success path
    * is always `done`; errors propagate to the caller (no error events, and
    * a failed/aborted turn is not remembered).

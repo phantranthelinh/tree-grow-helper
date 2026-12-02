@@ -1,5 +1,5 @@
 /**
- * Provider presets for the setup UI. All three providers expose an
+ * Provider presets for the setup UI. All four providers expose an
  * OpenAI-compatible API (chat + embeddings + /models + response_format json_schema),
  * so a single OpenAI-SDK engine serves all of them — the provider only carries
  * the default base URL, whether an API key is required, and display metadata.

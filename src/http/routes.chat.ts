@@ -15,7 +15,7 @@ const errorSchema = {
   type: 'object',
   additionalProperties: true,
   properties: {
-    error: { type: 'string', description: "'invalid_request' (400) hoặc 'internal_error' (500)." },
+    error: { type: 'string', description: "'invalid_request' (400) hoặc 'not_configured' (503)." },
     message: { type: 'string' },
     details: { type: 'object', additionalProperties: true },
   },
