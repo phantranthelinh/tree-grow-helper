@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { css, html, notes, rule } from './deckHarness'
 
 describe('notes say what the merged deck and the code do', () => {
-  it('the knowledge-gap slide hands over to the two ways to load documents', () => {
+  it('the knowledge-gap slide hands over to the two ways to add knowledge', () => {
     expect(notes('s03-local')).not.toMatch(/tên và file model/)
-    expect(notes('s31-why-rag')).toContain('Chuyển: "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."')
+    expect(notes('s31-why-rag')).toContain('Chuyển: "Vậy làm sao đưa kiến thức mới cho model? Có hai cách."')
   })
 
   it('s01 gives the agenda without the dropped system part', () => {

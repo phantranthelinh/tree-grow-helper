@@ -52,7 +52,7 @@ const logic = deckLogic<DeckLogic>()
 const SLIDE_TABLE: Array<[string, string, number, number]> = [
   ['s01-title', 'mo-dau', 0, 1], ['s03-local', 'mo-dau', 2, 1],
   ['s33-model-name', 'mo-dau', 2, 1.5], ['s34-model-file', 'mo-dau', 3, 1.5], ['s31-why-rag', 'mo-dau', 2, 1],
-  ['s32-finetune', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
+  ['s32-finetune', 'rag', 2, 1], ['s35-finetune-overview', 'rag', 2, 1.5], ['s05-train-or-read', 'rag', 3, 2], ['s22-pipeline', 'rag', 3, 2.5],
   ['s08-chunk', 'nap-cat', 4, 2], ['s09-embed', 'nap-cat', 4, 1.5],
   ['s10-hybrid', 'tim-ghep', 4, 2], ['s12-profile', 'tim-ghep', 4, 1.5],
   ['s18-eval', 'do-demo', 3, 1.5], ['s20-still-wrong', 'do-demo', 3, 1.5], ['s21-recap', 'ket', 2, 1], ['s19-demo', 'ket', 0, 10],
@@ -229,11 +229,11 @@ describe('rag deck shell', () => {
     expect(html).toContain('fonts.googleapis.com/css2')
   })
 
-  it('notes are complete and the talk runs about 33 minutes', () => {
+  it('notes are complete and the talk runs about 34 minutes', () => {
     const total = slides.reduce((n, s) => n + s.min, 0)
     expect(total).toBeGreaterThanOrEqual(20)
-    expect(total).toBeLessThanOrEqual(33)
-    expect(total).toBe(33)
+    expect(total).toBeLessThanOrEqual(34)
+    expect(total).toBe(34)
     for (const s of slides) expect(s.notes).not.toMatch(/TODO|tạm/i)
     expect(notes('s19-demo')).not.toMatch(/DEFAULT_PLANT=bean-sprout/)
     expect(notes('s19-demo')).toContain('npm start')
@@ -494,13 +494,13 @@ describe('rag deck says why RAG exists before comparing it with fine-tuning', ()
 
   it('hands over from picking a model to the knowledge gap, and from the gap to the two ways', () => {
     expect(notes('s34-model-file')).toContain('Chuyển: "Chọn được model rồi.')
-    expect(notes('s31-why-rag')).toContain('Chuyển: "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."')
+    expect(notes('s31-why-rag')).toContain('Chuyển: "Vậy làm sao đưa kiến thức mới cho model? Có hai cách."')
     expect(notes('s03-local')).not.toContain('Model nào cũng thiếu kiến thức')
   })
 
   it('names the three gaps, the paste-a-file workaround and its limits', () => {
     for (const s of ['Model chỉ biết những gì có lúc train', 'Kiến thức dừng ở ngày train', 'Tài liệu riêng không có ở đâu', 'Không biết vẫn đoán', 'ảo giác',
-      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Prompt có giới hạn', 'cần đưa tài liệu vào model một cách tự động'])
+      'Chữa cháy: đính kèm tài liệu', 'Lần nào hỏi cũng phải đính kèm lại', 'Prompt có giới hạn', 'cần một cách tự động đưa kiến thức mới cho model'])
       expect(text('s31-why-rag')).toContain(s)
     expect(section('s31-why-rag').split('<aside')[0]?.split('s31-patch')[1]?.match(/<li\b/g)?.length).toBe(3)
     for (const s of ['Knowledge cutoff', 'hallucination', 'Context window', 'lost in the middle']) expect(notes('s31-why-rag')).toContain(s)
@@ -548,20 +548,22 @@ describe('rag deck shows how to pick a local model from its name', () => {
   })
 })
 
-describe('rag deck shows both ways to load documents before comparing them', () => {
-  it('comes right before the comparison slide', () => {
-    expect(pos('s05-train-or-read')).toBe(pos('s32-finetune') + 1)
+describe('rag deck shows both ways to give the model new knowledge before comparing them', () => {
+  it('goes from the two ways to a closer look at fine-tuning, then to the comparison slide', () => {
+    expect(pos('s35-finetune-overview')).toBe(pos('s32-finetune') + 1)
+    expect(pos('s05-train-or-read')).toBe(pos('s35-finetune-overview') + 1)
   })
 
-  it('sends one document down the two ways to load it: a fine-tuning lane and a RAG lane', () => {
-    for (const s of ['Hai cách nạp tài liệu vào model', 'Tài liệu của mình', 'Fine-tuning', 'nạp vào trọng số', 'Soạn thành cặp hỏi–đáp',
+  it('sends one document down both ways: fine-tuning changes the model, RAG keeps it and hands it the text', () => {
+    for (const s of ['Hai cách đưa kiến thức mới cho model', 'Tài liệu của mình', 'Fine-tuning', 'sửa model, ra model mới', 'Soạn thành cặp hỏi–đáp',
       'Ngâm đỗ xanh bao lâu?', 'Ngâm 4 giờ ở 35°C.', 'Train trên GPU', 'chỉnh trọng số', 'Ra model mới', 'Đổi tài liệu là train lại',
-      'RAG', 'đưa vào prompt', 'Cắt đoạn, cất vào kho', 'Tìm đoạn liên quan', 'Model gốc đọc rồi trả lời', 'LLM giữ nguyên trọng số'])
+      'RAG', 'giữ model, đưa tài liệu vào prompt', 'Cắt đoạn, cất vào kho', 'Tìm đoạn liên quan', 'Model gốc đọc rồi trả lời', 'LLM giữ nguyên trọng số',
+      'Cùng mục tiêu, khác cách'])
       expect(text('s32-finetune')).toContain(s)
     const slide = section('s32-finetune').split('<aside')[0] ?? ''
     expect(slide.match(/class="s32-lane (ft|rag)"/g)).toEqual(['class="s32-lane ft"', 'class="s32-lane rag"'])
     for (const lane of slide.split('class="s32-lane').slice(1)) expect(lane.match(/class="s32-step\b/g)?.length).toBe(3)
-    for (const s of ['full fine-tune', 'LoRA', 'gradient descent', 'pre-trained']) expect(notes('s32-finetune')).toContain(s)
+    for (const s of ['gradient descent', 'pre-trained', 'một model khác']) expect(notes('s32-finetune')).toContain(s)
   })
 
   it('puts only numbers the repo backs on the slide', () => {
@@ -569,14 +571,38 @@ describe('rag deck shows both ways to load documents before comparing them', () 
   })
 
   it('names where the general claims about fine-tuning come from', () => {
-    for (const s of ['Hu và cộng sự, 2021', 'Ovadia và cộng sự, 2023', 'Gekhman và cộng sự, 2024', 'Dettmers và cộng sự, 2023'])
-      expect(notes('s32-finetune')).toContain(s)
+    for (const s of ['Ovadia và cộng sự, 2023', 'Gekhman và cộng sự, 2024']) expect(notes('s32-finetune')).toContain(s)
+    for (const s of ['Hu và cộng sự, 2021', 'Dettmers và cộng sự, 2023', 'Zhou và cộng sự, 2023', 'Ouyang và cộng sự, 2022'])
+      expect(notes('s35-finetune-overview')).toContain(s)
+  })
+
+  it('frames fine-tuning and RAG as two ways to add knowledge, not two ways to load files into one model', () => {
+    expect(html).not.toContain('Hai cách nạp tài liệu vào model')
+    expect(notes('s01-title')).toContain('hai cách đưa kiến thức mới cho model')
+    expect(text('s05-train-or-read')).not.toContain('nên nạp')
+  })
+})
+
+describe('rag deck gives fine-tuning an overview of its own', () => {
+  it('shows each training step yielding another model, then the three ways, then what it takes', () => {
+    for (const s of ['Fine-tuning: train tiếp, ra một model khác', 'Pre-train', 'Base', 'Qwen2.5-3B', 'Instruct', 'Qwen2.5-3B-Instruct', 'Model của mình',
+      'Full fine-tune', 'LoRA', 'QLoRA', 'Dữ liệu', 'Công cụ', 'LM Studio'])
+      expect(text('s35-finetune-overview')).toContain(s)
+    const slide = section('s35-finetune-overview').split('<aside')[0] ?? ''
+    expect(slide.match(/class="s35-model\b/g)?.length).toBe(3)
+    expect(slide.match(/class="s35-way\b/g)?.length).toBe(3)
+    for (const s of ['Full fine-tune', 'LoRA', 'QLoRA', 'adapter', 'RLHF', 'Distill', 'GGUF', 'catastrophic forgetting'])
+      expect(notes('s35-finetune-overview')).toContain(s)
+  })
+
+  it('leaves the comparison and the knowledge verdict to the next slide', () => {
+    expect(text('s35-finetune-overview')).not.toMatch(/RAG|Cách nói, định dạng, giọng điệu/)
   })
 })
 
 describe('rag deck explains the system around the model', () => {
   it('every new builder ends on its last step label', () => {
-    for (const [id, n] of [['s31-why-rag', 2], ['s32-finetune', 2], ['s22-pipeline', 3]] as const)
+    for (const [id, n] of [['s31-why-rag', 2], ['s32-finetune', 2], ['s35-finetune-overview', 2], ['s22-pipeline', 3]] as const)
       for (let k = 0; k <= n; k++) expect(builder(id)).toContain(`'step${k}'`)
   })
 })

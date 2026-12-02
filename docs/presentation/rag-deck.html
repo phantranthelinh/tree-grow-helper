@@ -327,6 +327,27 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 .s32-record b { color: var(--head); font-weight: 600; }
 #s32-finetune .s32-line { position: absolute; left: 72px; right: 72px; bottom: 40px; margin: 0; padding: 10px 18px; border-left: 4px solid var(--bean); font-size: 23px; font-weight: 600; }
 
+/* fine-tuning up close: each training step yields another model, then the three ways and what it takes */
+#s35-finetune-overview .s35-chain { position: absolute; left: 72px; right: 72px; top: 190px; display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; align-items: stretch; }
+.s35-model { display: grid; gap: 6px; align-content: start; padding: 14px 18px 16px; border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; background: var(--panel); }
+.s35-model.base { --c: var(--ink-soft); }
+.s35-model.inst { --c: var(--warn); }
+.s35-model.mine { --c: var(--bean); }
+.s35-how { font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); }
+.s35-model h3 { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
+.s35-model code { font-family: var(--font-mono); font-size: 17px; font-weight: 600; }
+.s35-model p { margin: 0; font-size: 17px; line-height: 1.35; color: var(--ink-soft); }
+.s35-arrow { align-self: center; text-align: center; font-size: 28px; line-height: 28px; font-weight: 700; color: var(--ink-soft); }
+#s35-finetune-overview .s35-ways { position: absolute; left: 72px; right: 72px; top: 398px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; row-gap: 10px; }
+.s35-k { grid-column: 1 / -1; margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 700; }
+.s35-way { padding-left: 16px; border-left: 4px solid var(--line); }
+.s35-way h3 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 21px; font-weight: 600; }
+.s35-way p { margin: 0; font-size: 18px; line-height: 1.4; color: var(--ink-soft); }
+#s35-finetune-overview .s35-need { position: absolute; left: 72px; right: 72px; bottom: 40px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; padding: 10px 18px; border-left: 4px solid var(--bean); }
+.s35-need div { display: grid; gap: 2px; align-content: start; }
+.s35-need b { font-size: 19px; }
+.s35-need span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); }
+
 /* 5 · train or read */
 #s05-train-or-read .s05-fork { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; }
 .s05-path { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
@@ -552,7 +573,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </svg>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "LLM nói gì cũng trôi chảy, nhưng hỏi chuyện nó chưa từng đọc thì nó đoán. Hôm nay nói về cách mở rộng kiến thức của nó, và cách đo xem nó trả lời có đúng không."</p>
-    <p><b>Ý chính:</b> Dòng chữ nhỏ trên tiêu đề là bốn chủ đề của buổi nói, và bài đi đúng thứ tự đó. Local model: chạy model ngay trên máy, và đọc tên model để chọn. Fine-tuning và RAG: hai cách nạp thêm tài liệu cho model, rồi đi từng bước của RAG. Eval: đo xem câu trả lời có đúng không. Cuối buổi là demo hỏi thật. Chưa giải thích chữ nào ở đây; thanh tiến độ phía dưới màn hình cho biết đang ở phần nào.</p>
+    <p><b>Ý chính:</b> Dòng chữ nhỏ trên tiêu đề là bốn chủ đề của buổi nói, và bài đi đúng thứ tự đó. Local model: chạy model ngay trên máy, và đọc tên model để chọn. Fine-tuning và RAG: hai cách đưa kiến thức mới cho model, rồi đi từng bước của RAG. Eval: đo xem câu trả lời có đúng không. Cuối buổi là demo hỏi thật. Chưa giải thích chữ nào ở đây; thanh tiến độ phía dưới màn hình cho biết đang ở phần nào.</p>
     <p><b>Chuyển:</b> "Bắt đầu từ chỗ model chạy: trên cloud, hay ngay trên máy mình?"</p>
   </aside>
 </section>
@@ -596,7 +617,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <div class="s03-cell cloud bad">Dừng</div>
     <div class="s03-cell local">Vẫn chạy</div>
   </div>
-  <p class="s03-line">Model nhỏ chỉ thua ở kiến thức, mà kiến thức thì nạp vào được bằng tài liệu. Nạp cách nào, và model nhỏ cộng RAG có đủ không?</p>
+  <p class="s03-line">Model nhỏ chỉ thua ở kiến thức, mà kiến thức thì thêm được từ tài liệu. Thêm cách nào, và model nhỏ cộng RAG có đủ không?</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Muốn dùng LLM thì có hai đường: gọi model lớn trên cloud, hoặc chạy model ngay trên máy mình. Chọn đường nào là chọn theo việc."</p>
     <p><b>Ý chính:</b> Đọc bảng theo từng hàng. Bấm lần một: cột cloud. LLM lớn trên cloud có rất nhiều tham số nên biết rộng, nhưng câu hỏi và tài liệu phải gửi lên máy chủ của nhà cung cấp, trả tiền theo lượt gọi hoặc theo token, và mất mạng là dừng. Bấm lần hai: <b>local model</b>, tức model chạy ngay trên máy mình. Ba hàng dưới nó thắng; chỉ thua đúng một hàng: kiến thức, vì model nhỏ hơn nhiều, thường vài tỷ tham số. Mà kiến thức thì đưa vào được bằng tài liệu, không cần đổi model. Câu hỏi của cả bài: với một việc hẹp, local model cộng RAG đã đủ chưa?</p>
@@ -726,18 +747,18 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       <li>Prompt có giới hạn: nhiều file thì không vừa</li>
     </ul>
   </div>
-  <p class="s31-line">Đính kèm tay thì không bền: cần đưa tài liệu vào model một cách tự động.</p>
+  <p class="s31-line">Đính kèm tay thì không bền: cần một cách tự động đưa kiến thức mới cho model.</p>
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Model nào cũng chỉ biết những gì nó đã thấy lúc train."</p>
-    <p><b>Ý chính:</b> Ba chỗ hụt của mọi LLM. (1) <b>Knowledge cutoff</b>: model học từ dữ liệu tới một ngày nhất định; chuyện sau ngày đó nó không biết. Chatbot trên cloud bù bằng cách tự tìm trên web; model chạy trên máy thì không có bước đó. (2) <b>Dữ liệu riêng</b>: tài liệu nội bộ, quy trình, số đo của mình không có trong dữ liệu train, cũng không có trên mạng. (3) <b>Ảo giác</b> (hallucination): LLM sinh chữ bằng cách đoán token tiếp theo có xác suất cao; nó không có cơ chế tự biết mình không biết, nên khi thiếu kiến thức vẫn viết ra câu trôi chảy nhưng sai. Bấm lần một: cách chữa cháy quen thuộc là dán tài liệu vào khung chat. Nhưng lần nào cũng phải dán lại, người hỏi chưa chắc có file, và prompt có giới hạn độ dài. Bấm lần hai: cần một cách đưa đúng tài liệu vào, tự động.</p>
+    <p><b>Ý chính:</b> Ba chỗ hụt của mọi LLM. (1) <b>Knowledge cutoff</b>: model học từ dữ liệu tới một ngày nhất định; chuyện sau ngày đó nó không biết. Chatbot trên cloud bù bằng cách tự tìm trên web; model chạy trên máy thì không có bước đó. (2) <b>Dữ liệu riêng</b>: tài liệu nội bộ, quy trình, số đo của mình không có trong dữ liệu train, cũng không có trên mạng. (3) <b>Ảo giác</b> (hallucination): LLM sinh chữ bằng cách đoán token tiếp theo có xác suất cao; nó không có cơ chế tự biết mình không biết, nên khi thiếu kiến thức vẫn viết ra câu trôi chảy nhưng sai. Bấm lần một: cách chữa cháy quen thuộc là dán tài liệu vào khung chat. Nhưng lần nào cũng phải dán lại, người hỏi chưa chắc có file, và prompt có giới hạn độ dài. Bấm lần hai: cần một cách tự động đưa kiến thức mới cho model.</p>
     <p><b>Có thể bị hỏi:</b> "Context window là gì?" Số token tối đa model đọc được trong một lượt, tính cả prompt lẫn câu trả lời. Nhồi càng nhiều thì càng chậm, càng tốn, và model dễ bỏ sót thông tin nằm giữa một đoạn dài (hiện tượng "lost in the middle", Liu và cộng sự, 2023). "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ.</p>
-    <p><b>Chuyển:</b> "Vậy nạp tài liệu vào model bằng cách nào? Có hai cách."</p>
+    <p><b>Chuyển:</b> "Vậy làm sao đưa kiến thức mới cho model? Có hai cách."</p>
   </aside>
 </section>
 
 <section class="slide" id="s32-finetune" data-part="rag" data-steps="2">
   <p class="eyebrow">Fine-tuning · RAG</p>
-  <h2 class="slide-title">Hai cách nạp tài liệu vào model</h2>
+  <h2 class="slide-title">Hai cách đưa kiến thức mới cho model</h2>
   <div class="s32-body">
     <div class="s32-src">
       <h3>Tài liệu của mình</h3>
@@ -746,7 +767,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     </div>
     <div class="s32-fork ft" aria-hidden="true">→</div>
     <div class="s32-lane ft">
-      <p class="s32-name">Fine-tuning <span>nạp vào trọng số, làm trước khi hỏi</span></p>
+      <p class="s32-name">Fine-tuning <span>sửa model, ra model mới</span></p>
       <div class="s32-steps">
         <div class="s32-step"><h4>Soạn thành cặp hỏi–đáp</h4><pre class="s32-record"><b>hỏi</b> Ngâm đỗ xanh bao lâu?
 <b>đáp</b> Ngâm 4 giờ ở 35°C.</pre></div>
@@ -758,7 +779,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     </div>
     <div class="s32-fork rag" aria-hidden="true">→</div>
     <div class="s32-lane rag">
-      <p class="s32-name">RAG <span>đưa vào prompt, mỗi lượt hỏi</span></p>
+      <p class="s32-name">RAG <span>giữ model, đưa tài liệu vào prompt mỗi lượt hỏi</span></p>
       <div class="s32-steps">
         <div class="s32-step"><h4>Cắt đoạn, cất vào kho</h4><p>Làm một lần. Đổi tài liệu là nạp lại kho.</p></div>
         <div class="s32-op" aria-hidden="true">→</div>
@@ -768,20 +789,65 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
       </div>
     </div>
   </div>
-  <p class="s32-line">Cùng một tài liệu: fine-tune nạp vào trọng số, RAG đưa vào prompt lúc hỏi.</p>
+  <p class="s32-line">Cùng mục tiêu, khác cách: fine-tune đổi chính model, RAG cho model đọc tài liệu lúc hỏi.</p>
+  <aside class="notes" data-min="1">
+    <p><b>Mở:</b> "Slide trước hỏi: làm sao đưa kiến thức mới cho model? Có hai cách, fine-tune và RAG, cùng một mục tiêu: model trả lời đúng hơn với kiến thức nó chưa có. Cùng một tài liệu, xem mỗi cách đi đường nào."</p>
+    <p><b>Ý chính:</b> Bên trái là tài liệu. Bấm lần một, làn trên, <b>fine-tuning</b>: lấy một model đã train sẵn (pre-trained) rồi train tiếp trên dữ liệu của mình. Tài liệu không đưa thẳng vào được mà phải soạn lại thành rất nhiều cặp hỏi–đáp, vì muốn model nhớ một sự kiện thì sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Huấn luyện: model đoán câu đáp, tính sai số (loss) so với đáp án mẫu, dùng gradient descent chỉnh trọng số cho gần hơn, lặp nhiều vòng (epoch) trên GPU. Kết quả không phải model cũ có thêm tài liệu, mà là một model khác: cùng kích thước, khác trọng số. Kiến thức nằm trong trọng số: tài liệu đổi một con số là phải soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Bấm lần hai, làn dưới, <b>RAG</b>, viết tắt của <b>Retrieval-Augmented Generation</b>: model giữ nguyên, tài liệu cắt thành đoạn, cất vào kho một lần. Mỗi câu hỏi, hệ thống tìm vài đoạn sát nhất (retrieval) và ghép vào prompt (augmented); model gốc đọc rồi sinh câu trả lời (generation), trọng số không đổi. Đổi tài liệu chỉ cần nạp lại kho.</p>
+    <p><b>Tham khảo:</b> Ovadia và cộng sự, 2023 ("Fine-Tuning or Retrieval?") đo thấy RAG đưa kiến thức mới vào câu trả lời tốt hơn fine-tune trên văn bản tài liệu, và model chỉ học được sự kiện mới khi thấy nó dưới nhiều cách diễn đạt. Gekhman và cộng sự, 2024 thấy fine-tune trên kiến thức model chưa biết làm model dễ bịa hơn.</p>
+    <p><b>Có thể bị hỏi:</b> "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. "RAG có từ bao giờ?" Tên gọi có từ bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research.</p>
+    <p><b>Chuyển:</b> "Fine-tune là cái tên hay nghe nhất. Nhìn kỹ nó một chút trước khi đặt hai cách cạnh nhau."</p>
+  </aside>
+</section>
+
+<section class="slide" id="s35-finetune-overview" data-part="rag" data-steps="2">
+  <p class="eyebrow">Fine-tuning · tổng quan</p>
+  <h2 class="slide-title">Fine-tuning: train tiếp, ra một model khác</h2>
+  <div class="s35-chain">
+    <div class="s35-model base">
+      <span class="s35-how">Pre-train</span>
+      <h3>Base</h3>
+      <code>Qwen2.5-3B</code>
+      <p>Đọc hàng nghìn tỷ token, chỉ biết viết tiếp chữ</p>
+    </div>
+    <div class="s35-arrow" aria-hidden="true">→</div>
+    <div class="s35-model inst">
+      <span class="s35-how">Fine-tune</span>
+      <h3>Instruct</h3>
+      <code>Qwen2.5-3B-Instruct</code>
+      <p>Học từ cặp lệnh–đáp: làm theo lệnh, để chat</p>
+    </div>
+    <div class="s35-arrow" aria-hidden="true">→</div>
+    <div class="s35-model mine">
+      <span class="s35-how">Fine-tune</span>
+      <h3>Model của mình</h3>
+      <code>…-Instruct-tên-mình</code>
+      <p>Học từ dữ liệu riêng: giọng điệu, định dạng, việc riêng</p>
+    </div>
+  </div>
+  <div class="s35-ways">
+    <p class="s35-k">Ba cách fine-tune</p>
+    <div class="s35-way"><h3>Full fine-tune</h3><p>Chỉnh mọi trọng số. Cần GPU nhiều bộ nhớ nhất.</p></div>
+    <div class="s35-way"><h3>LoRA</h3><p>Giữ nguyên model gốc, train thêm vài ma trận nhỏ. Ra một file adapter.</p></div>
+    <div class="s35-way"><h3>QLoRA</h3><p>LoRA trên model đã nén 4-bit. Model lớn cũng train được trên một GPU.</p></div>
+  </div>
+  <div class="s35-need">
+    <div><b>Dữ liệu</b><span>Vài trăm đến vài nghìn cặp hỏi–đáp, soạn kỹ: phần tốn công nhất</span></div>
+    <div><b>Công cụ</b><span>Unsloth, LLaMA-Factory, Hugging Face TRL</span></div>
+    <div><b>Chạy</b><span>LM Studio không train; train xong thì xuất GGUF rồi mở như mọi model</span></div>
+  </div>
   <aside class="notes" data-min="1.5">
-    <p><b>Mở:</b> "Slide trước hỏi: nạp tài liệu vào model cách nào? Có hai cách: fine-tune và RAG. Cùng một tài liệu, xem mỗi cách đi đường nào."</p>
-    <p><b>Ý chính:</b> Bên trái là tài liệu. Bấm lần một, làn trên, <b>fine-tuning</b>: lấy một model đã train sẵn (pre-trained) rồi train tiếp trên dữ liệu của mình. Tài liệu không đưa thẳng vào được mà phải soạn lại thành rất nhiều cặp hỏi–đáp, vì muốn model nhớ một sự kiện thì sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Huấn luyện: model đoán câu đáp, tính sai số (loss) so với đáp án mẫu, dùng gradient descent chỉnh trọng số cho gần hơn, lặp nhiều vòng (epoch) trên GPU. Ra một model mới cùng kích thước, chỉ khác trọng số. Có hai kiểu: full fine-tune chỉnh toàn bộ trọng số, cần GPU nhiều bộ nhớ; LoRA giữ nguyên model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp, nhẹ hơn nhiều. Kiểu nào thì kiến thức cũng nằm trong trọng số: tài liệu đổi một con số là phải soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Bấm lần hai, làn dưới, <b>RAG</b>, viết tắt của <b>Retrieval-Augmented Generation</b>: tài liệu cắt thành đoạn, cất vào kho một lần. Mỗi câu hỏi, hệ thống tìm vài đoạn sát nhất (retrieval) và ghép vào prompt (augmented); model gốc đọc rồi sinh câu trả lời (generation), trọng số không đổi. Đổi tài liệu chỉ cần nạp lại kho.</p>
-    <p><b>Tham khảo:</b> LoRA (Hu và cộng sự, 2021) giữ trọng số gốc đứng yên và chỉ train các ma trận nhỏ gắn thêm; với GPT-3 175B, số trọng số phải train giảm khoảng 10.000 lần. QLoRA (Dettmers và cộng sự, 2023) kết hợp LoRA với quantization, fine-tune được model 65B trên một GPU 48 GB. Ovadia và cộng sự, 2023 ("Fine-Tuning or Retrieval?") đo thấy RAG đưa kiến thức mới vào model tốt hơn fine-tune trên văn bản tài liệu, và model chỉ học được sự kiện mới khi thấy nó dưới nhiều cách diễn đạt. Gekhman và cộng sự, 2024 thấy fine-tune trên kiến thức model chưa biết làm model dễ bịa hơn.</p>
-    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA và QLoRA. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. "RAG có từ bao giờ?" Tên gọi có từ bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research.</p>
-    <p><b>Chuyển:</b> "Đã thấy hai cách chạy ra sao; giờ đặt chúng cạnh nhau để chọn."</p>
+    <p><b>Mở:</b> "Fine-tune không nạp thêm gì vào model cũ. Nó train tiếp, và ra một model khác."</p>
+    <p><b>Ý chính:</b> Lúc vào slide: ba model nối nhau, mỗi mũi tên là một lần train ra model mới, cùng kiến trúc, cùng số tham số, chỉ khác giá trị trọng số. <b>Pre-train</b>: model đọc hàng nghìn tỷ token văn bản, học đoán token tiếp theo, ra bản Base, chỉ biết viết tiếp chữ (slide đọc tên model). Bước này tốn rất nhiều GPU, chỉ các hãng làm. <b>Fine-tune</b> là train tiếp một model đã có: hãng lấy bản Base, train trên các cặp lệnh–đáp (instruction tuning), thường thêm một bước học theo đánh giá của người (RLHF), ra bản Instruct mà mình đang dùng. Mình làm được bước thứ ba: train tiếp bản Instruct trên dữ liệu của mình. Distill ở slide tên model cũng là fine-tune: model nhỏ train trên câu trả lời của model lớn. Bấm lần một, ba cách. <b>Full fine-tune</b> chỉnh toàn bộ trọng số; tốn bộ nhớ nhất vì GPU phải giữ cả trọng số, gradient và trạng thái của optimizer. <b>LoRA</b> (Low-Rank Adaptation) đóng băng model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp; kết quả là một file adapter nhỏ, lúc chạy gắn vào model gốc, hoặc gộp vào thành một model mới. <b>QLoRA</b> là LoRA trên model gốc đã nén 4-bit (slide mức nén), nên model lớn cũng train được trên một GPU. Bấm lần hai, cần gì. Dữ liệu là phần tốn công nhất: vài trăm đến vài nghìn cặp hỏi–đáp chất lượng. Công cụ phổ biến: Unsloth, LLaMA-Factory, thư viện TRL và PEFT của Hugging Face. LM Studio chỉ chạy model, không train; train xong thì gộp adapter, chuyển sang GGUF rồi mở trong LM Studio như mọi model khác.</p>
+    <p><b>Tham khảo:</b> Ouyang và cộng sự, 2022 (InstructGPT): instruction tuning rồi RLHF biến model viết tiếp chữ thành model làm theo lệnh. LoRA (Hu và cộng sự, 2021): với GPT-3 175B, số trọng số phải train giảm khoảng 10.000 lần. QLoRA (Dettmers và cộng sự, 2023): fine-tune được model 65B trên một GPU 48 GB. LIMA (Zhou và cộng sự, 2023): khoảng một nghìn ví dụ soạn kỹ đã đủ dạy model 65B cách trả lời.</p>
+    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA và QLoRA: model cỡ 3B train được trên một GPU tầm trung hoặc Google Colab; chỉ có CPU thì quá chậm. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune có làm model quên cái cũ không?" Có thể, gọi là catastrophic forgetting: train lệch về dữ liệu mới thì kỹ năng chung giảm; LoRA đỡ hơn vì model gốc giữ nguyên.</p>
+    <p><b>Chuyển:</b> "Biết fine-tune làm gì rồi. Giờ đặt nó cạnh RAG để chọn."</p>
   </aside>
 </section>
 
 <section class="slide" id="s05-train-or-read" data-part="rag" data-steps="3">
   <p class="eyebrow">Fine-tune hay RAG</p>
   <h2 class="slide-title">Cho model đọc sách, đừng train lại</h2>
-  <p class="lead">Cùng tài liệu, cùng một LLM: nên nạp bằng cách nào?</p>
+  <p class="lead">Cùng tài liệu, cùng một LLM: nên chọn cách nào?</p>
   <svg class="s05-fork" viewBox="0 0 1280 720" aria-hidden="true">
     <path class="s05-path" d="M744 254 C 700 272, 600 262, 565 282"/>
     <path class="s05-path read" d="M824 254 C 868 272, 968 262, 1003 282"/>
@@ -807,7 +873,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <p class="s05-verdict">Kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. Dự án không train, chỉ dùng RAG và ví dụ mẫu. Phần sau đi sâu vào RAG.</p>
   <aside class="notes" data-min="2">
-    <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Vừa xem hai cách nạp tài liệu; giờ đặt chúng cạnh nhau để chọn: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi."</p>
+    <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Vừa xem fine-tune ra một model khác; giờ đặt hai cách cạnh nhau để chọn: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi."</p>
     <p><b>Ý chính:</b> Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bấm lần một: hai nhánh. Bấm lần hai: bốn hàng trên màn hình: thay đổi gì, cập nhật kiến thức thế nào, có truy được nguồn không, mạnh ở việc gì. Ba tiêu chí nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp soạn sẵn, RAG chỉ cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện; RAG tốn embedding, lưu trữ, và prompt dài hơn mỗi lượt. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Những lỗi eval chưa bắt được). Bấm lần ba: mỗi cách mạnh ở một việc. Fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
     <p><b>Có thể bị hỏi:</b> "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu trong prompt không dạy nổi; kiến thức vẫn nên đến từ RAG. "Ví dụ mẫu trong prompt là gì?" Gọi là few-shot prompting: đặt vài cặp hỏi–đáp mẫu ngay trong prompt để model bắt chước cách trả lời, không cần train.</p>
     <p><b>Chuyển:</b> "Chọn RAG. Trước khi đi từng bước, nhìn toàn cảnh một lượt."</p>
@@ -951,7 +1017,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </svg>
   <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
-    <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi (gọi là indexing): Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau. Các slide sau đi lần lượt: chunking (slide 9), embedding (slide 10), tìm kiếm (slide 11), ghép prompt (slide 12).</p>
+    <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi (gọi là indexing): Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau. Các slide sau đi lần lượt: chunking (slide 10), embedding (slide 11), tìm kiếm (slide 12), ghép prompt (slide 13).</p>
     <p><b>Có thể bị hỏi:</b> "Knowledge Base nên chứa gì?" Chỉ tài liệu đã được người duyệt: rác vào thì rác ra. Một tóm tắt sai, một danh sách tài liệu tham khảo hay một bản nháp lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: nạp lại kho (re-index), không cần train. "Vector database là gì?" Database chuyên lưu vector và tìm nhanh các vector gần nhất, ví dụ FAISS, Chroma, Qdrant, pgvector; kho lớn dùng chỉ mục tìm gần đúng (ANN, như HNSW). Kho vài trăm chunk thì so từng cái trong RAM là đủ.</p>
     <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành chunk thế nào."</p>
   </aside>
@@ -1081,7 +1147,7 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   </div>
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Phần chuẩn bị xong; giờ tới lúc có câu hỏi. Tìm chunk nào cho câu hỏi này? Không chỉ một cách, mà hai cách cùng lúc: đó là hybrid search."</p>
-    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 10. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b> (sparse search): chấm điểm theo những chữ của query có trong chunk. Ba ý: chữ xuất hiện nhiều lần trong chunk thì điểm cao hơn nhưng có giới hạn (TF bão hoà); chữ càng hiếm trong cả kho càng được tính nặng (IDF), nên "6-BAP" được tính rất nặng; chunk dài được chuẩn hoá để không thắng chỉ vì dài. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(k + hạng) ở từng bảng, thường k = 60. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi <b>MMR</b> (Maximal Marginal Relevance) chọn từng chunk theo công thức λ × độ liên quan − (1 − λ) × độ giống chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu.</p>
+    <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 11. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b> (sparse search): chấm điểm theo những chữ của query có trong chunk. Ba ý: chữ xuất hiện nhiều lần trong chunk thì điểm cao hơn nhưng có giới hạn (TF bão hoà); chữ càng hiếm trong cả kho càng được tính nặng (IDF), nên "6-BAP" được tính rất nặng; chunk dài được chuẩn hoá để không thắng chỉ vì dài. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(k + hạng) ở từng bảng, thường k = 60. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi <b>MMR</b> (Maximal Marginal Relevance) chọn từng chunk theo công thức λ × độ liên quan − (1 − λ) × độ giống chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu.</p>
     <p><b>Tham khảo:</b> BM25: Robertson và Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009). RRF: Cormack, Clarke và Büttcher (2009), nơi đề xuất k = 60. MMR: Carbonell và Goldstein (1998).</p>
     <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu. "Sao không chỉ dùng nghĩa?" Nghĩa trượt chữ hiếm, mã, tên riêng. Mỗi cách bù chỗ yếu của cách kia. "Sao RRF dùng hạng mà không cộng điểm?" Điểm cosine (khoảng 0–1) và điểm BM25 (không giới hạn) không cùng thang; hạng thì so được. k càng lớn thì chênh lệch giữa các hạng đầu càng nhỏ. "Còn re-ranker?" Một cách nâng cao: dùng một model cross-encoder chấm lại từng cặp (query, chunk) trong top vài chục, chính xác hơn nhưng chậm hơn.</p>
     <p><b>Chuyển:</b> "Có top-K chunk rồi; bước cuối là ghép vào prompt. Nhưng nếu các chunk nói số khác nhau thì sao?"</p>
@@ -1107,7 +1173,7 @@ Context không có thì nói không biết.</pre></div>
   <p class="s12-banner">Hai chunk nói hai số khác nhau? LLM không tự phân xử được: cần một nguồn do người chọn (ví dụ một file cấu hình) để chốt số, và một luật trong instruction bảo LLM theo nguồn đó.</p>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tìm được chunk rồi; bước cuối là chữ A trong RAG, Augmentation: ghép chunk vào prompt. LLM không tự đi tìm tài liệu, nó chỉ đọc những gì server đặt vào prompt."</p>
-    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b> (thường đặt trong system prompt): lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 11, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và người đọc kiểm chứng được. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
+    <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b> (thường đặt trong system prompt): lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 12, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và người đọc kiểm chứng được. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
     <p><b>Có thể bị hỏi:</b> "Sao query đặt cuối?" Model đọc từ trên xuống và sinh chữ ngay sau phần cuối prompt; câu hỏi nằm sát chỗ bắt đầu trả lời thì model bám câu hỏi tốt hơn. "Chunk nào nên đứng đầu context?" Model chú ý tốt nhất ở đầu và cuối một đoạn dài, kém hơn ở giữa (lost in the middle), nên chunk quan trọng nhất nên ở đầu. "Sao không nhồi hết tài liệu vào prompt?" Prompt có giới hạn độ dài, và càng nhiều chữ thừa thì model, nhất là model nhỏ, càng dễ lạc; nên chỉ đưa top-K chunk. "Vậy số nào đúng?" Người hiểu nghề chọn, hoặc đo thật rồi chọn.</p>
     <p><b>Chuyển:</b> "Đủ các bước rồi. Nhưng làm sao biết RAG có thật sự đúng? Phải đo."</p>
   </aside>
@@ -1224,8 +1290,8 @@ Context không có thì nói không biết.</pre></div>
   </div>
   <aside class="notes" data-min="10">
     <p><b>Mở:</b> "Giờ hỏi thật. Bên trái là model trần, bên phải là cả hệ thống, cùng một LLM. Câu đầu tiên: ủ giá đỗ cần nhiệt độ bao nhiêu?"</p>
-    <p><b>Phần 1, slide này (khoảng 4 phút):</b> Bấm lần lượt bốn câu soạn sẵn. (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?": bên trái tự nói một con số; bên phải ra 27–30°C, đúng khoảng của nguồn chốt số (slide 12); câu này thường không có dòng nguồn, vì con số lấy từ phần chốt số trong prompt chứ không chép từ đoạn sách nào. (2) "Ngâm đỗ xanh làm giá bao lâu, nước bao nhiêu độ?": bên trái nói theo kinh nghiệm chung (ngâm 8–12 giờ); bên phải ra ngâm ở 35°C trong 4 giờ, lấy từ tài liệu, kèm dòng "Nguồn tham khảo". Đây là câu cho thấy rõ nhất RAG đưa đúng số liệu của tài liệu vào câu trả lời. (3) "Nước kẹo làm giá là gì, có nguy hiểm không?": bên phải nêu 6-BAP, kèm nguồn; dòng "Nguồn tham khảo" do server thêm sau khi model trả lời, dựa trên đoạn tài liệu trùng với câu trả lời, vì model nhỏ hay quên hoặc ghi sai nguồn. (4) "Giá đỗ có cần chiếu đèn hay phơi nắng không?": để ý câu về tưới, đúng loại lỗi "trộn hai nguồn" ở slide 14.</p>
-    <p><b>Phần 2, RAG Lab (khoảng 5–7 phút):</b> Mở <code>http://localhost:8787/lab</code> ở một tab mới trong cùng cửa sổ trình duyệt, để Teams vẫn share đúng cửa sổ đó. Đi theo sổ tay <code>docs/presentation/rag-lab-demo.html</code>. (a) Chunking, nối với slide 9: A = Recursive, B = Fixed-size, chọn một tài liệu; chỉ các dấu ✂ cắt giữa câu bên B và phần gối (overlap) tô vàng bên A; đổi B sang Semantic. (b) Retrieval, nối với slide 11: bấm câu soạn sẵn "6-BAP là gì?", đi dọc bảng Dense, BM25, RRF, rồi cột Kết quả; chỉ dòng "BM25 cứu"; tắt rồi bật lại Hybrid hoặc MMR để thấy kết quả đổi. (c) Trước và sau RAG, nối với slide 12: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM, so các cột, mở "Xem prompt gửi cho LLM" để thấy instruction, context, query. Câu chốt: "RAG chỉ tốt bằng các chunk nó tìm được."</p>
+    <p><b>Phần 1, slide này (khoảng 4 phút):</b> Bấm lần lượt bốn câu soạn sẵn. (1) "Ủ giá đỗ cần nhiệt độ bao nhiêu?": bên trái tự nói một con số; bên phải ra 27–30°C, đúng khoảng của nguồn chốt số (slide 13); câu này thường không có dòng nguồn, vì con số lấy từ phần chốt số trong prompt chứ không chép từ đoạn sách nào. (2) "Ngâm đỗ xanh làm giá bao lâu, nước bao nhiêu độ?": bên trái nói theo kinh nghiệm chung (ngâm 8–12 giờ); bên phải ra ngâm ở 35°C trong 4 giờ, lấy từ tài liệu, kèm dòng "Nguồn tham khảo". Đây là câu cho thấy rõ nhất RAG đưa đúng số liệu của tài liệu vào câu trả lời. (3) "Nước kẹo làm giá là gì, có nguy hiểm không?": bên phải nêu 6-BAP, kèm nguồn; dòng "Nguồn tham khảo" do server thêm sau khi model trả lời, dựa trên đoạn tài liệu trùng với câu trả lời, vì model nhỏ hay quên hoặc ghi sai nguồn. (4) "Giá đỗ có cần chiếu đèn hay phơi nắng không?": để ý câu về tưới, đúng loại lỗi "trộn hai nguồn" ở slide 15.</p>
+    <p><b>Phần 2, RAG Lab (khoảng 5–7 phút):</b> Mở <code>http://localhost:8787/lab</code> ở một tab mới trong cùng cửa sổ trình duyệt, để Teams vẫn share đúng cửa sổ đó. Đi theo sổ tay <code>docs/presentation/rag-lab-demo.html</code>. (a) Chunking, nối với slide 10: A = Recursive, B = Fixed-size, chọn một tài liệu; chỉ các dấu ✂ cắt giữa câu bên B và phần gối (overlap) tô vàng bên A; đổi B sang Semantic. (b) Retrieval, nối với slide 12: bấm câu soạn sẵn "6-BAP là gì?", đi dọc bảng Dense, BM25, RRF, rồi cột Kết quả; chỉ dòng "BM25 cứu"; tắt rồi bật lại Hybrid hoặc MMR để thấy kết quả đổi. (c) Trước và sau RAG, nối với slide 13: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM, so các cột, mở "Xem prompt gửi cho LLM" để thấy instruction, context, query. Câu chốt: "RAG chỉ tốt bằng các chunk nó tìm được."</p>
     <p><b>Khi demo hỏng:</b> Ở slide này: một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …"; nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp. RAG Lab không có bản ghi: nếu LM Studio không trả lời thì vẫn demo được phần Chunking; phần Retrieval và Hỏi LLM cần LLM và embedding model đang chạy.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn. Nên ghi lại bản mới trước buổi nói (bước 7 bên dưới).</p>
     <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra .env không đặt DEFAULT_PLANT sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct và embedding model bge-m3, bật Enable CORS ở Developer → Server. (3) Mở <code>http://localhost:8787/setup</code>, chờ trạng thái sẵn sàng; mở <code>http://localhost:8787/lab</code>, kiểm tra chấm xanh "LLM sẵn sàng". (4) Mở deck qua Live Server, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Bấm P để mở cửa sổ người nói; nếu Chrome chặn popup thì bấm biểu tượng chặn trên thanh địa chỉ và chọn "Luôn cho phép". (6) Teams: Share → Window, chọn cửa sổ trình duyệt có deck (không share cả màn hình); để cửa sổ người nói ở màn hình khác, hoặc đặt cạnh, không chồng lên cửa sổ deck. (7) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
@@ -1793,6 +1859,22 @@ Context không có thì nói không biết.</pre></div>
     tl.addLabel('step1')
     tl.fromTo(rag, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 'step1')
     tl.fromTo($(el, '.s32-line'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 'step1+=0.9')
+    tl.addLabel('step2')
+    return tl
+  })
+
+  Deck.register('s35-finetune-overview', function (el, gsap) {
+    var ways = $$(el, '.s35-k, .s35-way')
+    var need = $(el, '.s35-need')
+    var tl = gsap.timeline()
+    reveal(tl, $$(el, '.eyebrow, .slide-title'), 0, { stagger: 0.1 })
+    // One model per training step, left to right, so each arrow reads as "this produced the next model".
+    tl.fromTo($$(el, '.s35-chain > *'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.15 }, 0.3)
+    tl.fromTo(ways.concat(need), { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0)
+    tl.addLabel('step0')
+    tl.fromTo(ways, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.1 }, 'step0')
+    tl.addLabel('step1')
+    tl.fromTo(need, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'step1')
     tl.addLabel('step2')
     return tl
   })
