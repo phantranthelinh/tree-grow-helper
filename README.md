@@ -8,7 +8,7 @@ Giai đoạn 1 mặc định chạy **cây giá đỗ** (`DEFAULT_PLANT=bean-spr
 Thêm cây khác = thêm 1 file profile JSON.
 
 ```
-Chat App ──HTTP──► AI Server ──► Orchestrator ─► LLM (LM Studio, gemma-4-e4b)
+Chat App ──HTTP──► AI Server ──► Orchestrator ─► LLM (LM Studio, qwen2.5-3b-instruct)
                                      │         ─► RAG (profile + tài liệu đã duyệt + KB bệnh; embeddings bge-m3)
                                      │         ─► Chẩn đoán bệnh theo triệu chứng (đối chiếu cảm biến)
                                      │         ─► Session memory (multi-turn)
