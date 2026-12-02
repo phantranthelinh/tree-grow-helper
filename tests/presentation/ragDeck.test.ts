@@ -72,8 +72,14 @@ describe('rag deck shell', () => {
     expect(logic.shouldHandleKey({ ...base, key: 'ArrowRight', target: { tagName: 'BODY' } })).toBe(true)
     expect(logic.shouldHandleKey({ ...base, key: ' ', target: { tagName: 'INPUT' } })).toBe(false)
     expect(logic.shouldHandleKey({ ...base, key: 'ArrowLeft', target: { tagName: 'TEXTAREA' } })).toBe(false)
-    expect(logic.shouldHandleKey({ ...base, key: 'n', target: { tagName: 'DIV', isContentEditable: true } })).toBe(false)
+    expect(logic.shouldHandleKey({ ...base, key: 'p', target: { tagName: 'DIV', isContentEditable: true } })).toBe(false)
     expect(logic.shouldHandleKey({ ...base, ctrlKey: true, key: 'ArrowRight', target: null })).toBe(false)
+  })
+
+  it('shouldHandleKey passes every key the deck binds, so P reaches openPresenter', () => {
+    const base = { metaKey: false, ctrlKey: false, altKey: false, target: { tagName: 'BODY' } }
+    for (const key of ['p', 'P', 'f', 'F', 'Home', 'End', 'PageUp', 'PageDown'])
+      expect(logic.shouldHandleKey({ ...base, key })).toBe(true)
   })
 
   it('matches the slide table', () => {
