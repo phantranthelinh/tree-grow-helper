@@ -341,6 +341,55 @@ describe('Orchestrator — handleChatStream', () => {
     await expect(collect(orch.handleChatStream('u1', 's1', 'hi'))).rejects.toThrow('aborted')
     expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
   })
+
+  /** An MCP call that only settles when the turn is aborted, rejecting like a cancelled fetch. */
+  function hangUntilAborted(signal: AbortSignal): Promise<McpToolResult> {
+    return new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true }),
+    )
+  }
+
+  it('stops without history when aborted during a READ tool call', async () => {
+    const ac = new AbortController()
+    llm.jsonScripts = [['{"type":"tool","tool":"get_latest_sensor","args":{"device_id":"esp32-01"}}']]
+    let toolCalls = 0
+    mcp.callTool = async () => {
+      toolCalls++
+      return hangUntilAborted(ac.signal)
+    }
+    const events: ChatStreamEvent[] = []
+    const run = (async () => {
+      for await (const e of orch.handleChatStream('u1', 's1', 'đọc cảm biến', { signal: ac.signal })) {
+        events.push(e)
+        if (e.type === 'tool_status') setTimeout(() => ac.abort(), 5)
+      }
+    })()
+    await expect(run).rejects.toThrow()
+    expect(toolCalls).toBe(1)
+    expect(llm.jsonStreamOpts).toHaveLength(1)
+    expect(events.some((e) => e.type === 'done')).toBe(false)
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(0)
+  })
+
+  it('stops without history when aborted during a confirmed sensor read', async () => {
+    llm.jsonScripts = [
+      ['{"type":"reply","message":"Lá vàng có thể do úng nước.","tool":"get_latest_sensor","args":{"device_id":"esp32-01"}}'],
+    ]
+    await collect(orch.handleChatStream('u1', 's1', 'lá vàng'))
+    const before = deps.sessions.getHistory('u1', 's1').length
+    const ac = new AbortController()
+    mcp.callTool = async () => {
+      setTimeout(() => ac.abort(), 5)
+      return hangUntilAborted(ac.signal)
+    }
+    const events: ChatStreamEvent[] = []
+    const run = (async () => {
+      for await (const e of orch.handleChatStream('u1', 's1', 'có', { signal: ac.signal })) events.push(e)
+    })()
+    await expect(run).rejects.toThrow()
+    expect(events.some((e) => e.type === 'done')).toBe(false)
+    expect(deps.sessions.getHistory('u1', 's1')).toHaveLength(before)
+  })
 })
 
 describe('Orchestrator — buffered/stream equivalence', () => {

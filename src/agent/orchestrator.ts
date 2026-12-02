@@ -302,7 +302,7 @@ export class Orchestrator {
     pending: PendingAction,
     signal?: AbortSignal,
   ): AsyncGenerator<ChatStreamEvent, string, unknown> {
-    const toolCall = await this.callReadTool(pending.tool, pending.args)
+    const toolCall = await this.callReadTool(pending.tool, pending.args, signal)
     if (toolCall.routeError) {
       // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
       yield { type: 'token', text: toolCall.text }
@@ -479,7 +479,7 @@ export class Orchestrator {
       // attaches them to a reply decision (handled above); a direct request for
       // the data IS the user's consent, so we don't gate it behind a confirm.
       yield { type: 'tool_status', tool: toolName, note: `Đang đọc dữ liệu (${toolName})…` }
-      const toolCall = await this.callReadTool(toolName, args)
+      const toolCall = await this.callReadTool(toolName, args, signal)
       if (toolCall.routeError) {
         // MCP route/URL sai hoặc tool không tồn tại: báo thẳng cho người dùng,
         // đừng để LLM diễn giải che mất lỗi.
@@ -611,12 +611,18 @@ export class Orchestrator {
     )
   }
 
+  /**
+   * Run a read tool and turn any failure into text for the model. An aborted turn is the exception: it throws, so
+   * the loop stops instead of deciding again on a "could not call" result and remembering a turn nobody received.
+   */
   private async callReadTool(
     toolName: string,
     args: Record<string, unknown>,
+    signal?: AbortSignal,
   ): Promise<{ text: string; routeError: boolean }> {
     try {
       const res = await this.deps.mcp.callTool(toolName, args)
+      signal?.throwIfAborted()
       if (res.isError) {
         const detail = res.text || 'thiết bị báo lỗi'
         const routeError = isRouteErrorText(detail)
@@ -629,6 +635,7 @@ export class Orchestrator {
       }
       return { text: res.text || '(không có dữ liệu)', routeError: false }
     } catch (err) {
+      signal?.throwIfAborted()
       const info = describeMcpError(err)
       const hint = info.route ? ' — kiểm tra lại route/URL MCP hoặc tên tool.' : ''
       return { text: `⚠️ Không gọi được MCP tool "${toolName}": ${info.message}${hint}`, routeError: info.route }
