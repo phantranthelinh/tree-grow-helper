@@ -621,7 +621,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Muốn dùng LLM thì có hai đường: gọi model lớn trên cloud, hoặc chạy model ngay trên máy mình. Chọn đường nào là chọn theo việc."</p>
     <p><b>Ý chính:</b> Đọc bảng theo từng hàng. Bấm lần một: cột cloud. LLM lớn trên cloud có rất nhiều tham số nên biết rộng, nhưng câu hỏi và tài liệu phải gửi lên máy chủ của nhà cung cấp, trả tiền theo lượt gọi hoặc theo token, và mất mạng là dừng. Bấm lần hai: <b>local model</b>, tức model chạy ngay trên máy mình. Ba hàng dưới nó thắng; chỉ thua đúng một hàng: kiến thức, vì model nhỏ hơn nhiều, thường vài tỷ tham số. Mà kiến thức thì đưa vào được bằng tài liệu, không cần đổi model. Câu hỏi của cả bài: với một việc hẹp, local model cộng RAG đã đủ chưa?</p>
-    <p><b>Có thể bị hỏi:</b> "Model lớn có cần RAG không?" Có: model lớn biết rộng nhưng vẫn không biết tài liệu riêng và vẫn có knowledge cutoff.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Model lớn có cần RAG không?"</b> Có: model lớn biết rộng nhưng vẫn không biết tài liệu riêng và vẫn có knowledge cutoff.</p>
     <p><b>Chuyển:</b> "Chọn local model nào? Nhìn tên là đọc được gần hết."</p>
   </aside>
 </section>
@@ -675,7 +677,13 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Vào Hugging Face hay LM Studio sẽ thấy hàng nghìn tên như Qwen2.5-3B-Instruct. Nhìn thì rối, nhưng mỗi đoạn trong tên có một nghĩa."</p>
     <p><b>Ý chính:</b> Lúc vào slide: tách một cái tên thành ba đoạn. Qwen2.5 là họ model (Qwen, của Alibaba) và phiên bản 2.5. 3B là số tham số, B là billion, tức 3 tỷ. Tham số là các con số (trọng số) bên trong mạng nơ-ron, học được lúc train; càng nhiều thì model nhớ được càng nhiều, nhưng càng cần nhiều bộ nhớ. Instruct là bản đã được train thêm để làm theo lệnh và trò chuyện. Bản <b>Base</b>, thường không có đuôi, chỉ học viết tiếp chữ: hỏi nó một câu, nó có thể viết tiếp thành một câu hỏi khác. Bấm lần một: cỡ và kiểu. 7B, 70B là số tỷ tham số. 30B-A3B là model <b>MoE</b> (Mixture of Experts): tổng 30,5 tỷ tham số, nhưng mỗi token chỉ đi qua khoảng 3,3 tỷ, nên chạy nhanh gần như model 3 tỷ mà vẫn phải chứa đủ 30 tỷ trong bộ nhớ. E2B của Gemma 3n là số tham số hiệu dụng: tổng số tham số lớn hơn, nhưng khi chạy chỉ cần bộ nhớ cỡ model 2 tỷ. 1M hay 128K ở cuối tên là độ dài ngữ cảnh tối đa, tính bằng token: Qwen2.5-7B-Instruct-1M đọc được khoảng một triệu token trong một lượt. Về kiểu: it (Gemma) và Chat (Llama 2, DeepSeek) cùng nghĩa với Instruct; bản Base của Gemma ghi là pt (pretrained), như gemma-3-4b-pt. Thinking là bản viết phần suy luận ra trước rồi mới trả lời: đúng hơn ở bài nhiều bước, nhưng chậm và tốn token hơn. Bản Qwen3 đầu tiên là hybrid, không có đuôi: cùng một model, bật tắt phần suy luận bằng /think và /no_think; từ bản 2507, Qwen tách riêng Instruct và Thinking. Distill là model nhỏ được train lại từ câu trả lời của một model lớn, ví dụ DeepSeek-R1-Distill-Qwen-7B là Qwen 7B học theo DeepSeek-R1. Tên có abliterated hay uncensored là bản cộng đồng sửa lại để gỡ phần từ chối, không phải bản của hãng. Bấm lần hai: chuyên môn và phiên bản. Coder chuyên viết code; Math chuyên toán; VL (vision-language) đọc được cả ảnh; Omni nghe, nhìn và nói được. bge-m3, e5, nomic-embed là embedding model: không trả lời câu hỏi, chỉ biến chữ thành vector, đúng thứ RAG cần ở bước tìm kiếm. Reranker, như bge-reranker-v2-m3, cũng không chat: nó nhận câu hỏi cùng từng chunk tìm được, chấm lại xem chunk nào khớp nhất, rồi xếp hạng lại. Guard, như Llama-Guard-3-8B, chỉ phân loại một câu là an toàn hay không. Số sau tên họ là thế hệ; 2507 là ngày phát hành viết theo năm-tháng, tức tháng 7/2025.</p>
-    <p><b>Có thể bị hỏi:</b> "Model to hơn thì luôn tốt hơn?" Thường đúng trong cùng một họ, cùng thế hệ. Khác họ, khác thế hệ thì model mới mà nhỏ có thể hơn model cũ mà lớn; muốn biết thì đo trên câu hỏi của mình. "Tên không ghi đủ thì xem ở đâu?" Xem <b>model card</b> trên Hugging Face: số tham số, độ dài ngữ cảnh, ngôn ngữ hỗ trợ, giấy phép. "Model có biết tiếng Việt không?" Tên không nói. Xem phần ngôn ngữ trong model card, rồi thử vài câu thật.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Model to hơn thì luôn tốt hơn?"</b> Thường đúng trong cùng một họ, cùng thế hệ. Khác họ, khác thế hệ thì model mới mà nhỏ có thể hơn model cũ mà lớn; muốn biết thì đo trên câu hỏi của mình.</p>
+
+    <p><b>"Tên không ghi đủ thì xem ở đâu?"</b> Xem <b>model card</b> trên Hugging Face: số tham số, độ dài ngữ cảnh, ngôn ngữ hỗ trợ, giấy phép.</p>
+
+    <p><b>"Model có biết tiếng Việt không?"</b> Tên không nói. Xem phần ngôn ngữ trong model card, rồi thử vài câu thật.</p>
     <p><b>Tham khảo:</b> Model card của Qwen3-30B-A3B-Instruct-2507 (30,5 tỷ tham số, 3,3 tỷ chạy mỗi token) và của Gemma 3n trên Hugging Face.</p>
     <p><b>Chuyển:</b> "Tên model nói cỡ và kiểu. Tên file còn nói thêm một thứ quyết định máy có chạy nổi không: mức nén."</p>
   </aside>
@@ -725,7 +733,13 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tải model về máy là tải một file, và tên file dài hơn tên model: cuối tên có thêm mức nén và định dạng."</p>
     <p><b>Ý chính:</b> Lúc vào slide: đây là tên một file có thật, đọc từ trái sang phải. Qwen3 là họ Qwen thế hệ 3. 30B là tổng số tham số. A3B là chữ A của active: mỗi token chỉ chạy qua khoảng 3 tỷ tham số, tức đây là model MoE. Instruct là bản làm theo lệnh, 2507 là bản phát hành tháng 7/2025. Hai khúc cuối thuộc về file. Q4_K_M là mức nén, tức <b>quantization</b>: lưu mỗi tham số bằng ít bit hơn. .gguf là định dạng file của llama.cpp, phần chạy model bên dưới LM Studio và Ollama. Bản gốc trên Hugging Face thường là file safetensors ở BF16; bản có chữ MLX là bản dành cho máy Mac chip Apple; tên có AWQ, GPTQ hay FP8 là bản nén cho vLLM và các server chạy GPU, không phải GGUF. Có bản còn thêm khúc khác: UD trong UD-Q4_K_XL là cách nén riêng của Unsloth, giữ nhiều bit hơn ở các lớp quan trọng; đuôi như -00001-of-00002 nghĩa là file lớn bị chia làm nhiều phần, phải tải đủ các phần; model đọc ảnh thường kèm một file mmproj, phần chuyển ảnh thành thứ model đọc được. Bấm lần một: các mức nén. BF16 là 16 bit mỗi tham số, đúng như lúc train. Q8_0 khoảng 8 bit (8,5 nếu tính cả hệ số tỉ lệ), chất lượng gần như không đổi. Q4_K_M phần lớn là 4 bit, một số lớp quan trọng giữ 6 bit, trung bình gần 5 bit. K là k-quant: nén theo từng khối nhỏ, mỗi khối có hệ số riêng; S, M, L là bản nhỏ, vừa, lớn trong cùng một mức. Tên bắt đầu bằng IQ, như IQ4_XS, là i-quant: nén chặt hơn nữa, hợp khi máy rất thiếu bộ nhớ. Nén càng mạnh thì file càng nhẹ nhưng sai số càng lớn; xuống dưới 4 bit, model nhỏ thường trả lời kém đi thấy rõ. Bấm lần hai: ước bộ nhớ. Mỗi tham số chiếm số bit chia 8 byte, nên số GB xấp xỉ tỷ tham số nhân số bit chia 8. Hai file thật: Qwen2.5-3B-Instruct bản Q4_K_M nặng 2 104 932 768 byte, khoảng 2,1 GB; Llama 3.1 8B Instruct bản Q4_K_M nặng 4 920 739 168 byte, khoảng 4,9 GB. Còn file trên đầu slide, Qwen3-30B-A3B-Instruct-2507 bản Q4_K_M, nặng 18 556 685 824 byte, khoảng 18,6 GB: bộ nhớ tính theo tổng 30 tỷ tham số, không theo 3 tỷ. A3B chỉ làm model chạy nhanh, vì mỗi token chỉ tính trên 3 tỷ tham số; máy vẫn phải chứa đủ cả 30 tỷ. Ngoài file, model còn cần bộ nhớ cho ngữ cảnh: <b>KV cache</b>, phần giữ lại các token đã đọc, lớn dần theo độ dài prompt. Nên chừa thêm một đến vài GB. Bấm lần ba: cách chọn. Để chat thì lấy bản Instruct. Làm RAG thì cần thêm một embedding model riêng cho bước tìm kiếm. Bắt đầu từ Q4_K_M; còn dư bộ nhớ thì lên Q8_0. Chọn xong thì đo trên câu hỏi của chính việc mình, vì bảng xếp hạng chung không nói model làm tốt việc của mình hay không.</p>
-    <p><b>Có thể bị hỏi:</b> "Máy không có GPU có chạy được không?" Được: llama.cpp chạy trên CPU, chỉ chậm hơn. Có GPU thì đưa được bao nhiêu lớp lên GPU là tuỳ VRAM. "Cùng bộ nhớ, nên lấy model to bản Q4 hay model nhỏ bản Q8?" Model to bản Q4 thường trả lời tốt hơn, nhưng vẫn phải đo. "Máy 16 GB có chạy được 30B-A3B không?" Bản Q4_K_M nặng 18,6 GB nên không vừa; phải chọn mức nén thấp hơn hoặc model nhỏ hơn.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Máy không có GPU có chạy được không?"</b> Được: llama.cpp chạy trên CPU, chỉ chậm hơn. Có GPU thì đưa được bao nhiêu lớp lên GPU là tuỳ VRAM.</p>
+
+    <p><b>"Cùng bộ nhớ, nên lấy model to bản Q4 hay model nhỏ bản Q8?"</b> Model to bản Q4 thường trả lời tốt hơn, nhưng vẫn phải đo.</p>
+
+    <p><b>"Máy 16 GB có chạy được 30B-A3B không?"</b> Bản Q4_K_M nặng 18,6 GB nên không vừa; phải chọn mức nén thấp hơn hoặc model nhỏ hơn.</p>
     <p><b>Chuyển:</b> "Chọn được model rồi. Nhưng hỏi nó chuyện của mình thì nó biết tới đâu?"</p>
   </aside>
 </section>
@@ -751,7 +765,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="1">
     <p><b>Mở:</b> "Model nào cũng chỉ biết những gì nó đã thấy lúc train."</p>
     <p><b>Ý chính:</b> Ba chỗ hụt của mọi LLM. (1) <b>Knowledge cutoff</b>: model học từ dữ liệu tới một ngày nhất định; chuyện sau ngày đó nó không biết. Chatbot trên cloud bù bằng cách tự tìm trên web; model chạy trên máy thì không có bước đó. (2) <b>Dữ liệu riêng</b>: tài liệu nội bộ, quy trình, số đo của mình không có trong dữ liệu train, cũng không có trên mạng. (3) <b>Ảo giác</b> (hallucination): LLM sinh chữ bằng cách đoán token tiếp theo có xác suất cao; nó không có cơ chế tự biết mình không biết, nên khi thiếu kiến thức vẫn viết ra câu trôi chảy nhưng sai. Bấm lần một: cách chữa cháy quen thuộc là dán tài liệu vào khung chat. Nhưng lần nào cũng phải dán lại, người hỏi chưa chắc có file, và prompt có giới hạn độ dài. Bấm lần hai: cần một cách tự động đưa kiến thức mới cho model.</p>
-    <p><b>Có thể bị hỏi:</b> "Context window là gì?" Số token tối đa model đọc được trong một lượt, tính cả prompt lẫn câu trả lời. Nhồi càng nhiều thì càng chậm, càng tốn, và model dễ bỏ sót thông tin nằm giữa một đoạn dài (hiện tượng "lost in the middle", Liu và cộng sự, 2023). "Token là gì?" Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Context window là gì?"</b> Số token tối đa model đọc được trong một lượt, tính cả prompt lẫn câu trả lời. Nhồi càng nhiều thì càng chậm, càng tốn, và model dễ bỏ sót thông tin nằm giữa một đoạn dài (hiện tượng "lost in the middle", Liu và cộng sự, 2023).</p>
+
+    <p><b>"Token là gì?"</b> Mảnh chữ mà model đọc: có thể là cả một từ hoặc một phần của từ, nên số token không bằng số từ.</p>
     <p><b>Chuyển:</b> "Vậy làm sao đưa kiến thức mới cho model? Có hai cách."</p>
   </aside>
 </section>
@@ -794,7 +812,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Slide trước hỏi: làm sao đưa kiến thức mới cho model? Có hai cách, fine-tune và RAG, cùng một mục tiêu: model trả lời đúng hơn với kiến thức nó chưa có. Cùng một tài liệu, xem mỗi cách đi đường nào."</p>
     <p><b>Ý chính:</b> Bên trái là tài liệu. Bấm lần một, làn trên, <b>fine-tuning</b>: lấy một model đã train sẵn (pre-trained) rồi train tiếp trên dữ liệu của mình. Tài liệu không đưa thẳng vào được mà phải soạn lại thành rất nhiều cặp hỏi–đáp, vì muốn model nhớ một sự kiện thì sự kiện đó phải xuất hiện dưới nhiều cách hỏi. Huấn luyện: model đoán câu đáp, tính sai số (loss) so với đáp án mẫu, dùng gradient descent chỉnh trọng số cho gần hơn, lặp nhiều vòng (epoch) trên GPU. Kết quả không phải model cũ có thêm tài liệu, mà là một model khác: cùng kích thước, khác trọng số. Kiến thức nằm trong trọng số: tài liệu đổi một con số là phải soạn lại dữ liệu rồi train lại, và model không chỉ ra được nó học câu đó từ đâu. Bấm lần hai, làn dưới, <b>RAG</b>, viết tắt của <b>Retrieval-Augmented Generation</b>: model giữ nguyên, tài liệu cắt thành đoạn, cất vào kho một lần. Mỗi câu hỏi, hệ thống tìm vài đoạn sát nhất (retrieval) và ghép vào prompt (augmented); model gốc đọc rồi sinh câu trả lời (generation), trọng số không đổi. Đổi tài liệu chỉ cần nạp lại kho.</p>
     <p><b>Tham khảo:</b> Ovadia và cộng sự, 2023 ("Fine-Tuning or Retrieval?") đo thấy RAG đưa kiến thức mới vào câu trả lời tốt hơn fine-tune trên văn bản tài liệu, và model chỉ học được sự kiện mới khi thấy nó dưới nhiều cách diễn đạt. Gekhman và cộng sự, 2024 thấy fine-tune trên kiến thức model chưa biết làm model dễ bịa hơn.</p>
-    <p><b>Có thể bị hỏi:</b> "Fine-tune xong còn cần RAG không?" Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức. "RAG có từ bao giờ?" Tên gọi có từ bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Fine-tune xong còn cần RAG không?"</b> Hai cách kết hợp được: fine-tune cho cách nói, RAG cho kiến thức.</p>
+
+    <p><b>"RAG có từ bao giờ?"</b> Tên gọi có từ bài báo của Lewis và cộng sự (2020), nhóm Facebook AI Research.</p>
     <p><b>Chuyển:</b> "Fine-tune là cái tên hay nghe nhất. Nhìn kỹ nó một chút trước khi đặt hai cách cạnh nhau."</p>
   </aside>
 </section>
@@ -839,7 +861,15 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Fine-tune không nạp thêm gì vào model cũ. Nó train tiếp, và ra một model khác."</p>
     <p><b>Ý chính:</b> Lúc vào slide: ba model nối nhau, mỗi mũi tên là một lần train ra model mới, cùng kiến trúc, cùng số tham số, chỉ khác giá trị trọng số. <b>Pre-train</b>: model đọc hàng nghìn tỷ token văn bản, học đoán token tiếp theo, ra bản Base, chỉ biết viết tiếp chữ (slide đọc tên model). Bước này tốn rất nhiều GPU, chỉ các hãng làm. <b>Fine-tune</b> là train tiếp một model đã có: hãng lấy bản Base, train trên các cặp lệnh–đáp (instruction tuning), thường thêm một bước học theo đánh giá của người (RLHF), ra bản Instruct mà mình đang dùng. Mình làm được bước thứ ba: train tiếp bản Instruct trên dữ liệu của mình. Distill ở slide tên model cũng là fine-tune: model nhỏ train trên câu trả lời của model lớn. Bấm lần một, ba cách. <b>Full fine-tune</b> chỉnh toàn bộ trọng số; tốn bộ nhớ nhất vì GPU phải giữ cả trọng số, gradient và trạng thái của optimizer. <b>LoRA</b> (Low-Rank Adaptation) đóng băng model gốc, chỉ train các ma trận nhỏ gắn thêm vào từng lớp; kết quả là một file adapter nhỏ, lúc chạy gắn vào model gốc, hoặc gộp vào thành một model mới. <b>QLoRA</b> là LoRA trên model gốc đã nén 4-bit (slide mức nén), nên model lớn cũng train được trên một GPU. Dễ nhớ: full fine-tune là viết lại cả cuốn sách; LoRA giữ nguyên sách, dán thêm giấy ghi chú mỏng; QLoRA dán giấy ghi chú lên bản bỏ túi in chữ nhỏ. Bấm lần hai, cần gì. Dữ liệu là phần tốn công nhất: vài trăm đến vài nghìn cặp hỏi–đáp chất lượng. Công cụ phổ biến: Unsloth, LLaMA-Factory, thư viện TRL và PEFT của Hugging Face. LM Studio chỉ chạy model, không train; train xong thì gộp adapter, chuyển sang GGUF rồi mở trong LM Studio như mọi model khác.</p>
     <p><b>Tham khảo:</b> Ouyang và cộng sự, 2022 (InstructGPT): instruction tuning rồi RLHF biến model viết tiếp chữ thành model làm theo lệnh. LoRA (Hu và cộng sự, 2021): với GPT-3 175B, số trọng số phải train giảm khoảng 10.000 lần. QLoRA (Dettmers và cộng sự, 2023): fine-tune được model 65B trên một GPU 48 GB. LIMA (Zhou và cộng sự, 2023): khoảng một nghìn ví dụ soạn kỹ đã đủ dạy model 65B cách trả lời.</p>
-    <p><b>Có thể bị hỏi:</b> "Fine-tune có đắt không?" Phần train nhẹ đi nhiều nhờ LoRA và QLoRA. Ước lượng thô cho model 3B, chưa tính activation: full fine-tune khoảng 48 GB (khoảng 16 byte mỗi trọng số cho trọng số, gradient và trạng thái của Adam), LoRA khoảng 6 GB (chỉ model gốc 16-bit, adapter không đáng kể), QLoRA khoảng 2 GB. Nên model cỡ 3B train được trên một GPU tầm trung hoặc Google Colab; chỉ có CPU thì quá chậm. "LoRA chạy thế nào?" Mỗi ma trận trọng số W giữ nguyên; bên cạnh gắn hai ma trận mỏng A và B, đầu ra thành W·x + B·A·x, và chỉ train A, B. Ví dụ W cỡ 2048 × 2048 có khoảng 4,2 triệu số; với rank r = 8, A và B cộng lại khoảng 33 nghìn số, ít hơn khoảng 128 lần. r thường chọn từ 8 đến 64: lớn hơn thì học được nhiều hơn nhưng nặng hơn. Đủ dùng vì theo bài báo LoRA, phần thay đổi khi fine-tune có rank thấp: model gốc đã biết gần hết, chỉ cần chỉnh nhẹ. Vẫn là một model khác: trọng số thực tế là W + B·A. "QLoRA khác LoRA chỗ nào?" Model gốc đóng băng được nén 4-bit (định dạng NF4), adapter vẫn 16-bit; lúc tính, từng phần trọng số được giải nén lên 16-bit rồi bỏ đi. Đổi lại mỗi bước train chậm hơn một chút; bài báo đo chất lượng gần như ngang fine-tune 16-bit. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi. "Fine-tune có làm model quên cái cũ không?" Có thể, gọi là catastrophic forgetting: train lệch về dữ liệu mới thì kỹ năng chung giảm; LoRA đỡ hơn vì model gốc giữ nguyên.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Fine-tune có đắt không?"</b> Phần train nhẹ đi nhiều nhờ LoRA và QLoRA. Ước lượng thô cho model 3B, chưa tính activation: full fine-tune khoảng 48 GB (khoảng 16 byte mỗi trọng số cho trọng số, gradient và trạng thái của Adam), LoRA khoảng 6 GB (chỉ model gốc 16-bit, adapter không đáng kể), QLoRA khoảng 2 GB. Nên model cỡ 3B train được trên một GPU tầm trung hoặc Google Colab; chỉ có CPU thì quá chậm. Cái tốn công nhất là soạn dữ liệu, và soạn lại mỗi lần kiến thức đổi.</p>
+
+    <p><b>"LoRA chạy thế nào?"</b> Mỗi ma trận trọng số W giữ nguyên; bên cạnh gắn hai ma trận mỏng A và B, đầu ra thành W·x + B·A·x, và chỉ train A, B. Ví dụ W cỡ 2048 × 2048 có khoảng 4,2 triệu số; với rank r = 8, A và B cộng lại khoảng 33 nghìn số, ít hơn khoảng 128 lần. r thường chọn từ 8 đến 64: lớn hơn thì học được nhiều hơn nhưng nặng hơn. Đủ dùng vì theo bài báo LoRA, phần thay đổi khi fine-tune có rank thấp: model gốc đã biết gần hết, chỉ cần chỉnh nhẹ. Vẫn là một model khác: trọng số thực tế là W + B·A.</p>
+
+    <p><b>"QLoRA khác LoRA chỗ nào?"</b> Model gốc đóng băng được nén 4-bit (định dạng NF4), adapter vẫn 16-bit; lúc tính, từng phần trọng số được giải nén lên 16-bit rồi bỏ đi. Đổi lại mỗi bước train chậm hơn một chút; bài báo đo chất lượng gần như ngang fine-tune 16-bit.</p>
+
+    <p><b>"Fine-tune có làm model quên cái cũ không?"</b> Có thể, gọi là catastrophic forgetting: train lệch về dữ liệu mới thì kỹ năng chung giảm; LoRA đỡ hơn vì model gốc giữ nguyên.</p>
     <p><b>Chuyển:</b> "Biết fine-tune làm gì rồi. Giờ đặt nó cạnh RAG để chọn."</p>
   </aside>
 </section>
@@ -875,7 +905,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Mọi người hay nói 'train AI'. Vừa xem fine-tune ra một model khác; giờ đặt hai cách cạnh nhau để chọn: sửa chính model, hoặc cho nó đọc tài liệu lúc hỏi."</p>
     <p><b>Ý chính:</b> Fine-tuning sửa trọng số của model; RAG giữ nguyên model, mỗi lượt hỏi đưa thêm vài đoạn tài liệu vào prompt. Bấm lần một: hai nhánh. Bấm lần hai: bốn hàng trên màn hình: thay đổi gì, cập nhật kiến thức thế nào, có truy được nguồn không, mạnh ở việc gì. Ba tiêu chí nói miệng: <b>Dữ liệu cần</b>: fine-tune cần nhiều cặp hỏi–đáp soạn sẵn, RAG chỉ cần tài liệu gốc đã duyệt. <b>Chi phí</b>: fine-tune tốn GPU và thời gian huấn luyện; RAG tốn embedding, lưu trữ, và prompt dài hơn mỗi lượt. <b>Ảo giác với dữ liệu riêng</b>: fine-tune vẫn có thể bịa; RAG giảm khi tìm đúng đoạn, nhưng tìm lệch thì model trả lời theo đoạn sai, và kể cả khi tìm đúng, model nhỏ vẫn có thể chép lệch hay trộn ý (slide Những lỗi eval chưa bắt được). Bấm lần ba: mỗi cách mạnh ở một việc. Fine-tune dạy cách nói, định dạng, giọng điệu; RAG đưa kiến thức cụ thể và hay thay đổi. Hai cách kết hợp được. Với một lĩnh vực hẹp có tài liệu, RAG rẻ hơn, cập nhật nhanh hơn và kiểm chứng được.</p>
-    <p><b>Có thể bị hỏi:</b> "Khi nào nên fine-tune?" Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu trong prompt không dạy nổi; kiến thức vẫn nên đến từ RAG. "Ví dụ mẫu trong prompt là gì?" Gọi là few-shot prompting: đặt vài cặp hỏi–đáp mẫu ngay trong prompt để model bắt chước cách trả lời, không cần train.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Khi nào nên fine-tune?"</b> Khi model phải theo một định dạng hay giọng điệu mà ví dụ mẫu trong prompt không dạy nổi; kiến thức vẫn nên đến từ RAG.</p>
+
+    <p><b>"Ví dụ mẫu trong prompt là gì?"</b> Gọi là few-shot prompting: đặt vài cặp hỏi–đáp mẫu ngay trong prompt để model bắt chước cách trả lời, không cần train.</p>
     <p><b>Chuyển:</b> "Chọn RAG. Trước khi đi từng bước, nhìn toàn cảnh một lượt."</p>
   </aside>
 </section>
@@ -1018,7 +1052,13 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2.5">
     <p><b>Mở:</b> "Trước khi vào từng bước, đây là toàn cảnh RAG, nhìn từ hai phía: người dùng thấy gì, và hệ thống làm gì bên trong."</p>
     <p><b>Ý chính:</b> Khung trên là luồng người dùng thấy, 5 bước: (1) user nhập query; (2) retriever tìm context liên quan đến query; (3) context được ghép vào prompt cùng với query; (4) LLM sinh response từ prompt; (5) response về lại user. Khung dưới là bên trong. Bấm lần 1, phần chuẩn bị, làm một lần trước khi có ai hỏi (gọi là indexing): Knowledge Base gom tài liệu đủ loại (văn bản, bảng SQL, code), cắt thành các chunk nhỏ, embedding model biến mỗi chunk thành một vector, và các vector được lưu trong vector database; mỗi chấm xanh dương là một chunk. Bấm lần 2, mỗi câu hỏi: application đưa user query qua đúng embedding model đó, ra một query vector (chấm xanh lá); vector database lấy các similar vector gần nó nhất (chấm xám trong vòng cam), đó là context. Bấm lần 3: context cộng query thành prompt, LLM sinh response, response chạy về application từng chữ (streamed response). Điều phải nhớ: chunk và query đi qua cùng một embedding model, nên vector của chúng nằm chung một không gian và so được với nhau. Các slide sau đi lần lượt: chunking (slide 10), embedding (slide 11), tìm kiếm (slide 12), ghép prompt (slide 13).</p>
-    <p><b>Có thể bị hỏi:</b> "Knowledge Base nên chứa gì?" Chỉ tài liệu đã được người duyệt: rác vào thì rác ra. Một tóm tắt sai, một danh sách tài liệu tham khảo hay một bản nháp lọt vào kho sẽ được tìm ra và chép vào prompt như thật. "Phần chuẩn bị có chạy lại không?" Chỉ khi tài liệu đổi: nạp lại kho (re-index), không cần train. "Vector database là gì?" Database chuyên lưu vector và tìm nhanh các vector gần nhất, ví dụ FAISS, Chroma, Qdrant, pgvector; kho lớn dùng chỉ mục tìm gần đúng (ANN, như HNSW). Kho vài trăm chunk thì so từng cái trong RAM là đủ.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Knowledge Base nên chứa gì?"</b> Chỉ tài liệu đã được người duyệt: rác vào thì rác ra. Một tóm tắt sai, một danh sách tài liệu tham khảo hay một bản nháp lọt vào kho sẽ được tìm ra và chép vào prompt như thật.</p>
+
+    <p><b>"Phần chuẩn bị có chạy lại không?"</b> Chỉ khi tài liệu đổi: nạp lại kho (re-index), không cần train.</p>
+
+    <p><b>"Vector database là gì?"</b> Database chuyên lưu vector và tìm nhanh các vector gần nhất, ví dụ FAISS, Chroma, Qdrant, pgvector; kho lớn dùng chỉ mục tìm gần đúng (ANN, như HNSW). Kho vài trăm chunk thì so từng cái trong RAM là đủ.</p>
     <p><b>Chuyển:</b> "Giờ đi lần lượt từng ô, bắt đầu từ phần chuẩn bị: tài liệu được cắt thành chunk thế nào."</p>
   </aside>
 </section>
@@ -1066,7 +1106,11 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="2">
     <p><b>Mở:</b> "Bắt đầu phần chuẩn bị, từ mũi tên Chunking trên sơ đồ. Model không đọc nguyên cuốn sách, nó đọc từng mảnh, gọi là chunk. Cắt thế nào thì có bốn cách chính."</p>
     <p><b>Ý chính:</b> Mỗi hình nhỏ là một đoạn văn: mỗi khối xám là một câu, vạch cam là chỗ cắt. Bấm lần một, <b>Fixed-size</b>: cắt đúng mỗi N ký tự hoặc token, không nhìn câu; nhanh và đều, nhưng vạch cắt rơi giữa câu. Bấm lần hai, <b>Recursive</b>: thử tách theo đoạn văn trước, đoạn còn quá dài thì theo dòng, rồi theo câu, cuối cùng theo từ, tới khi chunk vừa chunk size; vạch cắt rơi đúng chỗ hết câu. Đây là cách phổ biến nhất. Bấm lần ba, <b>Semantic</b>: embed từng câu, đo độ giống nhau của hai câu liền nhau, cắt ở chỗ nghĩa đổi nhiều nhất (hai màu trên hình là hai ý); mỗi chunk một ý, nhưng phải gọi embedding ngay từ lúc cắt và chunk dài ngắn không đều. Bấm lần bốn, <b>Structure</b>: dùng cấu trúc có sẵn như heading, mục, bảng, hàm trong code; khối đậm trên hình là heading. Cách nào cũng có hai thông số: chunk size (dài bao nhiêu) và overlap (chép lại một phần cuối của chunk trước sang đầu chunk sau, để câu như "Do đó…" vẫn biết đang nói về cái gì). Bấm link chunkviz.com để cho xem trực tiếp: dán một đoạn văn, đổi kiểu cắt, kéo chunk size và overlap, các chunk đổi màu ngay.</p>
-    <p><b>Có thể bị hỏi:</b> "Chunk size bao nhiêu là vừa?" Thường vài trăm đến khoảng một nghìn token, tuỳ tài liệu. Ngắn quá thì chunk mất ngữ cảnh; dài quá thì một chunk nói nhiều chuyện, điểm tương đồng bị pha loãng và tốn chỗ trong prompt. "Overlap bao nhiêu?" Thường khoảng 10–20% chunk size. "Cách nào tốt nhất?" Tuỳ tài liệu: văn xuôi dùng recursive là đủ; tài liệu có heading rõ thì structure; semantic đáng thử khi một đoạn dài trộn nhiều ý. Chọn bằng cách đo retrieval, không chọn theo cảm giác. "Mỗi chunk có kèm gì?" Thường kèm metadata: tên tài liệu, mục, trang, để lọc khi tìm và để ghi nguồn khi trả lời.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+    <p><b>"Chunk size bao nhiêu là vừa?"</b> Thường vài trăm đến khoảng một nghìn token, tuỳ tài liệu. Project này dùng 600 ký tự, và bỏ chunk ngắn hơn 60 ký tự. Ngắn quá thì chunk mất ngữ cảnh; dài quá thì một chunk nói nhiều chuyện, điểm tương đồng bị pha loãng và tốn chỗ trong prompt.</p>
+    <p><b>"Overlap bao nhiêu?"</b> Thường khoảng 10–20% chunk size. Project này dùng 80 ký tự, khoảng 13%: chép lại những câu cuối của chunk trước, tối đa 80 ký tự, nên overlap không cắt giữa câu.</p>
+    <p><b>"Cách nào tốt nhất?"</b> Không có cách tốt nhất cho mọi tài liệu: văn xuôi dùng recursive là đủ; tài liệu có heading rõ thì structure; semantic đáng thử khi một đoạn dài trộn nhiều ý. Chọn bằng cách đo retrieval, không chọn theo cảm giác. Project này trộn hai cách: hồ sơ cây cắt theo từng trường trước (structure), trường nào dài thì cắt recursive tiếp; tài liệu lấy từ web và PDF thì cắt recursive.</p>
+    <p><b>"Mỗi chunk có kèm gì?"</b> Thường kèm metadata: tên tài liệu, mục, trang, để lọc khi tìm và để ghi nguồn khi trả lời. Project này kèm loại cây, loại tài liệu, link nguồn, tiêu đề và ngày; dòng "Nguồn tham khảo" cuối câu trả lời lấy tên miền từ link nguồn.</p>
     <p><b>Chuyển:</b> "Có chunk rồi; bước tiếp theo: làm sao máy biết chunk nào gần câu hỏi."</p>
   </aside>
 </section>
@@ -1105,7 +1149,15 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Có chunk rồi. Làm sao máy biết chunk nào liên quan tới câu hỏi? Nó biến mỗi chunk thành một toạ độ trên bản đồ ý nghĩa: đó là embedding."</p>
     <p><b>Ý chính:</b> Vào slide: các chấm xám là các chunk, chưa có chỗ. Bấm lần một: <b>embedding model</b> đọc từng chunk và trả về một vector, tức một dãy số dài; coi dãy số đó là toạ độ thì mỗi chunk có một chỗ trên bản đồ. Bấm lần hai: chunk nói cùng một chuyện nằm gần nhau, kể cả khi dùng chữ khác nhau, vì model học theo nghĩa chứ không theo mặt chữ. Bốn màu là bốn chủ đề. Bấm lần ba: <b>query</b> cũng đi qua đúng embedding model đó, thành một chấm; tìm kiếm là lấy các chunk nằm gần query nhất (các đường nét đứt), gọi là tìm k láng giềng gần nhất (k-nearest neighbors). Bấm lần bốn: "gần" đo bằng <b>cosine similarity</b>: coi mỗi vector là một mũi tên từ gốc, góc giữa hai mũi tên càng nhỏ thì hai chunk càng cùng nghĩa. Các vector được lưu trong <b>vector database</b> để tìm nhanh; kho nhỏ thì một mảng trong RAM là đủ. Đổi embedding model thì phải embed lại cả kho, vì vector của hai model khác nhau không so được với nhau.</p>
-    <p><b>Có thể bị hỏi:</b> "Embedding model khác LLM thế nào?" Embedding model chỉ biến chữ thành vector, không sinh chữ; nhỏ và nhanh hơn nhiều. Ví dụ: bge-m3, multilingual-e5, text-embedding-3 của OpenAI. Nên chọn model hiểu tốt ngôn ngữ của tài liệu; với tiếng Việt thì chọn model đa ngôn ngữ. "Vector có bao nhiêu chiều?" Tuỳ model, thường vài trăm đến vài nghìn. "Sao dùng cosine mà không dùng khoảng cách thường?" Cosine chỉ nhìn hướng, không phụ thuộc độ dài vector; với vector đã chuẩn hoá thì cosine bằng tích vô hướng, tính rất nhanh. "Chunk gần trùng nhau thì sao?" Nên bỏ bớt lúc nạp (dedupe theo cosine rất cao), để kết quả tìm không bị lấp đầy bởi các bản gần giống nhau.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Embedding model khác LLM thế nào?"</b> Embedding model chỉ biến chữ thành vector, không sinh chữ; nhỏ và nhanh hơn nhiều. Ví dụ: bge-m3, multilingual-e5, text-embedding-3 của OpenAI. Nên chọn model hiểu tốt ngôn ngữ của tài liệu; với tiếng Việt thì chọn model đa ngôn ngữ.</p>
+
+    <p><b>"Vector có bao nhiêu chiều?"</b> Tuỳ model, thường vài trăm đến vài nghìn.</p>
+
+    <p><b>"Sao dùng cosine mà không dùng khoảng cách thường?"</b> Cosine chỉ nhìn hướng, không phụ thuộc độ dài vector; với vector đã chuẩn hoá thì cosine bằng tích vô hướng, tính rất nhanh.</p>
+
+    <p><b>"Chunk gần trùng nhau thì sao?"</b> Nên bỏ bớt lúc nạp (dedupe theo cosine rất cao), để kết quả tìm không bị lấp đầy bởi các bản gần giống nhau.</p>
     <p><b>Chuyển:</b> "Phần chuẩn bị xong. Giờ có câu hỏi tới: tìm và chọn chunk nào đưa cho model."</p>
   </aside>
 </section>
@@ -1149,7 +1201,15 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
     <p><b>Mở:</b> "Phần chuẩn bị xong; giờ tới lúc có câu hỏi. Tìm chunk nào cho câu hỏi này? Không chỉ một cách, mà hai cách cùng lúc: đó là hybrid search."</p>
     <p><b>Ý chính:</b> Vào slide: một query, ví dụ "6-BAP là gì?". Bấm lần một, <b>dense search</b>: embed query bằng đúng embedding model đã embed kho, so cosine với vector của từng chunk như slide 11. Mạnh khi câu hỏi và tài liệu dùng chữ khác nhau, nhưng với chữ hiếm, mã hay tên riêng, vector không phân biệt rõ, nên dễ trượt. Bấm lần hai, <b>keyword search bằng BM25</b> (sparse search): chấm điểm theo những chữ của query có trong chunk. Ba ý: chữ xuất hiện nhiều lần trong chunk thì điểm cao hơn nhưng có giới hạn (TF bão hoà); chữ càng hiếm trong cả kho càng được tính nặng (IDF), nên "6-BAP" được tính rất nặng; chunk dài được chuẩn hoá để không thắng chỉ vì dài. Ngược lại, người hỏi dùng chữ khác tài liệu là BM25 trượt. Hai cách chạy song song, mỗi cách cho một bảng xếp hạng. Bấm lần ba, <b>trộn bằng RRF</b> (Reciprocal Rank Fusion): mỗi chunk được cộng 1/(k + hạng) ở từng bảng, thường k = 60. Chỉ dùng hạng, không dùng điểm, vì điểm cosine và điểm BM25 không cùng thang đo. Chunk đứng cao ở cả hai bảng lên đầu; chunk chỉ một bảng thấy vẫn còn cơ hội. Bấm lần bốn, sau khi trộn còn bước chọn: lọc bỏ chunk kém xa chunk tốt nhất, rồi <b>MMR</b> (Maximal Marginal Relevance) chọn từng chunk theo công thức λ × độ liên quan − (1 − λ) × độ giống chunk đã chọn, để K chỗ trong prompt không bị chiếm bởi K chunk nói cùng một câu.</p>
     <p><b>Tham khảo:</b> BM25: Robertson và Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009). RRF: Cormack, Clarke và Büttcher (2009), nơi đề xuất k = 60. MMR: Carbonell và Goldstein (1998).</p>
-    <p><b>Có thể bị hỏi:</b> "Sao không chỉ dùng từ khoá?" Từ khoá trượt khi người hỏi dùng chữ khác tài liệu. "Sao không chỉ dùng nghĩa?" Nghĩa trượt chữ hiếm, mã, tên riêng. Mỗi cách bù chỗ yếu của cách kia. "Sao RRF dùng hạng mà không cộng điểm?" Điểm cosine (khoảng 0–1) và điểm BM25 (không giới hạn) không cùng thang; hạng thì so được. k càng lớn thì chênh lệch giữa các hạng đầu càng nhỏ. "Còn re-ranker?" Một cách nâng cao: dùng một model cross-encoder chấm lại từng cặp (query, chunk) trong top vài chục, chính xác hơn nhưng chậm hơn.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Sao không chỉ dùng từ khoá?"</b> Từ khoá trượt khi người hỏi dùng chữ khác tài liệu.</p>
+
+    <p><b>"Sao không chỉ dùng nghĩa?"</b> Nghĩa trượt chữ hiếm, mã, tên riêng. Mỗi cách bù chỗ yếu của cách kia.</p>
+
+    <p><b>"Sao RRF dùng hạng mà không cộng điểm?"</b> Điểm cosine (khoảng 0–1) và điểm BM25 (không giới hạn) không cùng thang; hạng thì so được. k càng lớn thì chênh lệch giữa các hạng đầu càng nhỏ.</p>
+
+    <p><b>"Còn re-ranker?"</b> Một cách nâng cao: dùng một model cross-encoder chấm lại từng cặp (query, chunk) trong top vài chục, chính xác hơn nhưng chậm hơn.</p>
     <p><b>Chuyển:</b> "Có top-K chunk rồi; bước cuối là ghép vào prompt. Nhưng nếu các chunk nói số khác nhau thì sao?"</p>
   </aside>
 </section>
@@ -1174,7 +1234,15 @@ Context không có thì nói không biết.</pre></div>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Tìm được chunk rồi; bước cuối là chữ A trong RAG, Augmentation: ghép chunk vào prompt. LLM không tự đi tìm tài liệu, nó chỉ đọc những gì server đặt vào prompt."</p>
     <p><b>Ý chính:</b> Một prompt RAG có ba phần. Bấm lần một, <b>instruction</b> (thường đặt trong system prompt): lời dặn cố định, ví dụ chỉ trả lời dựa trên context, ghi nguồn, context không có thì nói không biết. Lời dặn này là thứ giữ LLM không bịa. Bấm lần hai, <b>context</b>: top-K chunk vừa tìm bằng hybrid search ở slide 12, mỗi chunk kèm nhãn nguồn, để LLM trích lại được và người đọc kiểm chứng được. Bấm lần ba, <b>query</b>: câu người dùng hỏi, đặt cuối prompt. Bấm lần bốn, chỗ khó nhất: các chunk có thể nói khác nhau. Khi hai chunk trong context đưa hai con số khác nhau, LLM không tự biết số nào đúng; nó chọn đại, hoặc trộn cả hai. Cách chữa không nằm ở LLM: cần một nguồn do người chọn, ví dụ một file cấu hình, để chốt số, và một luật trong instruction bảo LLM theo nguồn đó khi tài liệu mâu thuẫn. Khi nguồn mâu thuẫn, chọn số nào là việc của người duyệt, không phải của AI.</p>
-    <p><b>Có thể bị hỏi:</b> "Sao query đặt cuối?" Model đọc từ trên xuống và sinh chữ ngay sau phần cuối prompt; câu hỏi nằm sát chỗ bắt đầu trả lời thì model bám câu hỏi tốt hơn. "Chunk nào nên đứng đầu context?" Model chú ý tốt nhất ở đầu và cuối một đoạn dài, kém hơn ở giữa (lost in the middle), nên chunk quan trọng nhất nên ở đầu. "Sao không nhồi hết tài liệu vào prompt?" Prompt có giới hạn độ dài, và càng nhiều chữ thừa thì model, nhất là model nhỏ, càng dễ lạc; nên chỉ đưa top-K chunk. "Vậy số nào đúng?" Người hiểu nghề chọn, hoặc đo thật rồi chọn.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Sao query đặt cuối?"</b> Model đọc từ trên xuống và sinh chữ ngay sau phần cuối prompt; câu hỏi nằm sát chỗ bắt đầu trả lời thì model bám câu hỏi tốt hơn.</p>
+
+    <p><b>"Chunk nào nên đứng đầu context?"</b> Model chú ý tốt nhất ở đầu và cuối một đoạn dài, kém hơn ở giữa (lost in the middle), nên chunk quan trọng nhất nên ở đầu.</p>
+
+    <p><b>"Sao không nhồi hết tài liệu vào prompt?"</b> Prompt có giới hạn độ dài, và càng nhiều chữ thừa thì model, nhất là model nhỏ, càng dễ lạc; nên chỉ đưa top-K chunk.</p>
+
+    <p><b>"Vậy số nào đúng?"</b> Người hiểu nghề chọn, hoặc đo thật rồi chọn.</p>
     <p><b>Chuyển:</b> "Đủ các bước rồi. Nhưng làm sao biết RAG có thật sự đúng? Phải đo."</p>
   </aside>
 </section>
@@ -1211,7 +1279,11 @@ Context không có thì nói không biết.</pre></div>
     <p><b>Mở:</b> "Muốn biết RAG có thật sự đúng thì phải đo, trên cả một bộ câu hỏi, chứ không nhìn vài câu rồi đoán."</p>
     <p><b>Ý chính:</b> RAG có rất nhiều nút vặn: chunk size, overlap, kiểu cắt, embedding model, bật BM25 hay không, top-K, prompt. Đổi một nút có thể làm câu này tốt lên mà câu khác tệ đi, nên không thể chỉnh theo cảm giác. Bấm lần một, <b>đo thế nào</b>: soạn một bộ câu hỏi của chính việc mình làm (golden dataset), mỗi câu có đáp án đúng và chunk cần tìm; chạy cả bộ qua hệ thống; chấm tự động; sửa một chỗ rồi chạy lại để so, như regression test trong phần mềm. Bấm lần hai, nửa đầu, <b>retrieval</b>: có tìm ra đúng chunk không. Hit rate hay Recall@K hỏi chunk cần tìm có nằm trong top-K không; Precision@K hỏi trong K chunk đưa vào prompt có bao nhiêu chunk thật sự liên quan, vì chunk thừa làm LLM dễ lạc; MRR thì thưởng thêm khi chunk đúng đứng hạng cao. Bấm lần ba, nửa sau, <b>generation</b>: correctness là câu trả lời có khớp đáp án đúng không; faithfulness là câu trả lời có chỉ nói điều có trong context, hay tự bịa thêm; answer relevancy là có trả lời đúng câu được hỏi không. Phải đo riêng hai nửa để biết lỗi nằm ở đâu: tìm sai thì sửa chunking, embedding, search; tìm đúng mà trả lời sai thì sửa prompt hoặc đổi LLM.</p>
     <p><b>Tham khảo:</b> RAGAS (Es và cộng sự, 2023): bộ thước đo cho RAG gồm faithfulness, answer relevancy, context precision, context recall, chấm bằng một LLM làm giám khảo.</p>
-    <p><b>Có thể bị hỏi:</b> "Chấm tự động bằng gì?" Hai cách. Bằng luật: đáp án có chứa đúng con số không, chunk tìm được có trùng chunk được đánh dấu không; rẻ, ổn định nhưng chỉ kiểm được điều đã định trước. Bằng một LLM làm giám khảo (LLM-as-a-judge): chấm được faithfulness và câu thừa, nhưng tốn thêm lượt gọi và giám khảo cũng có thể sai. "Bộ câu hỏi bao nhiêu là đủ?" Bắt đầu vài chục câu sát việc thật là dùng được; quan trọng là phủ đủ các loại câu hỏi và chạy lại sau mỗi thay đổi.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Chấm tự động bằng gì?"</b> Hai cách. Bằng luật: đáp án có chứa đúng con số không, chunk tìm được có trùng chunk được đánh dấu không; rẻ, ổn định nhưng chỉ kiểm được điều đã định trước. Bằng một LLM làm giám khảo (LLM-as-a-judge): chấm được faithfulness và câu thừa, nhưng tốn thêm lượt gọi và giám khảo cũng có thể sai.</p>
+
+    <p><b>"Bộ câu hỏi bao nhiêu là đủ?"</b> Bắt đầu vài chục câu sát việc thật là dùng được; quan trọng là phủ đủ các loại câu hỏi và chạy lại sau mỗi thay đổi.</p>
     <p><b>Chuyển:</b> "Nhưng điểm cao không có nghĩa là hết sai."</p>
   </aside>
 </section>
@@ -1237,7 +1309,13 @@ Context không có thì nói không biết.</pre></div>
   <aside class="notes" data-min="1.5">
     <p><b>Mở:</b> "Điểm cao không có nghĩa là hết sai. Có những lỗi mà bộ eval vừa rồi không bắt được."</p>
     <p><b>Ý chính:</b> Bấm lần một, loại thứ nhất: LLM lấy một chi tiết đúng trong context rồi gắn vào câu trả lời của một câu hỏi khác. Chi tiết đó có thật trong tài liệu, nên nghe rất thuyết phục, nhưng sai chỗ. Bấm lần hai, loại thứ hai: hai chunk mô tả hai quy trình khác nhau, LLM ghép thành một quy trình mới mà không tài liệu nào nói. Cả hai loại hay gặp ở model nhỏ khi context có nhiều chunk gần giống nhau. Bấm lần ba: eval bỏ sót vì thước đo bằng luật chỉ kiểm câu trả lời có con số then chốt hay không, không kiểm câu thừa. Đây chính là khoảng trống mà faithfulness ở slide trước nhắm tới. Cách xử lý không phải sửa mò: thêm đúng loại câu đó vào bộ eval để đo được, thử sửa prompt, giảm top-K hoặc sửa tài liệu, rồi đo lại. Chỉ khi gặp loại lỗi này nhiều mới cân nhắc model lớn hơn, và cũng phải đo lại.</p>
-    <p><b>Có thể bị hỏi:</b> "Có cách nào bắt được loại lỗi này tự động?" Đo faithfulness: tách câu trả lời thành từng ý, kiểm từng ý có nằm trong context không, thường dùng một LLM làm giám khảo. "Giảm lỗi bằng prompt thế nào?" Dặn model chỉ trả lời đúng điều được hỏi, trích dẫn từng ý theo chunk, và đưa ít chunk hơn nhưng đúng hơn. "Model lớn hơn có hết lỗi không?" Thường ít hơn, nhưng không khẳng định được khi chưa đo trên bộ câu hỏi của mình.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Có cách nào bắt được loại lỗi này tự động?"</b> Đo faithfulness: tách câu trả lời thành từng ý, kiểm từng ý có nằm trong context không, thường dùng một LLM làm giám khảo.</p>
+
+    <p><b>"Giảm lỗi bằng prompt thế nào?"</b> Dặn model chỉ trả lời đúng điều được hỏi, trích dẫn từng ý theo chunk, và đưa ít chunk hơn nhưng đúng hơn.</p>
+
+    <p><b>"Model lớn hơn có hết lỗi không?"</b> Thường ít hơn, nhưng không khẳng định được khi chưa đo trên bộ câu hỏi của mình.</p>
     <p><b>Chuyển:</b> "Tóm lại, có ba điều mang về."</p>
   </aside>
 </section>
@@ -1254,7 +1332,9 @@ Context không có thì nói không biết.</pre></div>
     <p><b>Mở:</b> "Ba điều mang về."</p>
     <p><b>Ý chính:</b> Bấm lần một, ba ý. Kiến thức đến từ tài liệu, không từ train lại. Kiến thức hay đổi và cần nguồn thì dùng RAG: sửa tài liệu rồi nạp lại là xong, và câu trả lời truy được nguồn; cần đổi cách nói, định dạng, giọng điệu thì mới nghĩ tới fine-tune. Mỗi bước đều quyết định chất lượng. RAG không phải một nút bật: chunk cắt sai chỗ thì mất nghĩa, embedding không hiểu tiếng Việt thì tìm lệch, chỉ tìm theo nghĩa thì trượt chữ hiếm, prompt không dặn rõ thì LLM bịa hoặc trộn nguồn. Đo, đừng đoán. Đo riêng retrieval (có tìm đúng chunk không) và generation (trả lời có đúng, có bám context không) trên bộ câu hỏi của chính việc mình, chạy lại sau mỗi thay đổi; và kể cả khi điểm cao, vẫn phải soi những lỗi thước đo chưa bắt được. Bấm lần hai: cách bắt đầu.</p>
     <p><b>Kết:</b> "Muốn thử cho việc của mình: chọn một việc hẹp, gom một bộ tài liệu đã duyệt, viết vài chục câu để đo. Đổi lĩnh vực chỉ là đổi bộ tài liệu và ví dụ mẫu."</p>
-    <p><b>Có thể bị hỏi:</b> "Dữ liệu ít vậy có đủ không?" Với câu hỏi nằm trong tài liệu đã duyệt thì đủ. Hỏi ngoài phạm vi thì model không có tài liệu để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
+    <p><b>Có thể bị hỏi:</b></p>
+
+    <p><b>"Dữ liệu ít vậy có đủ không?"</b> Với câu hỏi nằm trong tài liệu đã duyệt thì đủ. Hỏi ngoài phạm vi thì model không có tài liệu để đọc và quay về đoán; muốn mở rộng thì thêm tài liệu đã duyệt rồi đo lại.</p>
     <p><b>Chuyển:</b> "Nói đủ rồi, giờ hỏi thật hai bộ não."</p>
   </aside>
 </section>

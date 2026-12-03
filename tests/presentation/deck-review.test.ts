@@ -54,6 +54,13 @@ describe('presenter window for a screen share', () => {
     expect(html.slice(html.search(/<\/body>/i))).not.toMatch(/<script/i)
   })
 
+  it('sets every audience question on its own line, in bold, with its answer right after', () => {
+    expect(html).not.toMatch(/<b>Có thể bị hỏi:<\/b> /)
+    const qa = [...html.matchAll(/<p><b>("[^"]*\?")<\/b>(.*)<\/p>/g)]
+    expect(qa.length).toBeGreaterThan(30)
+    for (const [, q, answer = ''] of qa) expect([q, answer.trim() !== '', /"[^"]*\?"/.test(answer)]).toEqual([q, true, false])
+  })
+
   it('opens the notes, the step, the next slide and a timer in their own window, on the P key only', () => {
     expect(html).not.toMatch(/btn-presenter|btn-notes|notes-panel|toggleNotes/)
     for (const s of ["case 'p': case 'P': openPresenter()", "window.open('', 'rag-deck-presenter'", 'p-notes', 'p-next', 'p-time', "presenter.document.addEventListener('keydown', onKey)"])

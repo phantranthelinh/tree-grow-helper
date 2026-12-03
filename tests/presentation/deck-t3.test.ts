@@ -20,6 +20,13 @@ describe('document loading and chunking slides', () => {
     expect(section('s08-chunk')).toContain('<p class="eyebrow">Chuẩn bị · Chunking</p>')
   })
 
+  it('s08 notes set each audience question on its own line and answer it with the project values too', () => {
+    const qa = section('s08-chunk').split('<b>Có thể bị hỏi:</b></p>')[1] ?? ''
+    for (const q of ['Chunk size bao nhiêu là vừa?', 'Overlap bao nhiêu?', 'Cách nào tốt nhất?', 'Mỗi chunk có kèm gì?'])
+      expect(qa).toContain(`<p><b>"${q}"</b>`)
+    for (const s of ['600 ký tự', '60 ký tự', '80 ký tự', 'cắt recursive tiếp', 'Nguồn tham khảo']) expect(notes('s08-chunk')).toContain(s)
+  })
+
   it('s08 text is 15px or more and its builder is registered before s09', () => {
     expect(rule('.s08-way p')).toMatch(/font-size:\s*(1[5-9]|[2-9]\d)px/)
     expect(rule('.s08-params p')).toMatch(/font-size:\s*(1[5-9]|[2-9]\d)px/)
