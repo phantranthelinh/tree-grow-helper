@@ -282,6 +282,12 @@ describe('rag deck names only what it explains', () => {
     expect(html).not.toMatch(/[Ll]an can|rào chắn/)
     expect(text('s19-demo')).toContain('Cùng LLM, có RAG + ví dụ mẫu')
   })
+
+  it('shows no connection lights on the demo, and does not probe LM Studio or the server before a question', () => {
+    expect(section('s19-demo')).not.toContain('s19-light')
+    expect(html).not.toMatch(/checkLights|setLight|\/v1\/models'|'\/health'/)
+    expect(notes('s19-demo')).not.toContain('đèn xanh')
+  })
 })
 
 describe('rag deck reads on a projector', () => {
@@ -313,7 +319,7 @@ describe('rag deck reads on a projector', () => {
   })
 
   it('sets slide text at 15px or more, apart from demo controls and the deck chrome', () => {
-    const exempt = new Set(['.deckbar', '.parts li', '.notes-panel h3', '.s06-tile .hit', '#s19-demo .s19-online', '.s19-presets .lbl', '.s19-btn small', '.s19-light', '.s19-tag', '.s19-settings label', '.s19-settings input'])
+    const exempt = new Set(['.deckbar', '.parts li', '.notes-panel h3', '.s06-tile .hit', '#s19-demo .s19-online', '.s19-presets .lbl', '.s19-btn small', '.s19-tag', '.s19-settings label', '.s19-settings input'])
     const tooSmall: string[] = []
     let selector = ''
     for (const line of css.split('\n')) {

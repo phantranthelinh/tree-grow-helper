@@ -513,14 +513,9 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 #s19-demo .s19-panels { position: absolute; left: 72px; right: 72px; top: 238px; height: 356px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .s19-panel { display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 .s19-panel.full { border: 2px solid var(--bean); }
-.s19-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.s19-head { display: grid; gap: 2px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .s19-head h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
-.s19-head .sub { grid-column: 1; font-size: 15px; color: var(--ink-soft); }
-.s19-light { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
-.s19-light i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
-.s19-light[data-state="ok"] i { background: var(--bean); }
-.s19-light[data-state="warn"] i { background: var(--warn); }
-.s19-light[data-state="down"] i { background: var(--stop); }
+.s19-head .sub { font-size: 15px; color: var(--ink-soft); }
 .s19-body { min-height: 0; overflow: auto; padding: 12px 14px; font-size: 18px; line-height: 1.5; }
 .s19-q { margin: 0 0 8px; font-weight: 600; color: var(--bean); }
 .s19-a { margin: 0; white-space: pre-wrap; }
@@ -1345,11 +1340,11 @@ Context không có thì nói không biết.</pre></div>
   <div class="s19-presets" id="s19-presets"><span class="lbl">Câu soạn sẵn</span></div>
   <div class="s19-panels">
     <div class="s19-panel bare" id="s19-left">
-      <div class="s19-head"><h3>Bộ não trần</h3><span class="sub">Cùng LLM, chỉ một câu dặn, không sách</span><span class="s19-light" data-state="idle"><i></i><span class="txt">LM Studio</span></span></div>
+      <div class="s19-head"><h3>Bộ não trần</h3><span class="sub">Cùng LLM, chỉ một câu dặn, không sách</span></div>
       <div class="s19-body" aria-live="polite"><p class="s19-empty">Chọn một câu soạn sẵn hoặc gõ câu hỏi.</p></div>
     </div>
     <div class="s19-panel full" id="s19-right">
-      <div class="s19-head"><h3>Bộ não đầy đủ</h3><span class="sub">Cùng LLM, có RAG + ví dụ mẫu</span><span class="s19-light" data-state="idle"><i></i><span class="txt">AI server</span></span></div>
+      <div class="s19-head"><h3>Bộ não đầy đủ</h3><span class="sub">Cùng LLM, có RAG + ví dụ mẫu</span></div>
       <div class="s19-body" aria-live="polite"><p class="s19-empty">Chọn một câu soạn sẵn hoặc gõ câu hỏi.</p></div>
     </div>
   </div>
@@ -1374,7 +1369,7 @@ Context không có thì nói không biết.</pre></div>
     <p><b>Phần 2, RAG Lab (khoảng 5–7 phút):</b> Mở <code>http://localhost:8787/lab</code> ở một tab mới trong cùng cửa sổ trình duyệt, để Teams vẫn share đúng cửa sổ đó. Đi theo sổ tay <code>docs/presentation/rag-lab-demo.html</code>. (a) Chunking, nối với slide 10: A = Recursive, B = Fixed-size, chọn một tài liệu; chỉ các dấu ✂ cắt giữa câu bên B và phần gối (overlap) tô vàng bên A; đổi B sang Semantic. (b) Retrieval, nối với slide 12: bấm câu soạn sẵn "6-BAP là gì?", đi dọc bảng Dense, BM25, RRF, rồi cột Kết quả; chỉ dòng "BM25 cứu"; tắt rồi bật lại Hybrid hoặc MMR để thấy kết quả đổi. (c) Trước và sau RAG, nối với slide 13: gõ "Ủ giá đỗ cần nhiệt độ bao nhiêu?", bấm Hỏi LLM, so các cột, mở "Xem prompt gửi cho LLM" để thấy instruction, context, query. Câu chốt: "RAG chỉ tốt bằng các chunk nó tìm được."</p>
     <p><b>Khi demo hỏng:</b> Ở slide này: một bên không kết nối được hoặc quá 20 giây chưa có chữ đầu tiên thì khung tự phát bản ghi, có nhãn "Bản ghi ngày …"; nút "Phát bản ghi" để chủ động chuyển. Gõ trong ô nhập thì phím mũi tên không chuyển slide; bấm Esc để thoát ô rồi → đi tiếp. RAG Lab không có bản ghi: nếu LM Studio không trả lời thì vẫn demo được phần Chunking; phần Retrieval và Hỏi LLM cần LLM và embedding model đang chạy.</p>
     <p><b>Bản ghi ngày 20/11 nói gì:</b> bên trái nói ủ ở 20–25°C và nhầm "ủ" với lên men; ngâm 8–12 giờ; nước kẹo là "nước giải nhiệt trong công nghiệp sản xuất kẹo"; giá cần "đủ ánh sáng tự nhiên". Bên phải: 27–30°C; ngâm 35°C trong 4 giờ; 6-BAP kèm nguồn. Nên ghi lại bản mới trước buổi nói (bước 7 bên dưới).</p>
-    <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra .env không đặt DEFAULT_PLANT sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct và embedding model bge-m3, bật Enable CORS ở Developer → Server. (3) Mở <code>http://localhost:8787/setup</code>, chờ trạng thái sẵn sàng; mở <code>http://localhost:8787/lab</code>, kiểm tra chấm xanh "LLM sẵn sàng". (4) Mở deck qua Live Server, vào slide này, kiểm tra hai đèn xanh và chạy thử một câu. (5) Bấm P để mở cửa sổ người nói; nếu Chrome chặn popup thì bấm biểu tượng chặn trên thanh địa chỉ và chọn "Luôn cho phép". (6) Teams: Share → Window, chọn cửa sổ trình duyệt có deck (không share cả màn hình); để cửa sổ người nói ở màn hình khác, hoặc đặt cạnh, không chồng lên cửa sổ deck. (7) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
+    <p><b>Chuẩn bị trước buổi nói:</b> (1) Khởi động server (<code>npm start</code>); cây mặc định là giá đỗ, nhưng kiểm tra .env không đặt DEFAULT_PLANT sang cây khác. (2) Mở LM Studio, nạp qwen2.5-3b-instruct và embedding model bge-m3, bật Enable CORS ở Developer → Server. (3) Mở <code>http://localhost:8787/setup</code>, chờ trạng thái sẵn sàng; mở <code>http://localhost:8787/lab</code>, kiểm tra chấm xanh "LLM sẵn sàng". (4) Mở deck qua Live Server, vào slide này và chạy thử một câu. (5) Bấm P để mở cửa sổ người nói; nếu Chrome chặn popup thì bấm biểu tượng chặn trên thanh địa chỉ và chọn "Luôn cho phép". (6) Teams: Share → Window, chọn cửa sổ trình duyệt có deck (không share cả màn hình); để cửa sổ người nói ở màn hình khác, hoặc đặt cạnh, không chồng lên cửa sổ deck. (7) Tuỳ chọn: <code>npm run deck:record</code> để ghi lại bản ghi mới, khi server đã chạy và LM Studio đang bật; thiếu câu nào thì script không ghi đè bản ghi cũ.</p>
     <p><b>Kết:</b> "Hết phần demo. Mời mọi người đặt câu hỏi."</p>
   </aside>
 </section>
@@ -2208,7 +2203,7 @@ Context không có thì nói không biết.</pre></div>
 
   function makeSide(name, el) {
     return {
-      name: name, el: el, body: el.querySelector('.s19-body'), light: el.querySelector('.s19-light'),
+      name: name, el: el, body: el.querySelector('.s19-body'),
       panel: L.initialPanel(), question: null, presetId: null, req: 0, ctrl: null, timer: null, typing: null, shown: 0, gotFirst: false,
     }
   }
@@ -2483,34 +2478,6 @@ Context không có thì nói không biết.</pre></div>
     })
   })
 
-  function setLight(s, state, label) {
-    s.light.dataset.state = state
-    s.light.querySelector('.txt').textContent = label
-  }
-  function getJson(url, ms) {
-    var ctrl = new AbortController()
-    var t = setTimeout(function () { ctrl.abort() }, ms)
-    return fetch(url, { signal: ctrl.signal }).then(function (r) {
-      clearTimeout(t)
-      if (!r.ok) throw new Error('HTTP ' + r.status)
-      return r.json()
-    })
-  }
-  function checkLights() {
-    if (online) return
-    setLight(sides.left, 'idle', 'đang kiểm tra')
-    setLight(sides.right, 'idle', 'đang kiểm tra')
-    getJson(base(settings.lmUrl) + '/v1/models', 4000).then(function (j) {
-      var ids = (j && j.data ? j.data : []).map(function (m) { return m.id })
-      if (ids.indexOf(settings.model) !== -1) setLight(sides.left, 'ok', 'LM Studio sẵn sàng')
-      else setLight(sides.left, 'warn', 'chưa nạp ' + settings.model)
-    }).catch(function () { setLight(sides.left, 'down', 'LM Studio không trả lời') })
-    getJson(base(settings.serverUrl) + '/health', 4000).then(function (j) {
-      if (j && j.phase === 'ready') setLight(sides.right, 'ok', 'server sẵn sàng')
-      else setLight(sides.right, 'warn', 'server: ' + (j && j.phase ? j.phase : 'chưa sẵn sàng'))
-    }).catch(function () { setLight(sides.right, 'down', 'server không trả lời') })
-  }
-
   var panel = document.getElementById('s19-settings')
   var gear = document.getElementById('s19-gear')
   var fields = { lmUrl: document.getElementById('s19-lm'), serverUrl: document.getElementById('s19-server'), model: document.getElementById('s19-model') }
@@ -2525,7 +2492,6 @@ Context không có thì nói không biết.</pre></div>
     saveSettings()
     panel.hidden = true
     gear.setAttribute('aria-expanded', 'false')
-    checkLights()
   })
   document.getElementById('s19-defaults').addEventListener('click', function () {
     settings = { lmUrl: cfg.lmUrl, serverUrl: cfg.serverUrl, model: cfg.model }
@@ -2534,11 +2500,8 @@ Context không có thì nói không biết.</pre></div>
 
   if (online) {
     document.getElementById('s19-online').hidden = false
-    sides.left.light.hidden = true
-    sides.right.light.hidden = true
     gear.hidden = true
   }
-  document.addEventListener('deck:slide', function (e) { if (e.detail && e.detail.id === 's19-demo') checkLights() })
 })()
 </script>
 

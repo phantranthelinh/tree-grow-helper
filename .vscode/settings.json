@@ -1,0 +1,5 @@
+{
+  // The AI server writes data/sessions.json on every chat turn; without data/** here, Live Server
+  // reloads the deck and wipes the demo slide's answer the moment it arrives.
+  "liveServer.settings.ignoreFiles": [".vscode/**", "**/*.scss", "**/*.sass", "**/*.ts", "data/**"]
+}

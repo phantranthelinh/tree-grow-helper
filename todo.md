@@ -17,7 +17,7 @@ Deck: [docs/presentation/rag-deck.html](docs/presentation/rag-deck.html) · Sổ
 - [ ] Mở deck qua Live Server: `http://127.0.0.1:5500/docs/presentation/rag-deck.html`.
 - [ ] Bấm **P** để mở cửa sổ người nói. Nếu Chrome chặn popup: bấm biểu tượng chặn trên thanh địa chỉ → "Luôn cho phép" cho `127.0.0.1:5500`.
 - [ ] Kiểm tra cửa sổ người nói đổi theo khi bấm → / ← (slide, bước, ghi chú, slide tiếp theo, đồng hồ).
-- [ ] Slide 17 (demo): hai đèn xanh, chạy thử đủ 4 câu soạn sẵn.
+- [ ] Slide 17 (demo): chạy thử đủ 4 câu soạn sẵn.
 - [ ] Nút "Phát bản ghi" chạy được (phương án khi demo hỏng).
 - [ ] RAG Lab chạy đủ 3 phần theo sổ tay: Chunking → "6-BAP là gì?" → trước/sau RAG ("Ủ giá đỗ cần nhiệt độ bao nhiêu?").
 
