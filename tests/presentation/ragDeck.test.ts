@@ -598,6 +598,11 @@ describe('rag deck gives fine-tuning an overview of its own', () => {
   it('leaves the comparison and the knowledge verdict to the next slide', () => {
     expect(text('s35-finetune-overview')).not.toMatch(/RAG|Cách nói, định dạng, giọng điệu/)
   })
+
+  it('notes explain how LoRA and QLoRA work and what memory each needs, for audience questions', () => {
+    for (const s of ['giấy ghi chú', '"LoRA chạy thế nào?"', 'W + B·A', 'rank r = 8', '"QLoRA khác LoRA chỗ nào?"', 'NF4', 'khoảng 48 GB', 'khoảng 6 GB', 'khoảng 2 GB'])
+      expect(notes('s35-finetune-overview')).toContain(s)
+  })
 })
 
 describe('rag deck explains the system around the model', () => {
