@@ -186,9 +186,11 @@ LLM call failed. Is the LLM running at ${config.llmDefaults.baseURL} with "${con
 
   // `summary` is the round-0 case set so its keys and meaning stay comparable across rounds.
   const r0 = results.filter((r) => r.set === 'r0')
-  const r1 = results.filter((r) => r.set === 'r1')
+  const later = (['r1', 'r2'] as const).map((set) => {
+    const cases = results.filter((r) => r.set === set)
+    return { set, cases, summary: summarize(cases) }
+  })
   const summary = summarize(r0)
-  const summaryR1 = summarize(r1)
   const summaryAll = summarize(results)
   const pct = (h: number, t: number): string => `${h}/${t} (${t > 0 ? Math.round((h / t) * 100) : 0}%)`
   console.log(`
@@ -208,13 +210,16 @@ Round-0 cases (${r0.length}):`)
     console.log(`Cosine mean — expected chunks: ${fmt(r.expectedScoreMean ?? NaN)} | other chunks: ${fmt(r.otherScoreMean ?? NaN)}`)
     console.log(`Top-1 mean — knowledge cases: ${fmt(r.top1AnnotatedMean ?? NaN)} | unannotated cases: ${fmt(r.top1OtherMean ?? NaN)}`)
   }
-  if (r1.length > 0) {
-    const g = summaryR1.grounding
+  for (const { set, cases, summary: s } of later) {
+    if (cases.length === 0) continue
+    const g = s.grounding
     console.log(
-      `Round-1 cases (${r1.length}, outside the stop criterion): exact ${pct(summaryR1.exact.hits, summaryR1.exact.total)}` +
+      `Round-${set.slice(1)} cases (${cases.length}, outside the stop criterion): exact ${pct(s.exact.hits, s.exact.total)}` +
         (g.total > 0 ? ` | grounding ${pct(g.hits, g.total)}` : '') +
-        ` | recall@${config.rag.topK} gated ${fmt(summaryR1.retrieval.recallGated ?? NaN)} over ${summaryR1.retrieval.annotated}` +
-        ` | script-clean ${pct(summaryR1.scriptClean.hits, summaryR1.scriptClean.total)}`,
+        (s.retrieval.annotated > 0
+          ? ` | recall@${config.rag.topK} gated ${fmt(s.retrieval.recallGated ?? NaN)} over ${s.retrieval.annotated}`
+          : '') +
+        ` | script-clean ${pct(s.scriptClean.hits, s.scriptClean.total)}`,
     )
   }
   const nearTies = results.flatMap((r) =>
@@ -239,7 +244,7 @@ Round-0 cases (${r0.length}):`)
       hybrid: config.rag.hybrid,
     },
     summary,
-    summaryR1,
+    ...Object.fromEntries(later.map((l) => [`summary${l.set.toUpperCase()}`, l.summary])),
     summaryAll,
     nearTies,
     cases: results,

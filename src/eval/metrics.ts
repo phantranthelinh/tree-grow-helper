@@ -20,7 +20,7 @@ export function chunkRecall(labels: ChunkLabel[], retrievedIds: string[]): numbe
 
 export interface CaseResult {
   id: string
-  set: 'r0' | 'r1'
+  set: 'r0' | 'r1' | 'r2'
   want: string
   got: string
   exact: boolean

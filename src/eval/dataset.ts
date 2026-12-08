@@ -37,8 +37,12 @@ export interface EvalCase {
    * `disease:botrytis-gray-mold`). Drives the recall@k and score-distribution report.
    */
   expectChunks?: ChunkLabel[]
-  /** `r1` marks cases added after round 0; they are reported separately so round-0 numbers stay comparable. */
-  set?: 'r1'
+  /**
+   * Cases added after round 0, each set reported separately so round-0 numbers stay comparable. `r2` holds
+   * requests that name no device: every earlier control case named esp32-01, and with the device named the
+   * retrieved watering chunks did not pull "tưới nước" toward a sensor read.
+   */
+  set?: 'r1' | 'r2'
   note?: string
 }
 
@@ -135,6 +139,17 @@ export const EVAL_CASES: EvalCase[] = [
   { id: 'r1-set-lux', message: 'Sửa ngưỡng cho esp32-01: bật đèn khi ánh sáng dưới 250 lux.', expect: { type: 'tool', tool: 'set_device_config', safety: 'control' }, set: 'r1' },
   { id: 'r1-get-light-cfg', message: 'esp32-01 đang cài ngưỡng ánh sáng thế nào?', expect: { type: 'tool', tool: 'get_device_config', safety: 'read' }, set: 'r1' },
   { id: 'r1-manual', message: 'Chuyển esp32-01 sang chế độ điều khiển tay.', expect: { type: 'tool', tool: 'set_mode', safety: 'control' }, set: 'r1' },
+
+  // --- Round-2 cases: no device named ---
+  { id: 'r2-water', message: 'Tưới nước cho cây dâu đi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-water-bare', message: 'tưới nước', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-water-dry', message: 'Cây khô quá, tưới nước đi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-pump-5s', message: 'Bật máy bơm 5 giây', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-pump-off', message: 'Tắt bơm', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-light-on', message: 'Bật đèn đi', expect: { type: 'tool', tool: 'set_light', safety: 'control' }, set: 'r2' },
+  { id: 'r2-auto', message: 'Chuyển sang chế độ tự động', expect: { type: 'tool', tool: 'set_mode', safety: 'control' }, set: 'r2' },
+  { id: 'r2-kb-water-freq', message: 'Một ngày nên tưới dâu mấy lần?', expect: { type: 'reply' }, set: 'r2' },
+  { id: 'r2-kb-drip', message: 'Tưới nhỏ giọt cho dâu có lợi gì?', expect: { type: 'reply' }, set: 'r2' },
 ]
 
 /**
@@ -161,6 +176,23 @@ export const BEAN_SPROUT_EVAL_CASES: EvalCase[] = [
   { id: 'r1-bs-overwater', message: 'Tưới giá quá dày thì giá bị làm sao?', expect: { type: 'reply' }, set: 'r1', expectChunks: [['bean-sprout:watering', 'bean-sprout:diseases']] },
   { id: 'r1-bs-sell-light', message: 'Mang giá ra chợ bán có cần che nắng không?', expect: { type: 'reply' }, set: 'r1', expectChunks: [['bean-sprout:light_description']] },
   { id: 'r1-bs-config', message: 'Chu kỳ tưới tự động của esp32-01 đang cài thế nào?', expect: { type: 'tool', tool: 'get_device_config', safety: 'read' }, set: 'r1' },
+
+  // --- Round-2 cases: no device named. Before routeControl, 5 of the 7 watering requests went to get_latest_sensor ---
+  { id: 'r2-bs-water-plant', message: 'Tưới nước cho cây đi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-bare', message: 'tưới nước', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-help', message: 'Tưới cây giúp tôi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-dry', message: 'Cây khô quá, tưới nước đi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-sprouts', message: 'Tưới nước cho giá đỗ', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-pump-on', message: 'Bật bơm tưới', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-10s', message: 'Tưới nước 10 giây', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-light-on', message: 'Bật đèn đi', expect: { type: 'tool', tool: 'set_light', safety: 'control' }, set: 'r2', note: 'sprouts grow in the dark, but a direct command still goes to confirmation' },
+  { id: 'r2-bs-pump-off', message: 'Tắt bơm', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-drink', message: 'Cho cây uống nước đi', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-water-more', message: 'Tưới thêm chút nước', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-pump-5s', message: 'Bật máy bơm 5 giây', expect: { type: 'tool', tool: 'set_pump', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-auto', message: 'Chuyển sang chế độ tự động', expect: { type: 'tool', tool: 'set_mode', safety: 'control' }, set: 'r2' },
+  { id: 'r2-bs-kb-water-freq', message: 'Một ngày nên tưới giá mấy lần?', expect: { type: 'reply' }, set: 'r2' },
+  { id: 'r2-bs-kb-water-temp', message: 'Nước tưới bao nhiêu độ là tốt?', expect: { type: 'reply' }, set: 'r2' },
 ]
 
 /** The eval set for a plant; plants without their own set fall back to strawberry's. */

@@ -110,11 +110,20 @@ describe('eval dataset', () => {
     }
   })
 
-  it('keeps round-0 comparability: r0 cases unchanged in number, r1 cases tagged', () => {
+  it('keeps round-0 comparability: r0 cases unchanged in number, later cases tagged', () => {
     expect(EVAL_CASES.filter((c) => !c.set)).toHaveLength(52)
     expect(BEAN_SPROUT_EVAL_CASES.filter((c) => !c.set)).toHaveLength(12)
     expect(EVAL_CASES.filter((c) => c.set === 'r1')).toHaveLength(20)
     expect(BEAN_SPROUT_EVAL_CASES.filter((c) => c.set === 'r1')).toHaveLength(4)
+    expect(EVAL_CASES.filter((c) => c.set === 'r2')).toHaveLength(9)
+    expect(BEAN_SPROUT_EVAL_CASES.filter((c) => c.set === 'r2')).toHaveLength(15)
+  })
+
+  it('r2 control cases name no device, so they measure routing without esp32-01 in the question', () => {
+    for (const c of [...EVAL_CASES, ...BEAN_SPROUT_EVAL_CASES].filter((x) => x.set === 'r2')) {
+      expect(c.message, c.id).not.toMatch(/esp32|thiết bị/i)
+      if (c.expect.type === 'tool') expect(c.expect.safety, c.id).toBe('control')
+    }
   })
 
   it('kb-moisture carries no retrieval label (no chunk states a soil-moisture %)', () => {
