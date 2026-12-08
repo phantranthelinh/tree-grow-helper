@@ -207,6 +207,31 @@ describe('Orchestrator', () => {
     expect(llm.jsonCalls).toBe(1)
   })
 
+  it('reports a device-API 404 on a read as missing data, not as an MCP route error', async () => {
+    mcp.result = {
+      text:
+        "Error executing tool get_latest_sensor: Client error '404 Not Found' for url 'http://localhost:8000/api/sensordata/latest/d1'\n" +
+        'For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404',
+      isError: true,
+    }
+    llm.jsonQueue = ['{"type":"tool","tool":"get_latest_sensor","args":{"device_id":"d1"}}']
+    const res = await orch.handleChat('u1', 's1', 'độ ẩm bao nhiêu?')
+    expect(res.reply).not.toMatch(/route/)
+    expect(res.reply).toContain('404')
+    expect(res.reply).toContain('chưa gửi dữ liệu')
+    expect(res.reply).not.toContain('developer.mozilla.org')
+    expect(llm.jsonCalls).toBe(1)
+  })
+
+  it('reports a device-API 404 on a confirmed control action as a missing device, not a route error', async () => {
+    llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"d1","on":true}}']
+    const pending = await orch.handleChat('u1', 's1', 'tưới đi')
+    mcp.result = { text: "Error executing tool set_pump: Client error '404 Not Found' for url 'http://localhost:8000/api/control/d1/pump'", isError: true }
+    const res = await orch.confirm('u1', 's1', pending.pendingAction!.id, true)
+    expect(res.reply).not.toMatch(/route/)
+    expect(res.reply).toContain('không tìm thấy thiết bị')
+  })
+
   it('surfaces a route error when executing a confirmed control action', async () => {
     llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"d1","on":true}}']
     const pending = await orch.handleChat('u1', 's1', 'tưới đi')

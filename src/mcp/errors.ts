@@ -42,6 +42,34 @@ export function isRouteErrorText(text: string): boolean {
   return ROUTE_ERROR_PATTERNS.some((re) => re.test(text))
 }
 
+/** In a tool's error result, a missing tool is the only failure that is the MCP route's fault. */
+const MISSING_TOOL_PATTERNS: RegExp[] = [
+  /unknown (tool|method|command)/i,
+  /no such (tool|method|command)/i,
+  /\btool (?:\S+ )?not found/i,
+]
+
+/**
+ * The HTTP status the device API answered a tool with, read from the tool's error result. The MCP found and
+ * ran the tool, so a 404 here is a missing device or missing data, not a wrong MCP route.
+ */
+export function deviceApiStatus(text: string): number | null {
+  if (MISSING_TOOL_PATTERNS.some((re) => re.test(text))) return null
+  const m = /\b([45]\d\d)\b/.exec(text)
+  return m ? Number(m[1]) : null
+}
+
+/** What a tool error carrying a device-API status means for the user; null when it carries none. */
+export function describeDeviceApiError(text: string): string | null {
+  const status = deviceApiStatus(text)
+  if (status === null) return null
+  // FastMCP prefixes "Error executing tool <name>: "; httpx appends a docs link on a second line.
+  const detail = (text.split('\n', 1)[0] ?? '').replace(/^Error executing tool \S+:\s*/i, '')
+  const meaning =
+    status === 404 ? 'API thiết bị trả 404 — không tìm thấy thiết bị, hoặc thiết bị chưa gửi dữ liệu nào.' : `API thiết bị trả lỗi ${status}.`
+  return `${meaning} Chi tiết: ${detail}`
+}
+
 /** Classify a thrown MCP error and produce a concise, user-facing message. */
 export function describeMcpError(err: unknown): McpErrorInfo {
   if (err instanceof McpError) {

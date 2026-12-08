@@ -3,7 +3,7 @@ import type { ChatMessage, LlmEngine } from '../llm'
 import { assembleMessages, buildSystemPrompt, knowledgeLabel } from '../llm/prompt'
 import { sanitizeArgs } from '../mcp/args'
 import type { McpGateway, McpTool } from '../mcp/client'
-import { describeMcpError, isRouteErrorText } from '../mcp/errors'
+import { describeDeviceApiError, describeMcpError, isRouteErrorText } from '../mcp/errors'
 import { classifyTool, confirmsBeforeRead } from '../mcp/policy'
 import type { PendingAction, SessionStore } from '../memory/sessions'
 import type { InMemoryVectorStore } from '../rag/store'
@@ -294,7 +294,7 @@ export class Orchestrator {
   /** Execute a confirmed sensor read and turn the raw result into a Vietnamese answer. */
   private async executeReadPending(userId: string, sessionId: string, pending: PendingAction): Promise<string> {
     const toolCall = await this.callReadTool(pending.tool, pending.args)
-    if (toolCall.routeError) return toolCall.text
+    if (toolCall.surface) return toolCall.text
     const messages = this.buildReadSummaryMessages(userId, sessionId, pending, toolCall.text)
     const text = await this.deps.llm.complete(messages, { temperature: this.deps.replyTemp })
     return text || READ_SUMMARY_FALLBACK
@@ -308,8 +308,7 @@ export class Orchestrator {
     signal?: AbortSignal,
   ): AsyncGenerator<ChatStreamEvent, string, unknown> {
     const toolCall = await this.callReadTool(pending.tool, pending.args)
-    if (toolCall.routeError) {
-      // Route/URL MCP sai hoặc tool không tồn tại: báo thẳng, đừng nhờ LLM tóm tắt.
+    if (toolCall.surface) {
       yield { type: 'token', text: toolCall.text }
       return toolCall.text
     }
@@ -485,9 +484,7 @@ export class Orchestrator {
       // the data IS the user's consent, so we don't gate it behind a confirm.
       yield { type: 'tool_status', tool: toolName, note: `Đang đọc dữ liệu (${toolName})…` }
       const toolCall = await this.callReadTool(toolName, args)
-      if (toolCall.routeError) {
-        // MCP route/URL sai hoặc tool không tồn tại: báo thẳng cho người dùng,
-        // đừng để LLM diễn giải che mất lỗi.
+      if (toolCall.surface) {
         finalReply = toolCall.text
         yield { type: 'token', text: finalReply }
         break
@@ -616,27 +613,30 @@ export class Orchestrator {
     )
   }
 
+  /** `surface`: show `text` as the reply and stop, because the LLM would paraphrase the failure away. */
   private async callReadTool(
     toolName: string,
     args: Record<string, unknown>,
-  ): Promise<{ text: string; routeError: boolean }> {
+  ): Promise<{ text: string; surface: boolean }> {
     try {
       const res = await this.deps.mcp.callTool(toolName, args)
       if (res.isError) {
         const detail = res.text || 'thiết bị báo lỗi'
+        const deviceApi = describeDeviceApiError(detail)
+        if (deviceApi) return { text: `⚠️ Không đọc được "${toolName}": ${deviceApi}`, surface: true }
         const routeError = isRouteErrorText(detail)
         return {
           text: routeError
             ? `⚠️ MCP không tìm thấy/route sai khi gọi "${toolName}": ${detail}`
             : `Lỗi: ${detail}`,
-          routeError,
+          surface: routeError,
         }
       }
-      return { text: res.text || '(không có dữ liệu)', routeError: false }
+      return { text: res.text || '(không có dữ liệu)', surface: false }
     } catch (err) {
       const info = describeMcpError(err)
       const hint = info.route ? ' — kiểm tra lại route/URL MCP hoặc tên tool.' : ''
-      return { text: `⚠️ Không gọi được MCP tool "${toolName}": ${info.message}${hint}`, routeError: info.route }
+      return { text: `⚠️ Không gọi được MCP tool "${toolName}": ${info.message}${hint}`, surface: info.route }
     }
   }
 

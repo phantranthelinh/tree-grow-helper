@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { McpGateway } from '../mcp/client'
-import { describeMcpError, isRouteErrorText } from '../mcp/errors'
+import { describeDeviceApiError, describeMcpError, isRouteErrorText } from '../mcp/errors'
 import type { PendingAction } from '../memory/sessions'
 
 /** Build a human-readable Vietnamese summary of an action for confirmation (control + user-facing reads). */
@@ -67,6 +67,8 @@ export async function executeAction(mcp: McpGateway, action: PendingAction): Pro
     const res = await mcp.callTool(action.tool, action.args)
     if (res.isError) {
       const detail = res.text || 'thiết bị báo lỗi'
+      const deviceApi = describeDeviceApiError(detail)
+      if (deviceApi) return { ok: false, text: `Không thực hiện được: ${deviceApi}` }
       const hint = isRouteErrorText(detail) ? ' — route/URL MCP sai hoặc tool không tồn tại.' : ''
       return { ok: false, text: `Không thực hiện được: ${detail}${hint}` }
     }
