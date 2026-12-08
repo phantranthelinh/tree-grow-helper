@@ -10,6 +10,7 @@ import { InMemoryVectorStore } from '../src/rag/store'
 
 class FakeLlm implements LlmEngine {
   jsonQueue: string[] = []
+  jsonMessages: ChatMessage[][] = []
   completeReturn = 'Trả lời cuối cùng.'
   jsonCalls = 0
   completeCalls = 0
@@ -25,12 +26,13 @@ class FakeLlm implements LlmEngine {
   }
 
   async completeJson(
-    _messages: ChatMessage[],
+    messages: ChatMessage[],
     _schema: Record<string, unknown>,
     _name: string,
     opts?: CompleteOptions,
   ): Promise<string> {
     this.jsonCalls++
+    this.jsonMessages.push([...messages])
     this.lastJsonOpts = opts
     return this.jsonQueue.shift() ?? '{"type":"reply","message":"hết kịch bản"}'
   }
@@ -245,13 +247,38 @@ describe('Orchestrator', () => {
   it('bounds read-tool loops to maxToolSteps then forces a text reply', async () => {
     llm.jsonQueue = [
       '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
-      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
-      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
-      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
+      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d2"}}',
+      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d3"}}',
+      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d4"}}',
     ]
     const res = await orch.handleChat('u1', 's1', 'kiểm tra liên tục')
     expect(mcp.calls).toHaveLength(3) // capped
     expect(res.reply).toBe('Trả lời cuối cùng.') // from llm.complete fallback
+    expect(llm.completeCalls).toBe(1)
+  })
+
+  it('answers from the result it already has when the model repeats the same read', async () => {
+    mcp.result = { text: '[{"deviceId":"ESP32S3_Zone1"}]', isError: false }
+    llm.jsonQueue = [
+      '{"type":"tool","message":"Mình sẽ liệt kê thiết bị.","tool":"list_devices","args":{}}',
+      '{"type":"tool","tool":"list_devices","args":{}}',
+      '{"type":"tool","tool":"list_devices","args":{}}',
+    ]
+    const res = await orch.handleChat('u1', 's1', 'liệt kê thiết bị của tôi')
+    expect(mcp.calls).toHaveLength(1)
+    expect(llm.jsonCalls).toBe(2)
+    expect(llm.completeCalls).toBe(1)
+    expect(res.reply).toBe('Trả lời cuối cùng.')
+    expect(llm.lastCompleteMessages?.some((m) => String(m.content).includes('ESP32S3_Zone1'))).toBe(true)
+  })
+
+  it('treats a repeated read with its args in another order as the same read', async () => {
+    llm.jsonQueue = [
+      '{"type":"tool","tool":"get_sensor_history","args":{"device_id":"d1","limit":5}}',
+      '{"type":"tool","tool":"get_sensor_history","args":{"limit":5,"device_id":"d1"}}',
+    ]
+    await orch.handleChat('u1', 's1', 'lịch sử cảm biến')
+    expect(mcp.calls).toHaveLength(1)
     expect(llm.completeCalls).toBe(1)
   })
 
@@ -300,6 +327,52 @@ describe('Orchestrator — arg sanitization against the tool schema', () => {
     expect(res.pendingAction?.tool).toBe('set_light')
     expect(res.pendingAction?.args).toEqual({ device_id: 'esp32-01', on: true, pwm: 200 })
     expect(res.pendingAction?.args).not.toHaveProperty('message')
+  })
+
+  it('points a guessed device_id at the only device on the account', async () => {
+    deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS, listDeviceIds: async () => ['ESP32S3_Zone1'] })
+    orch = new Orchestrator(deps)
+    llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"esp32-01","on":true}}']
+    const res = await orch.handleChat('u1', 's1', 'tưới nước đi')
+    expect(res.pendingAction?.args).toEqual({ device_id: 'ESP32S3_Zone1', on: true })
+    expect(res.pendingAction?.summary).toContain('ESP32S3_Zone1')
+  })
+
+  it('reads from the only device when the model guessed its id', async () => {
+    deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS, listDeviceIds: async () => ['ESP32S3_Zone1'] })
+    orch = new Orchestrator(deps)
+    llm.jsonQueue = [
+      '{"type":"tool","tool":"get_latest_sensor","args":{"device_id":"esp32-01"}}',
+      '{"type":"reply","message":"Độ ẩm đất 62%."}',
+    ]
+    await orch.handleChat('u1', 's1', 'độ ẩm hiện tại bao nhiêu?')
+    expect(mcp.calls[0]?.args).toEqual({ device_id: 'ESP32S3_Zone1' })
+  })
+
+  it('keeps the model device_id when the account has several devices', async () => {
+    deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS, listDeviceIds: async () => ['zone-1', 'zone-2'] })
+    orch = new Orchestrator(deps)
+    llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"esp32-01","on":true}}']
+    const res = await orch.handleChat('u1', 's1', 'tưới nước đi')
+    expect(res.pendingAction?.args).toEqual({ device_id: 'esp32-01', on: true })
+  })
+
+  it('keeps a device the user named even when the account does not have it', async () => {
+    deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS, listDeviceIds: async () => ['ESP32S3_Zone1'] })
+    orch = new Orchestrator(deps)
+    llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"SIM_Zone1","on":true}}']
+    const res = await orch.handleChat('u1', 's1', 'tưới nước (thiết bị SIM_Zone1)')
+    expect(res.pendingAction?.args).toEqual({ device_id: 'SIM_Zone1', on: true })
+  })
+
+  it('keeps a device the user named in an earlier turn', async () => {
+    deps = makeDeps({ llm, mcp, tools: KNOWN_TOOLS, listDeviceIds: async () => ['ESP32S3_Zone1'] })
+    orch = new Orchestrator(deps)
+    llm.jsonQueue = ['{"type":"reply","message":"Chào bạn."}']
+    await orch.handleChat('u1', 's1', 'mình đang dùng thiết bị sim_zone1')
+    llm.jsonQueue = ['{"type":"tool","tool":"set_pump","args":{"device_id":"SIM_Zone1","on":true}}']
+    const res = await orch.handleChat('u1', 's1', 'tưới nước đi')
+    expect(res.pendingAction?.args).toEqual({ device_id: 'SIM_Zone1', on: true })
   })
 
   it('sends only schema-declared args to the MCP when the control action is confirmed', async () => {
@@ -612,6 +685,61 @@ function boricStore(): InMemoryVectorStore {
   ])
   return store
 }
+
+describe('Orchestrator — control decided before the knowledge block', () => {
+  let llm: FakeLlm
+  let mcp: FakeMcp
+  let orch: Orchestrator
+  // The system prompt names the knowledge label too, so look at the turn's user message only.
+  const hasKnowledge = (messages: ChatMessage[] | undefined) =>
+    String(messages?.at(-1)?.content ?? '').includes('[Tri thức tham khảo')
+
+  beforeEach(() => {
+    llm = new FakeLlm()
+    mcp = new FakeMcp()
+    orch = new Orchestrator(makeDeps({ llm, mcp, store: boricStore(), controlFirst: true }))
+  })
+
+  it('takes a control decision made without the retrieved knowledge', async () => {
+    llm.jsonQueue = ['{"type":"tool","message":"Mình sẽ bật bơm.","tool":"set_pump","args":{"device_id":"d1","on":true}}']
+    const res = await orch.handleChat('u1', 's1', 'tưới nước đi')
+    expect(res.pendingAction?.tool).toBe('set_pump')
+    expect(llm.jsonCalls).toBe(1)
+    expect(hasKnowledge(llm.jsonMessages[0])).toBe(false)
+  })
+
+  it('answers with the knowledge when the first pass is a reply', async () => {
+    llm.jsonQueue = [
+      '{"type":"reply","message":"Câu trả lời không có tri thức."}',
+      JSON.stringify({ type: 'reply', message: BORIC_REPLY }),
+    ]
+    const res = await orch.handleChat('u1', 's1', FLOWERING)
+    expect(res.reply.startsWith(BORIC_REPLY)).toBe(true)
+    expect(llm.jsonCalls).toBe(2)
+    expect(hasKnowledge(llm.jsonMessages[0])).toBe(false)
+    expect(hasKnowledge(llm.jsonMessages[1])).toBe(true)
+  })
+
+  it('decides a read request again with the knowledge', async () => {
+    llm.jsonQueue = [
+      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
+      '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}',
+      '{"type":"reply","message":"Ngưỡng tưới 75%."}',
+    ]
+    const res = await orch.handleChat('u1', 's1', 'ngưỡng tưới đang cài bao nhiêu?')
+    expect(mcp.calls).toHaveLength(1)
+    expect(hasKnowledge(llm.jsonMessages[1])).toBe(true)
+    expect(res.reply).toBe('Ngưỡng tưới 75%.')
+  })
+
+  it('makes one decision when nothing was retrieved', async () => {
+    orch = new Orchestrator(makeDeps({ llm, mcp, controlFirst: true }))
+    llm.jsonQueue = ['{"type":"reply","message":"Chào bạn!"}']
+    const res = await orch.handleChat('u1', 's1', 'xin chào')
+    expect(res.reply).toBe('Chào bạn!')
+    expect(llm.jsonCalls).toBe(1)
+  })
+})
 
 describe('Orchestrator — reply notes', () => {
   let llm: FakeLlm

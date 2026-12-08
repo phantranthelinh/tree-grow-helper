@@ -35,6 +35,9 @@ export const config = {
   },
   agent: {
     maxToolSteps: num(process.env.MAX_TOOL_STEPS, 3),
+    // Decide a turn once without the retrieved knowledge and keep it only when it is a control action;
+    // watering chunks otherwise turn "tưới nước" into a sensor read. AGENT_CONTROL_FIRST=0 = off.
+    controlFirst: boolEnv(process.env.AGENT_CONTROL_FIRST, true),
   },
   llm: {
     // Sampling temperatures. Low for the JSON decision (consistency/citation

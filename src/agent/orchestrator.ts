@@ -51,10 +51,17 @@ export interface OrchestratorDeps {
   profile: PlantProfile
   tools: McpTool[]
   fewshot?: string
+  /**
+   * Device ids on the MCP account. The few-shot examples name "esp32-01", so a user who names no device gets
+   * that id back; with exactly one device on the account it can only mean that one. Unset = args go as decided.
+   */
+  listDeviceIds?: () => Promise<string[]>
   // init.ts passes every field below from config.ts, so the app runs on the config defaults (env var in
   // brackets). "Unset" is what the orchestrator falls back to when a caller omits the field, e.g. tests.
   /** Max agent turns per message. App default 3 (MAX_TOOL_STEPS). */
   maxToolSteps: number
+  /** Take a control decision made without the retrieved knowledge (routeControl). App default on (AGENT_CONTROL_FIRST=0 turns it off); unset = off. */
+  controlFirst?: boolean
   /** Chunks kept for the prompt. App default 4 (RAG_TOP_K). */
   ragTopK: number
   /** Drop retrieved chunks below this cosine score. App default 0 = off (RAG_MIN_SCORE); unset = 0. */
@@ -161,6 +168,11 @@ export function replyTextOf(raw: string): string {
 
 function toView(p: PendingAction): PendingActionView {
   return { id: p.id, summary: p.summary, tool: p.tool, args: p.args }
+}
+
+function readCallKey(tool: string, args: Record<string, unknown>): string {
+  const sorted = Object.fromEntries(Object.entries(args).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+  return `${tool}:${JSON.stringify(sorted)}`
 }
 
 export class Orchestrator {
@@ -402,12 +414,25 @@ export class Orchestrator {
     let pendingView: PendingActionView | null = null
     // The reply branch below shadows `message` with the decision's text.
     const question = message
+    const userText = history
+      .filter((m) => m.role === 'user')
+      .map((m) => (typeof m.content === 'string' ? m.content : ''))
+      .concat(message)
+      .join('\n')
+      .toLowerCase()
+    const readsRun = new Set<string>()
+    const controlDecision =
+      this.deps.controlFirst && ragContext
+        ? await this.routeControl(assembleMessages({ system, history, userMessage: message }), signal)
+        : null
 
     for (let step = 0; step < maxToolSteps; step++) {
       const { decision, emittedText } =
-        mode === 'stream'
-          ? yield* this.decideStreaming(messages, signal)
-          : { decision: await this.decide(messages), emittedText: '' }
+        step === 0 && controlDecision
+          ? { decision: controlDecision, emittedText: '' }
+          : mode === 'stream'
+            ? yield* this.decideStreaming(messages, signal)
+            : { decision: await this.decide(messages), emittedText: '' }
       if (!decision) {
         finalReply = FALLBACK_REPLY
         yield* emitRemainder(finalReply, emittedText)
@@ -420,7 +445,7 @@ export class Orchestrator {
         // "có" runs it deterministically. Only sensor reads are anchored this way —
         // a control tool named on a reply is ignored (never executed from a reply).
         if (decision.tool && confirmsBeforeRead(decision.tool)) {
-          const args = this.sanitizeToolArgs(decision.tool, decision.args ?? {})
+          const args = await this.resolveToolArgs(decision.tool, decision.args ?? {}, userText)
           // A cut-off lead-in ("… gồm:") must not be followed by a sources line as if it were an answer.
           const advice =
             decision.message && !isTruncatedReply(decision.message)
@@ -465,7 +490,7 @@ export class Orchestrator {
       }
 
       const toolName = decision.tool
-      const args = this.sanitizeToolArgs(toolName, decision.args ?? {})
+      const args = await this.resolveToolArgs(toolName, decision.args ?? {}, userText)
 
       if (classifyTool(toolName) === 'control') {
         const pending = createPendingAction(toolName, args, 'control')
@@ -482,6 +507,11 @@ export class Orchestrator {
       // into the loop. Sensor reads are only OFFERED (Có/Không) when the model
       // attaches them to a reply decision (handled above); a direct request for
       // the data IS the user's consent, so we don't gate it behind a confirm.
+      // After a tool result the 3B tends to copy its previous tool turn instead of answering, so the
+      // same read comes back until maxToolSteps runs out. A repeat fetches nothing new: answer now.
+      const readKey = readCallKey(toolName, args)
+      if (readsRun.has(readKey)) break
+      readsRun.add(readKey)
       yield { type: 'tool_status', tool: toolName, note: `Đang đọc dữ liệu (${toolName})…` }
       const toolCall = await this.callReadTool(toolName, args)
       if (toolCall.surface) {
@@ -497,7 +527,7 @@ export class Orchestrator {
     }
 
     if (finalReply === undefined) {
-      // Ran out of tool steps: force a final text answer. Nothing has been
+      // Ran out of tool steps, or the model repeated a read: force a final text answer. Nothing has been
       // emitted yet — live tokens only flow on reply decisions, and those
       // break the loop — so this streams onto a blank client turn.
       const promptMessages: ChatMessage[] = [
@@ -605,12 +635,65 @@ export class Orchestrator {
     return { decision: parseDecision(scanner.raw()), emittedText }
   }
 
+  /**
+   * The turn's first decision, made without the retrieved knowledge. Chunks about watering turned "tưới nước"
+   * into a sensor read in 5 of 7 phrasings; without them all 7 went to set_pump. Across the eval sets the
+   * knowledge-free pass routed the same, except one knowledge question that went to a read. So only a control
+   * decision is taken from here: a reply or a read stops the stream as soon as it shows and returns null, and
+   * the caller decides again with the knowledge.
+   */
+  private async routeControl(messages: ChatMessage[], signal?: AbortSignal): Promise<AgentDecision | null> {
+    const own = new AbortController()
+    const forward = () => own.abort()
+    signal?.addEventListener('abort', forward)
+    const scanner = new JsonStringFieldStreamer()
+    try {
+      const stream = this.deps.llm.completeJsonStream(messages, AGENT_DECISION_JSON_SCHEMA, AGENT_DECISION_SCHEMA_NAME, {
+        temperature: this.deps.decisionTemp,
+        maxTokens: this.deps.decisionMaxTokens,
+        signal: own.signal,
+      })
+      for await (const delta of stream) {
+        for (const event of scanner.push(delta)) {
+          if (event.kind !== 'field') continue
+          const notControl = event.key === 'type' ? event.value !== 'tool' : classifyTool(event.value) !== 'control'
+          if (notControl) {
+            own.abort()
+            return null
+          }
+        }
+      }
+    } finally {
+      signal?.removeEventListener('abort', forward)
+    }
+    const decision = parseDecision(scanner.raw())
+    return decision?.type === 'tool' && decision.tool && classifyTool(decision.tool) === 'control' ? decision : null
+  }
+
   /** Drop model-hallucinated args not declared by the tool's schema before it reaches the MCP. */
   private sanitizeToolArgs(toolName: string, args: Record<string, unknown>): Record<string, unknown> {
     return sanitizeArgs(
       this.deps.tools.find((t) => t.name === toolName),
       args,
     )
+  }
+
+  /**
+   * sanitizeToolArgs, then a device_id that is not on a one-device account becomes that device, unless the user
+   * typed it (`userText`, lowercased): pointing a device the user named at another one would run a real device.
+   */
+  private async resolveToolArgs(
+    toolName: string,
+    args: Record<string, unknown>,
+    userText: string,
+  ): Promise<Record<string, unknown>> {
+    const clean = this.sanitizeToolArgs(toolName, args)
+    const deviceId = clean.device_id
+    if (typeof deviceId !== 'string' || !this.deps.listDeviceIds || userText.includes(deviceId.toLowerCase())) {
+      return clean
+    }
+    const ids = await this.deps.listDeviceIds()
+    return ids.length === 1 && ids[0] !== deviceId ? { ...clean, device_id: ids[0] } : clean
   }
 
   /** `surface`: show `text` as the reply and stop, because the LLM would paraphrase the failure away. */

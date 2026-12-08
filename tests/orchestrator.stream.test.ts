@@ -279,13 +279,35 @@ describe('Orchestrator — handleChatStream', () => {
   })
 
   it('streams the forced text answer when tool steps run out', async () => {
-    const toolScript = '{"type":"tool","tool":"get_device_config","args":{"device_id":"d1"}}'
-    llm.jsonScripts = [[toolScript], [toolScript], [toolScript]]
+    const toolScript = (id: string) => `{"type":"tool","tool":"get_device_config","args":{"device_id":"${id}"}}`
+    llm.jsonScripts = [[toolScript('d1')], [toolScript('d2')], [toolScript('d3')]]
     llm.streamScripts = [['Trả lời ', 'cuối.']]
     const events = await collect(orch.handleChatStream('u1', 's1', 'kiểm tra liên tục'))
     expect(mcp.calls).toHaveLength(3)
     expect(tokens(events)).toBe('Trả lời cuối.')
     expect(doneOf(events).reply).toBe('Trả lời cuối.')
+  })
+
+  it('streams only the reply decided with the knowledge, never the first-pass text', async () => {
+    const store = new InMemoryVectorStore()
+    store.add([
+      { id: 'https://a.vn/doc#0', text: 'Ủ giá đỗ ở 27–30°C.', embedding: [1, 0, 0], metadata: { source_url: 'https://a.vn/doc', category: 'grow' } },
+    ])
+    orch = new Orchestrator(makeDeps({ llm, mcp, store, controlFirst: true }))
+    llm.jsonScripts = [['{"type":"reply","message":"bản nháp"}'], ['{"type":"reply","message":"Bản có tri thức."}']]
+    const events = await collect(orch.handleChatStream('u1', 's1', 'ủ thế nào?'))
+    expect(tokens(events)).toBe('Bản có tri thức.')
+    expect(events.some((e) => e.type === 'reset')).toBe(false)
+  })
+
+  it('streams the answer without a second status line when the model repeats a read', async () => {
+    const toolScript = '{"type":"tool","tool":"list_devices","args":{}}'
+    llm.jsonScripts = [[toolScript], [toolScript], [toolScript]]
+    llm.streamScripts = [['Bạn có ', '1 thiết bị.']]
+    const events = await collect(orch.handleChatStream('u1', 's1', 'liệt kê thiết bị'))
+    expect(mcp.calls).toHaveLength(1)
+    expect(events.filter((e) => e.type === 'tool_status')).toHaveLength(1)
+    expect(doneOf(events).reply).toBe('Bạn có 1 thiết bị.')
   })
 
   it('streams the summary after a free-text "có" on a pending sensor read', async () => {

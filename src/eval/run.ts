@@ -112,12 +112,24 @@ async function main(): Promise<void> {
     let actual: Decision | null = null
     let logprobs: TokenLogprob[] = []
     try {
-      const raw = await llm.completeJson(messages, AGENT_DECISION_JSON_SCHEMA, AGENT_DECISION_SCHEMA_NAME, {
-        temperature: config.llm.decisionTemp,
-        maxTokens: config.llm.decisionMaxTokens,
-        onLogprobs: (tokens) => (logprobs = tokens),
-      })
-      actual = parse(raw)
+      const decideOn = async (msgs: typeof messages) => {
+        let tokens: TokenLogprob[] = []
+        const raw = await llm.completeJson(msgs, AGENT_DECISION_JSON_SCHEMA, AGENT_DECISION_SCHEMA_NAME, {
+          temperature: config.llm.decisionTemp,
+          maxTokens: config.llm.decisionMaxTokens,
+          onLogprobs: (t) => (tokens = t),
+        })
+        return { decision: parse(raw), tokens }
+      }
+      // Mirrors the orchestrator's routeControl: a control decision made without the knowledge stands.
+      const first =
+        config.agent.controlFirst && rag.contextText
+          ? await decideOn(assembleMessages({ system, history: [], userMessage: c.message }))
+          : null
+      const firstTool = first?.decision?.type === 'tool' ? first.decision.tool : undefined
+      const chosen = first && firstTool && classifyTool(firstTool) === 'control' ? first : await decideOn(messages)
+      actual = chosen.decision
+      logprobs = chosen.tokens
     } catch (err) {
       console.error(`
 LLM call failed. Is the LLM running at ${config.llmDefaults.baseURL} with "${config.llmDefaults.model}"?`)

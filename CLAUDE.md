@@ -74,6 +74,19 @@ index → assemble the `Orchestrator` → mark ready.
 - Classification lives in [src/mcp/policy.ts](src/mcp/policy.ts) and is **fail-safe**: unknown tools
   default to `control` (require confirmation) unless they start with a read-style prefix. When adding
   MCP tools, update the `READ_ONLY`/`CONTROL` sets there.
+- **Control is decided before the knowledge block** (`routeControl`, `AGENT_CONTROL_FIRST`, default on). Step 0
+  first asks the model without the RAG block and keeps that decision only when it is a control tool; a reply
+  or a read stops the stream at its `type`/`tool` field and is decided again with the knowledge. Watering
+  chunks turned "tưới nước" into `get_latest_sensor` in 5 of 7 phrasings; without them all 7 went to
+  `set_pump`. The knowledge-free pass routed the eval sets the same except `bs-kb-watering`, which went to a
+  read, so reads and replies never come from it. [run.ts](src/eval/run.ts) mirrors the rule.
+- A read repeated with the same args in one turn is not run again; the loop goes straight to the final
+  answer (the 3B copies its previous tool turn after a result).
+- A `device_id` that is not on the account becomes the account's only device (`listDeviceIds`,
+  [src/mcp/devices.ts](src/mcp/devices.ts)): the few-shot examples name `esp32-01`, which the model returns
+  whenever the user names no device. With several devices the id goes through as decided, and so does an id
+  the user typed in the session: "(thiết bị SIM_Zone1)" on an account holding only a real board was confirmed
+  as a pump command for that board.
 
 ### Small-model prompt constraints (qwen2.5-3b)
 

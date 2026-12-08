@@ -4,6 +4,7 @@ import { getFewshot, hasPlantFewshot } from '../domain/fewshot'
 import { loadProfile } from '../domain/profiles'
 import { OpenAICompatEngine, type LlmEngine } from '../llm'
 import { PlantMcpClient, type McpGateway, type McpTool } from '../mcp/client'
+import { listDeviceIds } from '../mcp/devices'
 import { KNOWN_TOOLS } from '../mcp/knownTools'
 import { SessionStore } from '../memory/sessions'
 import { ingestAll } from '../rag/buildStore'
@@ -147,7 +148,9 @@ async function runInitPipeline(
     profile,
     tools,
     fewshot: getFewshot(profile),
+    listDeviceIds: () => listDeviceIds(mcp),
     maxToolSteps: appCfg.agent.maxToolSteps,
+    controlFirst: appCfg.agent.controlFirst,
     ragTopK: appCfg.rag.topK,
     ragMinScore: appCfg.rag.minScore,
     ragRelMargin: appCfg.rag.relMargin,
